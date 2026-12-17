@@ -24,7 +24,7 @@ captures:
 attempts: 1
 assignee: null
 created: 2026-12-17T16:04:37Z
-updated: 2026-12-17T16:07:16Z
+updated: 2026-12-17T16:07:45Z
 ---
 
 ## Contexte
@@ -80,3 +80,4 @@ APIs du monde FUSIONNÉES à utiliser TELLES QUELS (relire les fichiers du dép�
 - 17/12/2026 17:06 · usine · statut verification → revue
 - 17/12/2026 17:07 · usine · réserves non bloquantes transmises au pilote (2)
 - 17/12/2026 17:07 · usine · statut revue → termine : fusionné (T-0033#1)
+- 17/12/2026 17:07 · pilote · Réserves de relecture consignées (non bloquantes). (1) Côté nuit presque noir : cause = absence d'AmbientLight dans la scène après dispose du gabarit ; le mesh Océan (MeshStandardMaterial) reste noir la nuit alors que le shader terrain embarque uAmbient. Correction portée par le ticket correctif T-0034 (openPreview appelle WorldEnv.setup), PAS dans ce ticket comme demandé par le relecteur. (2) Plaques blanches / traînées sur les pentes (j1_preview_40m.png) : facetage attendu dû à la résolution coarse de démarrage (Cfg.Lod.STARTUP_DEPTH 2) + seuil neige SNOW_MIN_HEIGHT−SNOW_POLAR_DROP ≈ 130 m ;

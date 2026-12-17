@@ -21,7 +21,7 @@ models:
   endpoint: http://127.0.0.1:8003/v1
   api_key_env: USINE_LLM_KEY
   context_window: 1048576
-  max_tokens: 81920
+  max_tokens: 500000
   vision: true
   roles:
     pilote: { model: Qwen4-35B-A3B, thinking: high }
