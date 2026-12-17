@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "teleport", "args": [0, 50, -10, -80]},
+    {"wait_until": "terrain_ready", "equals": true, "timeout": 30},
+    {"wait_frames": 30},
+    {"screenshot": "j1_low_50m"}
+  ]
+}
