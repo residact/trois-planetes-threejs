@@ -2,7 +2,8 @@
 // Le ciel lointain (dôme BackSide, renderOrder −100) viendra au J12. Le renderer (WebGLRenderer, antialias,
 // logarithmicDepthBuffer Cfg.Render.LOGARITHMIC_DEPTH_BUFFER, pixel ratio ≤ Cfg.Render.MAX_PIXEL_RATIO) est
 // créé par main.js ; setup() le règle et prépare la scène.
-// STUB (contrat J1-01) : corps à écrire par le ticket J1-12. Ne change aucune signature.
+import * as THREE from "three";
+import { Cfg } from "../core/cfg.js";
 
 /**
  * @typedef {import("three").WebGLRenderer} WebGLRenderer
@@ -12,11 +13,15 @@
 export class WorldEnv {
   /**
    * Règle le renderer (toneMapping ACESFilmic) et la scène (fond noir, AmbientLight Cfg.Sun.AMBIENT).
-   * @param {WebGLRenderer} _renderer
-   * @param {Scene} _scene
+   * @param {WebGLRenderer} renderer
+   * @param {Scene} scene
    * @returns {void}
    */
-  setup(_renderer, _scene) {
-    console.error("non implémenté : ticket J1-12");
+  setup(renderer, scene) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    scene.background = new THREE.Color(0x000000);
+    const ambient = new THREE.AmbientLight(0xffffff, Cfg.Sun.AMBIENT);
+    ambient.name = "Ambient";
+    scene.add(ambient);
   }
 }
