@@ -11,6 +11,7 @@ import { FLIGHT_ASSIST, GEAR, PAUSE, buildBindings } from "../../src/core/input_
 import { Ids } from "../../src/core/ids.js";
 import { ShipInput } from "../../src/core/ship_input.js";
 import { Player } from "../../src/entities/player.js";
+import { ReliefRawSim } from "../../src/sim/relief_raw_sim.js";
 import { Testbed } from "../../src/testbed/testbed.js";
 import { createReliefWorld, readFlightFronts, toggleFlightAssist } from "../../src/main.js";
 
@@ -162,6 +163,20 @@ test("monde de relief : aucune planète proche → heightAt 0, normalAt radiale"
   const normal = new THREE.Vector3();
   world.normalAt?.(far, normal);
   assert.ok(normal.distanceTo(far.clone().normalize()) < 1e-9);
+});
+
+test("monde de relief près d'une planète : heightAt égal à ReliefRawSim.heightAt en direction unitaire", () => {
+  // Régression : heightAt passait une direction NON normalisée (~1000–1600 m) → fréquence effective ×1300.
+  const world = createReliefWorld();
+  const player = new Player();
+  player.placeAt(Ids.Planet.A, 300, 0, 0);
+  const position = player.state.position;
+  const center = Cfg.Planet.PLANETS[Ids.Planet.A].position.clone();
+  const unitDirection = position.clone().sub(center).normalize();
+  // La position est au-dessus du relief : RADIUS ≤ distance au centre ≤ RADIUS + MAX_HEIGHT + altitude.
+  assert.ok(position.distanceTo(center) > Cfg.Planet.RADIUS);
+  const worldHeight = world.heightAt?.(position) ?? NaN;
+  assert.ok(Math.abs(worldHeight - ReliefRawSim.heightAt(Ids.Planet.A, unitDirection)) < 1e-9);
 });
 
 test("banc d'essai plat : heightAt 0 dans la zone plate (relief absent → h 0, normale radiale)", () => {

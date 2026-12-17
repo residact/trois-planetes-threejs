@@ -240,7 +240,8 @@ export function createReliefWorld() {
     heightAt(position) {
       const planet = nearestPlanet(position);
       if (planet === null) return 0;
-      reliefDirection.copy(position).sub(Cfg.Planet.PLANETS[planet].position);
+      // Direction UNITAIRE exigée par ReliefRawSim.heightAt (échantillonne le bruit en dir × fréquence).
+      reliefDirection.copy(position).sub(Cfg.Planet.PLANETS[planet].position).normalize();
       return ReliefRawSim.heightAt(planet, reliefDirection);
     },
     /**
