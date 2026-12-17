@@ -1,7 +1,7 @@
 ---
 id: T-0049
 title: "Player M2 : ordre §8.3 (gravité, assist, contact, events, dégâts) + tests"
-status: pret
+status: en_cours
 type: code
 priority: 1
 milestone: M1
@@ -16,10 +16,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:28:56Z
+updated: 2026-12-17T20:35:57Z
 ---
 
 ## Contexte
@@ -64,3 +64,4 @@ update(dt, world) — ordre EXACT §8.3 : (1) mort → rien ; (2) env = computeE
 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
+- 17/12/2026 21:35 · usine · statut pret → en_cours : tentative 1/3
