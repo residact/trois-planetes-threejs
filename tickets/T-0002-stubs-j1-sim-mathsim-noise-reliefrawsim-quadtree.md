@@ -1,7 +1,7 @@
 ---
 id: T-0002
 title: "Stubs J1 : sim MathSim, Noise, ReliefRawSim, Quadtree"
-status: revue
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:27:24Z
+updated: 2026-12-17T15:27:55Z
 ---
 
 ## Contexte
@@ -64,3 +64,4 @@ Recopier TELLS QUELS (JSDoc complet, exemples chiffrés) :
 - 17/12/2026 16:27 · ouvrier · rapport : Copié les 4 fichiers de référence du lot J1 (math_sim.js, noise.js, relief_raw_sim.js, quadtree.js) vers game/src/sim/ sans aucune modification de signature ni de commentaire (diff vérifié : identiques à la référence). Ajouté dans math_sim.js la méthode statique mulberry32(_seed) demandée en AJOUT (JSDoc complet, stub console.error + return () => 0). Vérifié que les 4 modules s'importent sous node sans erreur et que run_check passe (tsc, ESLint, 28 tests existants verts, noms obsolètes, modules Chromium). Aucun nouveau test ajouté, conformément au ticket.
 - 17/12/2026 16:27 · usine · statut en_cours → verification
 - 17/12/2026 16:27 · usine · statut verification → revue
+- 17/12/2026 16:27 · usine · statut revue → termine : fusionné (T-0002#1)
