@@ -1,0 +1,82 @@
+# S-32 Kite — passe 1 (T-0009) : volume, dimensions, ancrages. Œuvre dérivée CC BY 4.0 :
+# AUCUNE inscription, AUCUNE gueule de requin. Unités : mètres. Sculta Z-haut, nez vers −Y.
+# Correspondance jeu : (x, y, z)_sculta → (x, z, −y)_jeu.
+# Cibles jeu : x ∈ [−6,24 ; 6,24], y ∈ [−0,60 ; +2,24], z ∈ [−4,35 ; 4,35] (nez vers +Z jeu).
+
+# Section de coque « raie manta » (10 points) : ventre plat, flancs à pleine largeur (ym),
+# épaules, dos à plat (t). w = demi-largeur, b = altitude du ventre.
+def sec(w, ym, t, b) = [
+  (-0.50*w, b), (0.50*w, b),
+  (0.85*w, b + 0.25*(ym - b)), (w, ym),
+  (0.80*w, ym + 0.55*(t - ym)), (0.40*w, t),
+  (-0.40*w, t), (-0.80*w, ym + 0.55*(t - ym)),
+  (-w, ym), (-0.85*w, b + 0.25*(ym - b))
+]
+
+# Fuselage : loft le long de Z (nez à z = +4,35, ventre plat), puis rot(90,0,0) :
+# nez vers −Y sculta (= +Z jeu), hauteur vers +Z sculta (= +Y jeu).
+fuselage = loft([
+  ( 4.35, sec(0.10, -0.42, -0.34, -0.50)),   # pointe de nez ronde (butée z jeu = +4,35)
+  ( 4.10, sec(0.45, -0.40, -0.25, -0.52)),
+  ( 3.60, sec(0.85, -0.30, -0.05, -0.58)),
+  ( 3.15, sec(1.10, -0.20,  0.10, -0.60)),   # bulbe du nez (~2,2 m de large)
+  ( 2.30, sec(1.45, -0.10,  0.28, -0.60)),
+  ( 1.20, sec(1.80, -0.05,  0.42, -0.60)),
+  ( 0.20, sec(2.10,  0.00,  0.50, -0.60)),
+  (-0.44, sec(2.25,  0.00,  0.52, -0.60)),   # emplantures (~4,5 m, 55 % de la longueur)
+  (-1.60, sec(2.00,  0.00,  0.50, -0.60)),
+  (-2.60, sec(1.60,  0.00,  0.45, -0.58)),
+  (-3.40, sec(1.30,  0.00,  0.40, -0.55)),   # queue : s'arrête devant les tuyères
+]) | smooth(35) | rot(90, 0, 0) | mat("hull", color=(0.46, 0.49, 0.54), metallic=0.5, roughness=0.45)
+
+# Verrière facettée au premier tiers : ellipsoïde aplati 1,5 × 1,95 × 0,48 m, cote dos,
+# centré ~1,55 m derrière le nez (y sculta = −2,80). Pas d'agrandissement en hauteur.
+verriere = sphere(1.0, segs=8, rings=4)
+  | scale(0.75, 0.975, 0.24) | move(0, -2.80, 0.16) | flat()
+  | mat("glass", color=(0.05, 0.10, 0.15), metallic=0.3, roughness=0.05, emissive=(0.01, 0.03, 0.05))
+
+# Deux prises d'air sombres sur le dos, juste derrière la verrière (x = ±0,55).
+prises = [box(0.30, 0.60, 0.12) | move(0.55*sx, -1.55, 0.30) for sx in [1, -1]]
+  | mat("dark", color=(0.12, 0.13, 0.15), metallic=0.7, roughness=0.35)
+
+# Aile droite unique : planform extrudé (épaisseur 0,15, centrée z sculta = −0,03).
+# Flèche cassée : ~25° près du fuselage puis quasi droit ; corde emplanture ~4 m,
+# corde saumon ~2 m, saumon coupé en biais ; anhédral 2,5° (bout légèrement bas).
+_aile = extrude2d([
+  (1.70, -2.175),   # emplanture, bord d'attaque
+  (3.40, -1.45),    # rupture de flèche
+  (6.24, -0.94),    # saumon, bord d'attaque (envergure 6,24)
+  (6.24,  1.06),    # saumon, bord de fuite (corde 2 m)
+  (1.70,  2.175),   # emplanture, bord de fuite (corde ~4 m)
+], -0.105, 0.045)
+aile_d = _aile | rot(0, 2.5, 0) | mat("hull", color=(0.46, 0.49, 0.54), metallic=0.5, roughness=0.45)
+aile_g = _aile | rot(0, 2.5, 0) | mirror(x) | mat("hull", color=(0.46, 0.49, 0.54), metallic=0.5, roughness=0.45)
+
+# Trois bandes claires en bout d'aile (x ≈ 4,75 ; 5,15 ; 5,55), même transformation que l'aile.
+_bandes = [box(0.16, 1.60, 0.03) | move(xb, 0.10, 0.06) for xb in [4.75, 5.15, 5.55]]
+bandes_d = _bandes | rot(0, 2.5, 0) | mat("stripe", color=(0.85, 0.86, 0.88), metallic=0, roughness=0.5)
+bandes_g = _bandes | rot(0, 2.5, 0) | mirror(x) | mat("stripe", color=(0.85, 0.86, 0.88), metallic=0, roughness=0.5)
+
+# Dérives : deux plaques verticales inclinées ~30° vers l'extérieur, bord d'attaque en
+# flèche ; sommet à z sculta = +2,24 (y jeu = +2,24). Construites par loft de rectangles
+# (plaques fines en x), puis rotation de 30° autour de Y (axe de la corde).
+_derive = loft([
+  (0.30, [(0.71, 2.00), (0.79, 2.00), (0.79, 3.30), (0.71, 3.30)]),  # base (encastrée dans le dos)
+  (3.00, [(0.71, 2.80), (0.79, 2.80), (0.79, 3.20), (0.71, 3.20)]),  # sommet (flèche) ; y jeu = +2,24
+])
+derive_d = _derive | rot(0, 30, 0) | mat("hull", color=(0.46, 0.49, 0.54), metallic=0.5, roughness=0.45)
+derive_g = _derive | rot(0, 30, 0) | mirror(x) | mat("hull", color=(0.46, 0.49, 0.54), metallic=0.5, roughness=0.45)
+
+# Nacelles réacteurs : deux cylindres intégrés à l'arrière (rayon 0,44, x = ±0,48),
+# de y sculta 2,25 à 3,95 (longueur 1,70) ; la queue du fuselage s'arrête avant.
+_nacelle = cyl(0.44, 1.70, segs=24, axis=y) | smooth(35)
+nacelles = [_nacelle | move(0.48*sx, 3.10, 0) for sx in [1, -1]]
+  | mat("hull", color=(0.46, 0.49, 0.54), metallic=0.5, roughness=0.45)
+
+# Tuyères : tubes sombres creux en bout de nacelle + disque émissif bleu à z jeu ≈ −4,30.
+_tuyere = pipe(0.42, 0.33, 0.40, segs=24, axis=y) | smooth(35)
+tuyeres = [_tuyere | move(0.48*sx, 4.15, 0) for sx in [1, -1]]
+  | mat("dark", color=(0.12, 0.13, 0.15), metallic=0.7, roughness=0.35)
+_disque = cyl(0.32, 0.04, segs=20, axis=y)
+disques = [_disque | move(0.48*sx, 4.285, 0) for sx in [1, -1]]
+  | mat("thruster", color=(0.30, 0.70, 1.00), metallic=0, roughness=0.5, emissive=(0.5, 1.0, 2.0))

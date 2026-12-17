@@ -1,7 +1,7 @@
 ---
 id: T-0009
 title: "Modèle vaisseau joueur S-32 Kite : passe 1 (volume, dimensions, ancrages)"
-status: en_cours
+status: termine
 type: asset
 priority: 2
 milestone: M1
@@ -14,9 +14,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:29:42Z
+updated: 2026-12-17T15:32:58Z
 ---
 
 ## Contexte
@@ -55,3 +55,7 @@ Points d'attache (jeu) : tuyères (±0,48 ; 0 ; −4,30) rayon 0,32 (disque émi
 ## Journal
 - 17/12/2026 16:26 · pilote · ticket créé
 - 17/12/2026 16:29 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:32 · ouvrier · rapport : Écrit game/assets/sculta/player_ship.sculta (passe 1 du S-32 Kite) et généré game/assets/models/player_ship.glb via tools/asset.sh. Le modèle comprend : fuselage « raie manta » en loft de 11 sections (nez arrondi à z jeu +4,35, ventre plat y = −0,60, dos bombé), verrière facettée 1,5 × 1,95 × 0,48 m au premier tiers, deux prises d'air sombres, ailes en flèche cassée (corde emplanture ~4 m, saumon ~2 m, épaisseur 0,15 m, anhédral 2,5°) avec trois bandes stripe par aile, deux dérives inclinées 30° (sommet y = +2,243), deux nacelles (rayon 0,44, x = ±0,48) avec tuyères creuses sombres e
+- 17/12/2026 16:32 · usine · statut en_cours → verification
+- 17/12/2026 16:32 · usine · statut verification → revue
+- 17/12/2026 16:32 · usine · statut revue → termine : fusionné (T-0009#1)
