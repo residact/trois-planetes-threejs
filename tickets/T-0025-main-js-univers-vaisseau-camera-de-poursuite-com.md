@@ -1,7 +1,7 @@
 ---
 id: T-0025
 title: "main.js : univers, vaisseau, caméra de poursuite, commandes debug"
-status: en_cours
+status: termine
 type: integration
 priority: 1
 milestone: M1
@@ -23,10 +23,10 @@ parent: null
 thinking: null
 captures:
   - game/scenarios/j1_spawn.json
-attempts: 1
-assignee: ouvrier
+attempts: 3
+assignee: null
 created: 2026-12-17T15:31:33Z
-updated: 2026-12-17T16:14:14Z
+updated: 2026-12-17T16:20:34Z
 ---
 
 ## Contexte
@@ -75,3 +75,17 @@ Scenario : game/scenarios/j1_spawn.json : {"wait_frames":5}, {"wait_until":"terr
 - 17/12/2026 16:31 · pilote · ticket créé
 - 17/12/2026 16:32 · pilote · Réserve du relecteur sur T-0005 intégrée : universe.js porte un « // @ts-ignore » sur le typedef PlanetBody (ligne 11) car planet.js n'existait pas au moment du stub. planet.js existe désormais (T-0004 terminé) : le ticket sold cette dette.
 - 17/12/2026 17:14 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 17:16 · ouvrier · rapport : Jalon M1 : main.js passe du cube de remplacement au mode « monde » par défaut (WorldEnv + Universe + SunLight + Player + ChaseCamera + ShipInput, spawn Cfg.Spawn avec snap caméra et événement player_spawned, boucle pas fixe + interpolation alpha lue par la caméra de poursuite) ; les modes aperçu (T-0023) et banc d'essai (T-0024) sont conservés et basculent via open_preview / open_testbed. universe.js est implémenté (build/updateView/fillEnv/isGroundMeshed/readyCount/getPlanet/dispose, drain du pool partagé borné à Cfg.Lod.MAX_UPLOADS_PER_FRAME, gravité g0×(R/r)², densité d'air Flight
+- 17/12/2026 17:16 · usine · statut en_cours → verification
+- 17/12/2026 17:16 · usine · statut verification → revue
+- 17/12/2026 17:18 · usine · statut revue → pret : tentative 1 en échec : Relecture : 2 point(s) bloquant(s).
+- 17/12/2026 17:18 · usine · statut pret → en_cours : tentative 2/3
+- 17/12/2026 17:19 · ouvrier · rapport : Corrigé les deux défauts de la tentative précédente. (1) main.js : réimport de disposeWorld depuis ./world/scene.js et remplacement de `scene.clear()` par `disposeWorld({ scene })` dans game.dispose() (après leaveWorldMode()) — le contenu des modes « aperçu » et « banc d'essai » est désormais balayé et disposé (géométries/matériaux/textures), sans double dispose (l'univers est déjà retiré de la scène par leaveWorldMode). (2) Nouveau fichier game/tests/unit/universe.test.js : 6 tests de Universe.fillEnv avec un vrai SunLight — gravité 9 m/s² vers le centre à la surface (r = RADIUS), l
+- 17/12/2026 17:19 · usine · statut en_cours → verification
+- 17/12/2026 17:19 · usine · statut verification → pret : tentative 2 en échec : Hors périmètre : game/tests/unit/universe.test.js
+- 17/12/2026 17:19 · usine · statut pret → en_cours : tentative 3/3
+- 17/12/2026 17:19 · ouvrier · rapport : Correction demandée du retour de tentative : le fichier game/tests/unit/universe.test.js (créé par erreur lors de la tentative 2, hors « Fichiers autorisés ») a été supprimé via git rm. Aucun autre changement n'a été nécessaire : le reste du travail (main.js en mode « monde », universe.js sans @ts-ignore, debug_commands.js, scénario j1_spawn.json) était déjà en place dans le worktree. run_check passe (tsc, 218 tests node, eslint, noms obsolètes, modules Chromium). La capture du scénario j1_spawn a été relancée et passe : ciel étoilé, corps céleste visible et terrain maillé au spawn.
+- 17/12/2026 17:19 · usine · statut en_cours → verification
+- 17/12/2026 17:19 · usine · statut verification → revue
+- 17/12/2026 17:20 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 17:20 · usine · statut revue → termine : fusionné (T-0025#3)
