@@ -1,16 +1,20 @@
 // Liaisons action → touches (contrat J1-01, docs/02-stack-threejs.md § 2.1). Pas d'InputMap côté usine : le
 // module Actions du gabarit (src/core/actions.js) reçoit une table de liaisons (action → codes physiques).
 // buildBindings() la reconstruit depuis Cfg.Keys : idempotent par construction (un appel de plus = la même table).
-// Touches PHYSIQUES (KeyboardEvent.code) : AZERTY = QWERTY. Les codes « Gauche » (ControlLeft, ShiftLeft)
-// distinguent déjà la moitié gauche du clavier — pas de « location » à gérer (piège Godot de la version
-// référence, sans équivalent ici).
+// Schéma ZQSD (décision pilote M1, défaut D2) : les codes PHYSIQUES (KeyboardEvent.code) sont alignés sur les
+// ÉTIQUETTES AZERTY du clavier de référence : Z poussée, Q/D lacet, S frein, roulis reporté sur A/E.
+// Sur un clavier QWERTY, les mêmes codes physiques donnent A/D = lacet et Q/E = roulis : compromis assumé.
+// Les codes « Gauche » (ControlLeft, ShiftLeft) distinguent déjà la moitié gauche du clavier — pas de
+// « location » à gérer (piège Godot de la version référence, sans équivalent ici).
 //
-// Actions (nom exact → touche physique QWERTY, AZERTY entre parenthèses) :
-//   thrust_forward  W (Z)          thrust_back   S          roll_left  A (Q)     roll_right  D
-//   yaw_left        Q (A)          yaw_right     E          strafe_left / strafe_right : flèches gauche / droite
-//   lift_up         Espace         lift_down     Ctrl gauche (ControlLeft)
+// Actions (nom exact → étiquette AZERTY, code physique en anglais) :
+//   thrust_forward  Z (KeyW)       thrust_back  S (KeyS)
+//   yaw_left        Q (KeyA)       yaw_right    D (KeyD)
+//   roll_left       A (KeyQ)       roll_right   E (KeyE)
+//   strafe_left / strafe_right : flèches gauche / droite
+//   lift_up         Espace (Space)     lift_down     Ctrl gauche (ControlLeft)
 //   boost           Maj gauche (ShiftLeft)       interact  F
-//   gear G   flight_assist V   base_menu B   minimap M (position QWERTY ; « , » étiquetée en AZERTY)   pause Échap
+//   gear G   flight_assist V   base_menu B   minimap M   pause Échap
 //   missile        R  ET clic droit (Cfg.Keys.MISSILE_BUTTON = "Mouse2")
 //   fire            clic gauche (Cfg.Keys.FIRE_BUTTON = "Mouse0")
 import { Cfg } from "./cfg.js";
