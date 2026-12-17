@@ -1,7 +1,7 @@
 ---
 id: T-0048
 title: "Sim assist : preFlightAssist, postFlightAssist, brakeDemand (spec §7)"
-status: pret
+status: termine
 type: code
 priority: 1
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T20:28:27Z
-updated: 2026-12-17T20:28:27Z
+updated: 2026-12-17T20:34:18Z
 ---
 
 ## Contexte
@@ -67,3 +67,10 @@ M2 « assistance ». Module pur. Spec S2 §7 + valeurs Cfg.Assist (T-0045 : GROU
 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
+- 17/12/2026 21:29 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:33 · ouvrier · rapport : Implémenté le module pur game/src/sim/assist.js (T-0048, spec S2 §7) : preFlightAssist (copie des commandes sans missile, mémorisation de la verticale locale, décollage assisté thrust × 0.15 jusqu'à 6 m), postFlightAssist (suivi d'horizon atmosphère seul avec T = rotation prevUp → dir, garde au sol avec anticipation du relief via ReliefRawSim.heightAt, limiteur de descente, demande des nacelles PodDemand, branche brute FA OFF / sans planète) et brakeDemand (freinage cohérent en repère vaisseau, réacteur coupé si retourné). Écrits 21 tests node --test couvrant les points 1-10 chiffrés
+- 17/12/2026 21:33 · usine · statut en_cours → verification
+- 17/12/2026 21:33 · usine · statut verification → revue
+- 17/12/2026 21:34 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 21:34 · usine · statut revue → termine : fusionné (T-0048#1)
+- 17/12/2026 21:34 · pilote · Réserve non bloquante des relecteurs (contrats et périmètre) : game/tests/unit/assist.test.js = 336 lignes > 300 (le module src/sim/assist.js = 253 lignes respecte la limite ; la règle dépôt vise chaque fichier). Traitée par le correctif T-0054 : scission en assist.test.js (preFlightAssist + postFlightAssist) et assist_brake.test.js (brakeDemand + cas limites), nombre de tests total inchangé, aucun test supprimé. Aucune régression de behaviour attendue (refactor de tests uniquement).
