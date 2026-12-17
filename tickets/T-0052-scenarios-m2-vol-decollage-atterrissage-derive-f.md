@@ -1,7 +1,7 @@
 ---
 id: T-0052
 title: "Scénarios M2 vol : décollage, atterrissage, dérive FA OFF, entrée atmosphère"
-status: en_cours
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -18,9 +18,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:47:00Z
+updated: 2026-12-17T20:54:30Z
 ---
 
 ## Contexte
@@ -59,3 +59,7 @@ Format JSON existant (voir game/scenarios/testbed_fly.json). Chaque scénario : 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
 - 17/12/2026 21:47 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:53 · ouvrier · rapport : Créé les 4 scénarios de capture M2 (j2_takeoff, j2_landing, j2_drift_fa_off, j2_atmo_entry) : chaque scénario se termine par un screenshot nommé d'après lui, utilise uniquement des commandes debug livrées (open_testbed, teleport, hold, press, wait_until terrain_ready/frame_count, screenshot, camera_pitch) et passe en code 0 via three_screenshot (captures regardées : vaisseau au-dessus de la piste du banc sans dégât / posé au sol sans explosion / dérive FA OFF au-dessus de la planète / vol sous la limite atmosphérique sans coupure). run_check passe (tsc, 310 tests, eslint, chromium).
+- 17/12/2026 21:53 · usine · statut en_cours → verification
+- 17/12/2026 21:53 · usine · statut verification → revue
+- 17/12/2026 21:54 · usine · statut revue → termine : fusionné (T-0052#1)
