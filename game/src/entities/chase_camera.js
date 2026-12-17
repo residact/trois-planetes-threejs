@@ -3,7 +3,10 @@
 // Repère glTF : la caméra est DERRIÈRE le vaisseau = −Z local du vaisseau (avant = +Z).
 // Interpolation : lit la position et l'orientation INTERPOLÉES du vaisseau (FixedStepper : alpha entre le pas
 // précédent et le pas courant) ; snap = true (téléportation) : aucun retard, aucun lissage.
-// STUB (contrat J1-01) : corps à écrire par le ticket J1-13. Ne change aucune signature.
+// Implémentation : ticket T-0014. Aucune signature changée, aucune allocation par frame (temporaires module).
+
+import * as THREE from "three";
+import { Cfg } from "../core/cfg.js";
 
 /**
  * @typedef {import("three").PerspectiveCamera} PerspectiveCamera
@@ -11,58 +14,139 @@
  * @typedef {import("three").Quaternion} Quaternion
  */
 
+// Temporaires au niveau module : updateView est appelé à chaque frame, aucune allocation.
+const _offset = new THREE.Vector3();
+const _camPos = new THREE.Vector3();
+const _lookPoint = new THREE.Vector3();
+const _forward = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _lookMatrix = new THREE.Matrix4();
+const _desiredQuat = new THREE.Quaternion();
+
 export class ChaseCamera {
   /**
-   * @param {PerspectiveCamera} _camera caméra du jeu (créée par main.js, réglée par Cfg.Render)
+   * @param {PerspectiveCamera} camera caméra du jeu (créée par main.js, réglée par Cfg.Render)
    */
-  constructor(_camera) {
-    console.error("non implémenté : ticket J1-13");
+  constructor(camera) {
+    this._camera = camera;
     /**
      * Élan lissé, −1 (freinage) .. 1 (turbo). Lecture seule hors de cette classe.
      * @type {number}
      */
     this.surge = 0;
+    this._surgeTarget = 0;
+    this._boosting = false;
+    this._braking = 0;
+    this._fov = camera.fov;
+    /** @type {number} */
+    this._fovTarget = Cfg.Render.FOV;
+    /** Horloge locale du tremblement (secondes). @type {number} */
+    this._time = 0;
+    this._frozen = false;
+    /** Premier updateView après unfreeze : pas de saut, tout est recalculé d'un coup. @type {boolean} */
+    this._snapPending = false;
   }
 
   /**
    * Suit la cible (position et orientation du vaisseau, interpolées). snap = true : aucun retard
-   * (téléportation).
-   * @param {Vector3} _targetPos
-   * @param {Quaternion} _targetQuat
-   * @param {number} _dt
-   * @param {boolean} _snap
+   * (téléportation). La position suit RIGIDEMENT la cible (aucun ressort — 05-lecons § 3) ; seule
+   * l'orientation rattrape avec un retard exponentiel.
+   * @param {Vector3} targetPos
+   * @param {Quaternion} targetQuat
+   * @param {number} dt
+   * @param {boolean} snap
    * @returns {void}
    */
-  updateView(_targetPos, _targetQuat, _dt, _snap) {
-    console.error("non implémenté : ticket J1-13");
+  updateView(targetPos, targetQuat, dt, snap) {
+    if (this._frozen || dt <= 0) return;
+    const doSnap = snap || this._snapPending;
+    this._snapPending = false;
+    this._time += dt;
+
+    // Lissages exponentiels (facteur 1 − exp(−taux × dt)) de l'élan puis du FOV.
+    const surgeFactor = 1 - Math.exp(-Cfg.Camera.SURGE_SMOOTHING * dt);
+    this.surge += (this._surgeTarget - this.surge) * surgeFactor;
+    const fovFactor = 1 - Math.exp(-Cfg.Camera.FOV_SMOOTHING * dt);
+    this._fov += (this._fovTarget - this._fov) * fovFactor;
+
+    // Décalage local : hauteur au-dessus, distance derrière (−Z local), décalée par l'élan.
+    const surgeOffset = this.surge >= 0
+      ? this.surge * Cfg.Camera.SURGE_BACK
+      : this.surge * Cfg.Camera.SURGE_BRAKE;
+    _offset.set(0, Cfg.Camera.FOLLOW_HEIGHT, -(Cfg.Camera.FOLLOW_DISTANCE + surgeOffset));
+
+    // Tremblement boost/freinage, dans le plan local du vaisseau (z = 0).
+    const amplitude = this._boosting ? Cfg.Camera.BOOST_SHAKE
+      : this._braking > 0 ? Cfg.Camera.BRAKE_SHAKE : 0;
+    if (amplitude > 0) {
+      _offset.x += amplitude * Math.sin(Cfg.Camera.SHAKE_FREQUENCY.x * this._time);
+      _offset.y += amplitude * Math.sin(Cfg.Camera.SHAKE_FREQUENCY.y * this._time + Cfg.Camera.SHAKE_PHASE_Y);
+    }
+
+    // Position rigide : cible + quaternion courant × décalage local. JAMAIS de lissage ici.
+    _camPos.copy(targetPos).add(_offset.applyQuaternion(targetQuat));
+
+    // Point visé : devant le vaisseau et un peu au-dessus → le vaisseau apparaît sous le centre.
+    _forward.set(0, 0, 1).applyQuaternion(targetQuat);
+    _up.set(0, 1, 0).applyQuaternion(targetQuat);
+    _lookPoint.copy(targetPos)
+      .addScaledVector(_forward, Cfg.Camera.LOOK_AHEAD)
+      .addScaledVector(_up, Cfg.Camera.LOOK_HEIGHT);
+
+    // Orientation voulue : la caméra (−Z) regarde le point visé, orientée par le haut du vaisseau.
+    // Matrix4.lookAt(œil, cible, haut) donne +Z = œil − cible, donc −Z caméra vers le point. ✓
+    _lookMatrix.lookAt(_camPos, _lookPoint, _up);
+    _desiredQuat.setFromRotationMatrix(_lookMatrix);
+
+    if (doSnap) {
+      // Téléportation (ou reprise après freeze) : orientation, élan et FOV alignés d'un coup.
+      this.surge = this._surgeTarget;
+      this._fov = this._fovTarget;
+      this._camera.quaternion.copy(_desiredQuat);
+    } else {
+      const rotationFactor = 1 - Math.exp(-Cfg.Camera.ROTATION_STIFFNESS * dt);
+      this._camera.quaternion.slerp(_desiredQuat, rotationFactor);
+    }
+
+    this._camera.position.copy(_camPos);
+    this._camera.fov = this._fov;
+    this._camera.updateProjectionMatrix();
   }
 
   /**
    * Retour visuel : speedRatio = |v| / Cfg.Ship.MAX_SPEED_SPACE, boosting, braking (0..1). Non fini → 0 ;
    * borné 0..1. Élan : recule de Cfg.Camera.SURGE_BACK en boost, avance de SURGE_BRAKE au freinage ; FOV
    * + FOV_SPEED_BONUS / FOV_BOOST_BONUS ; tremblement BOOST_SHAKE / BRAKE_SHAKE.
-   * @param {number} _speedRatio
-   * @param {boolean} _boosting
-   * @param {number} _braking
+   * @param {number} speedRatio
+   * @param {boolean} boosting
+   * @param {number} braking
    * @returns {void}
    */
-  setFeedback(_speedRatio, _boosting, _braking) {
-    console.error("non implémenté : ticket J1-13");
+  setFeedback(speedRatio, boosting, braking) {
+    const ratio = Number.isFinite(speedRatio) ? Math.min(1, Math.max(0, speedRatio)) : 0;
+    const brake = Number.isFinite(braking) ? Math.min(1, Math.max(0, braking)) : 0;
+    this._boosting = boosting;
+    this._braking = brake;
+    this._surgeTarget = boosting ? 1 : brake > 0 ? -1 : 0;
+    this._fovTarget = Cfg.Render.FOV
+      + ratio * Cfg.Camera.FOV_SPEED_BONUS
+      + (boosting ? Cfg.Camera.FOV_BOOST_BONUS : 0)
+      - (brake > 0 ? Cfg.Camera.BRAKE_FOV : 0);
   }
 
   /** Fige la caméra (updateView ne fait plus rien). @returns {void} */
   freeze() {
-    console.error("non implémenté : ticket J1-13");
+    this._frozen = true;
   }
 
-  /** Reprend le suivi. @returns {void} */
+  /** Reprend le suivi ; le prochain updateView recalcule tout (pas d'interpolation). @returns {void} */
   unfreeze() {
-    console.error("non implémenté : ticket J1-13");
+    this._frozen = false;
+    this._snapPending = true;
   }
 
   /** Vrai si figée. @returns {boolean} */
   isFrozen() {
-    console.error("non implémenté : ticket J1-13");
-    return false;
+    return this._frozen;
   }
 }
