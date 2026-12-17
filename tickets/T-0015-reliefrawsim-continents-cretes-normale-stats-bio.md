@@ -1,7 +1,7 @@
 ---
 id: T-0015
 title: "ReliefRawSim : continents, crêtes, normale, stats biomes + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:53Z
-updated: 2026-12-17T15:28:53Z
+updated: 2026-12-17T15:35:42Z
 ---
 
 ## Contexte
@@ -63,3 +63,4 @@ Ids.Biome : SEABED 0, SAND 1, GRASS 2, ROCK 3, SNOW 4.
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:35 · usine · statut pret → en_cours : tentative 1/3

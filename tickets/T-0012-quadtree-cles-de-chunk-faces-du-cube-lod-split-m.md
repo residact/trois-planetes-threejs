@@ -1,7 +1,7 @@
 ---
 id: T-0012
 title: "Quadtree : clés de chunk, faces du cube, LOD split/merge + tests"
-status: revue
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: high
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:35:19Z
+updated: 2026-12-17T15:36:16Z
 ---
 
 ## Contexte
@@ -64,3 +64,4 @@ JSDoc de la référence : chunkId → « face:depth:x:y » ; chunkSize(depth,rad
 - 17/12/2026 16:35 · ouvrier · rapport : Implémentation complète de game/src/sim/quadtree.js (stub T-0002) : chunkId (« face:depth:x:y »), chunkSize ((π/2×R)/2^depth), faceUvToDir (table des faces + projection « spherified cube » + normalisation), chunkCenterDir, et la classe PlanetQuadtree (6 racines, division en cascade si distance < chunkSize × SPLIT_FACTOR, fusion si > chunkSize × MERGE_FACTOR, hystérésis, profondeur bornée à MAX_DEPTH, splitTo/leaves/update sans allocation en régime stable, temporaires au niveau module). 11 tests unitaires couvrant tous les exemples chiffrés du ticket (clés, 1570,796 / 24,544, directio
 - 17/12/2026 16:35 · usine · statut en_cours → verification
 - 17/12/2026 16:35 · usine · statut verification → revue
+- 17/12/2026 16:36 · usine · statut revue → termine : fusionné (T-0012#1)
