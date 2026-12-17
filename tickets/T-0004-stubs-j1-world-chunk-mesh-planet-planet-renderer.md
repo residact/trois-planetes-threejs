@@ -1,7 +1,7 @@
 ---
 id: T-0004
 title: "Stubs J1 : world chunk_mesh, planet, planet_renderer, planet_materials"
-status: en_cours
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:27:00Z
+updated: 2026-12-17T15:28:43Z
 ---
 
 ## Contexte
@@ -58,3 +58,7 @@ Recopier TELLS QUELS (JSDoc complet, typedefs ChunkKey/ChunkRequest/ChunkGeometr
 ## Journal
 - 17/12/2026 16:26 · pilote · ticket créé
 - 17/12/2026 16:27 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:27 · ouvrier · rapport : Copié les 4 fichiers de stub de la référence J1 (docs/reference/trois-planetes/game-contrats-j1/src/world/) vers game/src/world/ sans changer aucune signature : chunk_mesh.js (buildChunkData lève « non implémenté : ticket J1-09 », transferables, buildChunkGeometry), planet.js (PlanetBody), planet_renderer.js (PlanetRenderer), planet_materials.js (PlanetMaterials). run_check passe (tsc, 28 tests existants verts, ESLint, noms obsolètes, 22 modules importés par Chromium). Vérifié à l'exécution que buildChunkData lève bien une Error et que les classes/fonctions sont importables et se com
+- 17/12/2026 16:27 · usine · statut en_cours → verification
+- 17/12/2026 16:28 · usine · statut verification → revue
+- 17/12/2026 16:28 · usine · statut revue → termine : fusionné (T-0004#1)
