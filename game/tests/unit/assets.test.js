@@ -122,6 +122,21 @@ test("preloadAll : magic GLB invalide (« BADE ») → warn, non compté, cache 
   }
 });
 
+test("preloadAll : buffer vide (0 octet) → warn « illisible », non compté", () => {
+  const fake = installFakeXhr(new ArrayBuffer(0));
+  const capture = captureWarnings();
+  Assets.clearCache();
+  try {
+    assert.equal(Assets.preloadAll(), 0);
+    assert.equal(Assets.hasModel("player_ship"), false);
+    assert.ok(capture.warnings.length >= 1);
+    assert.ok(capture.warnings.flat().join(" ").includes("illisible"));
+  } finally {
+    capture.restore();
+    fake.restore();
+  }
+});
+
 test("preloadAll : buffer trop court (< 12 octets) → warn, non compté", () => {
   const buffer = new ArrayBuffer(8);
   new Uint8Array(buffer).set([0x67, 0x6c, 0x54, 0x46, 2, 0, 0, 0]);
