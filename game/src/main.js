@@ -9,9 +9,13 @@ import { events } from "./core/events.js";
 import { FixedStepper } from "./core/loop.js";
 import { buildBindings } from "./core/input_setup.js";
 import { debugHook } from "./debug/debug_hook.js";
+import { openPreview, updatePreview } from "./debug/world_preview.js";
 import { CubeSpin } from "./sim/cube.js";
 import { createWorld, disposeWorld } from "./world/scene.js";
 import { Hud } from "./ui/hud.js";
+
+/** Vrai quand l'aperçu du monde est ouvert (commande « open_preview ») : frame() met alors à jour le rendu. */
+let previewActive = false;
 
 /**
  * Crée le jeu sur un canvas. Renvoie l'objet de pilotage (aussi publié dans `window.__game` pour les contrôles de
@@ -73,6 +77,7 @@ export function createGame(canvas) {
     const t0 = performance.now();
     stepper.advance(deltaSeconds, update);
     const t1 = performance.now();
+    if (previewActive) updatePreview(camera.position, timer.getElapsed());
     renderer.render(scene, camera);
     const t2 = performance.now();
     const simMs = t1 - t0;
@@ -141,7 +146,8 @@ export function createGame(canvas) {
 
 /**
  * Commandes utilisables par les scénarios (tools/screens.sh) : voir src/debug/debug_hook.js.
- * @param {{ actions: Actions, state: { frame: number } }} game
+ * @param {{ actions: Actions, state: { frame: number }, scene: THREE.Scene,
+ *   camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} game
  * @param {THREE.Mesh} cube
  */
 function registerDebugCommands(game, cube) {
@@ -149,6 +155,10 @@ function registerDebugCommands(game, cube) {
   debugHook.registerCommand("ping", () => "pong");
   debugHook.registerCommand("frame_count", () => game.state.frame);
   debugHook.registerCommand("cube_angle", () => cube.rotation.y);
+  debugHook.registerCommand("open_preview", () => {
+    openPreview(game);
+    previewActive = true;
+  });
 }
 
 function boot() {
