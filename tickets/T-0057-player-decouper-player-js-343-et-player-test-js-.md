@@ -1,7 +1,7 @@
 ---
 id: T-0057
 title: "Player : découper player.js (343) et player.test.js (362) sous 300 par fichier"
-status: en_cours
+status: termine
 type: correctif
 priority: 2
 milestone: M1
@@ -17,9 +17,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:41:56Z
-updated: 2026-12-17T20:41:57Z
+updated: 2026-12-17T20:45:21Z
 ---
 
 ## Contexte
@@ -60,3 +60,7 @@ Aucune signature publique modifiée : Player garde ses méthodes (damage, revive
 ## Journal
 - 17/12/2026 21:41 · pilote · ticket créé
 - 17/12/2026 21:41 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:44 · ouvrier · rapport : Découpage de player.js (343 → 299 lignes) et de player.test.js (362 → 187 + 180 lignes), aucune signature publique modifiée. Nouvelle fichier game/src/entities/player_damage.js (74 lignes) exportant applyDamage(player, amount, cause), revivePlayer(player), toggleGear(player) et reportContact(player, contact, planet, wasLanded) — fonctions pures recevant le Player, sans import de player.js (pas de cycle) ni allocation (pas de new) ; Player.damage/toggleGear/_revive délèguent, et le bloc contact de update (§8.3 étape 4) délègue à reportContact. Tests scindés en player.test.js (M1 : 9 t
+- 17/12/2026 21:44 · usine · statut en_cours → verification
+- 17/12/2026 21:44 · usine · statut verification → revue
+- 17/12/2026 21:45 · usine · statut revue → termine : fusionné (T-0057#1)
