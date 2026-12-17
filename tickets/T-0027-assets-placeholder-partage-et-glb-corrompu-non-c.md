@@ -1,7 +1,7 @@
 ---
 id: T-0027
 title: "Assets : placeholder partagé et .glb corrompu non compté chargé"
-status: pret
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 2
+assignee: null
 created: 2026-12-17T15:33:18Z
-updated: 2026-12-17T15:33:18Z
+updated: 2026-12-17T15:44:07Z
 ---
 
 ## Contexte
@@ -56,3 +56,13 @@ Réserve 2 — correction déterministe possible en synchrone : valider les octe
 
 ## Journal
 - 17/12/2026 16:33 · pilote · ticket créé
+- 17/12/2026 16:40 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:42 · ouvrier · rapport : Corrigé les deux réserves de relecture sur game/src/core/assets.js : (1) le Mesh « Placeholder » de remplacement réutilise désormais une géométrie SphereGeometry(1, 16, 8) et un matériau MeshBasicMaterial({color: 0x5999e6}) créés paresseusement UNE fois au niveau du module — plus aucune allocation par appel d'instantiateModel ; (2) preloadAll valide l'en-tête GLB (4 premiers octets = « glTF » 0x67 0x6C 0x54 0x46 et byteLength ≥ 12) AVANT GLTFLoader.parse : magic invalide ou fichier trop court → console.warn « illisible », pas de parse, pas compté dans loadedCount ; le XHR synchrone e
+- 17/12/2026 16:42 · usine · statut en_cours → verification
+- 17/12/2026 16:42 · usine · statut verification → revue
+- 17/12/2026 16:43 · usine · statut revue → pret : tentative 1 en échec : Relecture : 1 point(s) bloquant(s).
+- 17/12/2026 16:43 · usine · statut pret → en_cours : tentative 2/3
+- 17/12/2026 16:43 · ouvrier · rapport : Défaut de relecture corrigé : ajout dans game/tests/unit/assets.test.js d'un test du cas limite « buffer vide » (ticket § Comportement 5). Un faux XMLHttpRequest renvoie new ArrayBuffer(0) ; le test vérifie preloadAll() === 0, hasModel("player_ship") === false et que console.warn reçoit bien un message contenant « illisible ». Le code de assets.js (validation magic GLB + longueur ≥ 12) couvre déjà ce cas. Tests unitaires verts (11/11 sur le fichier) et run_check complet OK (136 tests, tsc, eslint, chromium).
+- 17/12/2026 16:43 · usine · statut en_cours → verification
+- 17/12/2026 16:43 · usine · statut verification → revue
+- 17/12/2026 16:44 · usine · statut revue → termine : fusionné (T-0027#2)

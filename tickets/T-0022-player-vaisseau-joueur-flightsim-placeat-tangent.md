@@ -1,7 +1,7 @@
 ---
 id: T-0022
 title: "Player : vaisseau joueur (FlightSim, placeAt, tangentBasis) + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:30:03Z
-updated: 2026-12-17T15:30:03Z
+updated: 2026-12-17T15:45:03Z
 ---
 
 ## Contexte
@@ -68,3 +68,4 @@ FlightSim.step intègre DÉJÀ la position (étape i : position += velocity × d
 
 ## Journal
 - 17/12/2026 16:30 · pilote · ticket créé
+- 17/12/2026 16:45 · usine · statut pret → en_cours : tentative 1/3

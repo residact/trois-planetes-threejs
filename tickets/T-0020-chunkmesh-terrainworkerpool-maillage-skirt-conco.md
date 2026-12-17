@@ -1,7 +1,7 @@
 ---
 id: T-0020
 title: "ChunkMesh + TerrainWorkerPool : maillage, skirt, concordance, file"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -20,10 +20,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:29:30Z
-updated: 2026-12-17T15:32:51Z
+updated: 2026-12-17T15:38:15Z
 ---
 
 ## Contexte
@@ -73,3 +73,4 @@ Grille : CHUNK_RESOLUTION 33 vertices par côté ; jupes : 4 × N sommets de bor
 ## Journal
 - 17/12/2026 16:29 · pilote · ticket créé
 - 17/12/2026 16:32 · pilote · Alignement sur le stub fusionné de chunk_mesh.js (T-0004) : positions RELATIVES au centre du chunk (mesh positionné à center), attribut aHeight (1) en plus de position/normal/color, et typedef ChunkKey désormais importable depuis ../sim/quadtree.js (module fusionné). Tests de concordance corrigés en conséquence.
+- 17/12/2026 16:38 · usine · statut pret → en_cours : tentative 1/3
