@@ -1,7 +1,7 @@
 ---
 id: T-0024
 title: "Banc d'essai : terrain plat, piste, vol 350 m/s interpolé, scénario"
-status: en_cours
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -20,9 +20,9 @@ thinking: null
 captures:
   - game/scenarios/testbed_fly.json
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:31:12Z
-updated: 2026-12-17T16:07:18Z
+updated: 2026-12-17T16:14:13Z
 ---
 
 ## Contexte
@@ -70,3 +70,8 @@ main.js : mode « banc d'essai » — dans update(step) : player.step(step, envT
 - 17/12/2026 16:31 · pilote · ticket créé
 - 17/12/2026 17:04 · pilote · Dépendance mise à jour : T-0023 abandonné (base périmée), remplacé par son remake T-0033. Le reste du ticket est inchangé.
 - 17/12/2026 17:07 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 17:12 · ouvrier · rapport : Banc d'essai M1 opérationnel. Nouveau module game/src/testbed/testbed.js (288 l., sans DOM) : classe Testbed (heightAt déterministe = bruit simplex 3D seedé coupé en 2D normalisé 0..1 × RELIEF_AMPLITUDE, aplati à 0 dans FLAT_RADIUS puis raccord smoothstep sur FLAT_BLEND ; build() → Group « Testbed » avec maillage terrain (RESOLUTION+1)² + dalle de piste RUNWAY_COLOR) et l'intégration openTestbed / stepTestbed / interpolateTestbed / updateTestbed (Player + ChaseCamera, soleil SunLight + ambiance Cfg.Sun, tone mapping ACES, commandes DebugHook). main.js (191 l.) : mode « banc d'essai »
+- 17/12/2026 17:12 · usine · statut en_cours → verification
+- 17/12/2026 17:12 · usine · statut verification → revue
+- 17/12/2026 17:14 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 17:14 · usine · statut revue → termine : fusionné (T-0024#1)

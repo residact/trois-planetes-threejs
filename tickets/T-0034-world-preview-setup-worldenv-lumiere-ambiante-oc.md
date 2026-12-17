@@ -18,7 +18,7 @@ captures:
 attempts: 1
 assignee: null
 created: 2026-12-17T16:07:39Z
-updated: 2026-12-17T16:09:26Z
+updated: 2026-12-17T16:09:28Z
 ---
 
 ## Contexte
@@ -64,3 +64,4 @@ Cfg.Sun.AMBIENT : même valeur que uAmbient du shader terrain (planet_materials.
 - 17/12/2026 17:08 · usine · statut verification → revue
 - 17/12/2026 17:09 · usine · réserves non bloquantes transmises au pilote (1)
 - 17/12/2026 17:09 · usine · statut revue → termine : fusionné (T-0034#1)
+- 17/12/2026 17:09 · pilote · Réserve de relecture acceptée et close sans ticket : le critère « côté nuit sombre mais coloré » n'est pas vérifiable sur les captures officielles (scénarios en lon −80, phase 0,62 → côté jour). La correction est tenue par construction : WorldEnv.setup pose AmbientLight(Cfg.Sun.AMBIENT) avant la création de PlanetBody (world_preview.js:83-85) et l'Océan en MeshStandardMaterial lit cette lumière ambiante — même valeur que uAmbient du shader terrain. Pas de régression possible tant que l'ordre setup reste celui-ci. Suite prévue : la fiche de test M1 (rediger_fiche_test) inclura un scénario de vo
