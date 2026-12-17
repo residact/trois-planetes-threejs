@@ -1,7 +1,7 @@
 ---
 id: T-0017
 title: "Shader terrain v1 : GLSL + PlanetMaterials (uniforms Cfg, cache)"
-status: pret
+status: en_cours
 type: shader
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:53Z
-updated: 2026-12-17T15:28:53Z
+updated: 2026-12-17T15:37:24Z
 ---
 
 ## Contexte
@@ -62,3 +62,4 @@ GLSL : le vertex et le fragment incluent les 4 chunks logdepthbuf_* (logdepthbuf
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:37 · usine · statut pret → en_cours : tentative 1/3
