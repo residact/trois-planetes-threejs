@@ -2,9 +2,11 @@
 // renderer ; modifie state sur place, ne modifie jamais controls.
 // Repère LOCAL glTF du vaisseau : avant = +Z, haut = +Y, droite = −X. Cible de vitesse angulaire FA ON
 // (S2 § 0.1) : x = −pitch × pitchRate, y = −yaw × yawRate, z = +roll × rollRate (FA OFF : mêmes signes × accel × dt).
-// STUB (contrat J1-01). Tickets : J1-05 (playerParams, airDensity, maxSpeed),
-// J1-06 (step : posé + updateBoost + updateRotation), J1-07 (updateTranslation). Ne change aucune signature.
-// Les types ne sont importés qu'en JSDoc (import(...)) : seul FlightParams est utilisé à l'exécution par le stub.
+// STUB (contrat J1-01). Implémentés (J1-05 / T-0016) : playerParams, airDensity, maxSpeed.
+// STUBS restants : J1-06 (step : posé + updateBoost + updateRotation), J1-07 (updateTranslation).
+// Ne change aucune signature.
+// Les types ne sont importés qu'en JSDoc (import(...)) : seul FlightParams est utilisé à l'exécution.
+import { Cfg } from "../core/cfg.js";
 import { FlightParams } from "../core/types/flight_params.js";
 
 /**
@@ -19,36 +21,47 @@ export class FlightSim {
    * Cfg.Upgrades.TRACKS.engine.values[level] : thrustMain, thrustVertical, thrustLateral,
    * maxSpeedAtmo, maxSpeedSpace. Autres champs : valeurs par défaut de FlightParams. Niveau 2 → thrustMain 84.
    * Alloue (hors boucle chaude : appelé aux achats d'amélioration).
-   * @param {number} _level
+   * @param {number} level niveau moteur (borné 0..3, arrondi)
    * @returns {FlightParams}
    */
-  static playerParams(_level) {
-    console.error("non implémenté : ticket J1-05");
-    return new FlightParams();
+  static playerParams(level) {
+    const clamped = Math.min(3, Math.max(0, Math.round(level)));
+    const multiplier = Cfg.Upgrades.TRACKS.engine.values[clamped];
+    const params = new FlightParams();
+    params.thrustMain *= multiplier;
+    params.thrustVertical *= multiplier;
+    params.thrustLateral *= multiplier;
+    params.maxSpeedAtmo *= multiplier;
+    params.maxSpeedSpace *= multiplier;
+    return params;
   }
 
   /**
    * Densité de l'air à une altitude (m au-dessus de la mer) : < 0 → 1 ; > Cfg.Air.CEILING → 0 ;
    * sinon exp(−altitude / Cfg.Air.SCALE_HEIGHT).
-   * @param {number} _altitude
-   * @returns {number}
+   * @param {number} altitude mètres au-dessus de la mer
+   * @returns {number} densité relative de l'air, dans [0, 1]
    */
-  static airDensity(_altitude) {
-    console.error("non implémenté : ticket J1-05");
-    return 0;
+  static airDensity(altitude) {
+    if (altitude < 0) return 1;
+    if (altitude > Cfg.Air.CEILING) return 0;
+    return Math.exp(-altitude / Cfg.Air.SCALE_HEIGHT);
   }
 
   /**
    * Vitesse max (m/s) : densité > 0 → lerp(maxSpeedSpace, maxSpeedAtmo, min(1, density / Cfg.Ship.ATMO_FULL_DENSITY))
    * (pas de turbo dans l'air) ; densité 0 → maxSpeedSpace × (boostMultiplier si boosting, sinon 1).
-   * @param {FlightParams} _params
-   * @param {number} _density
-   * @param {boolean} _boosting
-   * @returns {number}
+   * @param {FlightParams} params paramètres du vaisseau
+   * @param {number} density densité de l'air (FlightSim.airDensity)
+   * @param {boolean} boosting turbo actif (agit seulement dans le vide)
+   * @returns {number} vitesse max en m/s
    */
-  static maxSpeed(_params, _density, _boosting) {
-    console.error("non implémenté : ticket J1-05");
-    return 0;
+  static maxSpeed(params, density, boosting) {
+    if (density > 0) {
+      const blend = Math.min(1, density / Cfg.Ship.ATMO_FULL_DENSITY);
+      return params.maxSpeedSpace + (params.maxSpeedAtmo - params.maxSpeedSpace) * blend;
+    }
+    return params.maxSpeedSpace * (boosting ? params.boostMultiplier : 1);
   }
 
   /**
