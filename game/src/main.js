@@ -207,9 +207,9 @@ export function createGame(canvas) {
   registerDebugCommands(game, {
     getPlayer: () => player,
     getUniverse: () => universe,
+    getChaseCamera: () => chaseCamera,
     snapCamera: () => { cameraSnapPending = true; },
-    openPreview: () => openPreviewMode(game),
-    openTestbed: () => openTestbedMode(game),
+    openPreview: () => openPreviewMode(game), openTestbed: () => openTestbedMode(game),
   });
   return game;
 }
