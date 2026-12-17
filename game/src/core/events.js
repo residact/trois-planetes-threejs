@@ -9,7 +9,14 @@
 /**
  * Événements du jeu : nom → charge utile. Les enums sont les valeurs numériques de src/core/ids.js.
  * `missile:locked` n'est pas recréé (jamais émis dans le jeu d'origine).
+ * Les signaux `player:*` (noms à deux-points de la spec S2-vol-physique § 0.3, contrat T-0045) sont la forme
+ * normative ; les entrées à underscores existantes sont conservées (player_spawned est déjà émis par main.js).
  * @typedef {{
+ *   "player:landed": { planet: number, onPad: boolean },
+ *   "player:tookOff": { planet: number },
+ *   "player:damaged": { amount: number, hp: number, cause: number },
+ *   "player:destroyed": { cause: number },
+ *   "player:spawned": { position: import("three").Vector3 },
  *   player_spawned: { position: import("three").Vector3 },
  *   player_destroyed: { cause: number },
  *   player_landed: { planet: number, onPad: boolean },
