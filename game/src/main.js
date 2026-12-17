@@ -67,10 +67,7 @@ export function createGame(canvas) {
     /** Images par seconde, lissé exponentiellement (commande « stats »). */
     fps: 0,
     /** Durées CPU lissées (ms) et cumulées (pour les mesures du smoke test). */
-    perf: {
-      simMs: 0, renderMs: 0,
-      simTotal: 0, simMax: 0, renderTotal: 0, renderMax: 0,
-    },
+    perf: { simMs: 0, renderMs: 0, simTotal: 0, simMax: 0, renderTotal: 0, renderMax: 0 },
   };
 
   // Monde (mode « monde ») : soleil en phase de départ, univers (planète A, étoiles), joueur, caméra, entrées.
@@ -291,11 +288,13 @@ function openTestbedMode(gameHandle) {
 function boot() {
   const canvas = document.getElementById("game");
   if (!(canvas instanceof HTMLCanvasElement)) return;
-  const game = createGame(canvas);
-  // @ts-expect-error publié pour le navigateur pilote (smoke, captures, outil three_console).
-  globalThis.__game = game;
-  game.start();
-  debugHook.start();
+  Assets.preloadAsync().then(() => {
+    const game = createGame(canvas);
+    // @ts-expect-error publié pour le navigateur pilote (smoke, captures, outil three_console).
+    globalThis.__game = game;
+    game.start();
+    debugHook.start();
+  });
 }
 
 if (typeof document !== "undefined") boot();

@@ -173,3 +173,105 @@ test("preloadAll : en-tête GLB valide → ne lève jamais, modèle jamais compt
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(Assets.hasModel("player_ship"), false);
 });
+
+// T-0040 : preloadAsync (promesse) — le cache est rempli AVANT que la promesse ne résolve.
+
+/**
+ * Construit un GLB minimal VALIDE : en-tête + un chunk JSON (scène vide), padding d'espaces (obligatoire :
+ * des octets nuls feraient échouer JSON.parse dans GLTFLoader).
+ * @returns {ArrayBuffer} octets du .glb
+ */
+function buildValidGlb() {
+  const json = JSON.stringify({ asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [] }] });
+  const jsonBytes = new TextEncoder().encode(json);
+  const jsonLength = Math.ceil(jsonBytes.byteLength / 4) * 4;
+  const total = 12 + 8 + jsonLength;
+  const buffer = new ArrayBuffer(total);
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  bytes.set([0x67, 0x6c, 0x54, 0x46]); // magic « glTF »
+  view.setUint32(4, 2, true);
+  view.setUint32(8, total, true);
+  view.setUint32(12, jsonLength, true);
+  bytes.set([0x4a, 0x53, 0x4f, 0x4e], 16); // type du chunk : « JSON »
+  bytes.set(jsonBytes, 20);
+  for (let index = 20 + jsonBytes.byteLength; index < total; index += 1) bytes[index] = 0x20;
+  return buffer;
+}
+
+test("preloadAsync : XHR mocké + GLB valide → résout 1, hasModel vrai après await, pas de placeholder", async () => {
+  const fake = installFakeXhr(buildValidGlb());
+  const capture = captureWarnings();
+  Assets.clearCache();
+  /** @type {number | undefined} */
+  let loadedCount;
+  try {
+    loadedCount = await Assets.preloadAsync();
+  } finally {
+    capture.restore();
+    fake.restore();
+  }
+  assert.equal(loadedCount, 1);
+  assert.equal(Assets.hasModel("player_ship"), true);
+  const instance = Assets.instantiateModel("player_ship");
+  assert.ok(instance instanceof THREE.Group);
+  let foundPlaceholder = false;
+  instance.traverse((child) => {
+    if (child.name === "Placeholder") foundPlaceholder = true;
+  });
+  assert.equal(foundPlaceholder, false);
+});
+
+test("preloadAsync : XMLHttpRequest absent (node) → résout 0, promesse non rejetée", async () => {
+  const original = globalThis.XMLHttpRequest;
+  globalThis.XMLHttpRequest = /** @type {any} */ (undefined);
+  const capture = captureWarnings();
+  Assets.clearCache();
+  try {
+    const loadedCount = await Assets.preloadAsync();
+    assert.equal(loadedCount, 0);
+    assert.equal(Assets.hasModel("player_ship"), false);
+  } finally {
+    capture.restore();
+    globalThis.XMLHttpRequest = original;
+  }
+});
+
+test("preloadAsync : en-tête GLB invalide (« BADE ») → résout 0, cache vide", async () => {
+  const buffer = new ArrayBuffer(16);
+  new Uint8Array(buffer).set([0x42, 0x41, 0x44, 0x45, 2, 0, 0, 0, 4, 0, 0, 0, 0x4a, 0x53, 0x4f, 0x4e]);
+  const fake = installFakeXhr(buffer);
+  const capture = captureWarnings();
+  Assets.clearCache();
+  /** @type {number | undefined} */
+  let loadedCount;
+  try {
+    loadedCount = await Assets.preloadAsync();
+  } finally {
+    capture.restore();
+    fake.restore();
+  }
+  assert.equal(loadedCount, 0);
+  assert.equal(Assets.hasModel("player_ship"), false);
+});
+
+test("preloadAsync : deux appels concurrents → pas de duplication, hasModel vrai", async () => {
+  const fake = installFakeXhr(buildValidGlb());
+  const capture = captureWarnings();
+  Assets.clearCache();
+  /** @type {[number, number] | undefined} */
+  let counts;
+  try {
+    counts = await Promise.all([Assets.preloadAsync(), Assets.preloadAsync()]);
+  } finally {
+    capture.restore();
+    fake.restore();
+  }
+  assert.ok(counts !== undefined);
+  assert.deepEqual(counts, [1, 1]);
+  assert.equal(Assets.hasModel("player_ship"), true);
+  const instanceA = Assets.instantiateModel("player_ship");
+  const instanceB = Assets.instantiateModel("player_ship");
+  assert.ok(instanceA instanceof THREE.Group);
+  assert.ok(instanceB instanceof THREE.Group);
+});
