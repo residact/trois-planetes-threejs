@@ -54,9 +54,67 @@ test("hauteurs hors zone plate dans [0, RELIEF_AMPLITUDE] (bruit normalisé 0..1
   }
 });
 
-test("heightAt est déterministe : même instance, même appel, même valeur", () => {
+/**
+ * 200 points d'ancre pour la borne d'amplitude : grille déterministe (20 × 10) avec le point doré
+ * (640, −520) en dernière position.
+ * @returns {Array<{ x: number, z: number }>}
+ */
+function amplitudeAnchorPoints() {
+  const points = [];
+  for (let row = 0; row < 20; row += 1) {
+    for (let column = 0; column < 10; column += 1) {
+      if (row === 19 && column === 9) {
+        points.push({ x: 640, z: -520 }); // le point doré remplace le dernier point de grille
+      } else {
+        points.push({ x: column * 211 - 950, z: row * 157 - 700 });
+      }
+    }
+  }
+  return points;
+}
+
+test("ancre amplitude : |heightAt| ≤ RELIEF_AMPLITUDE + 1e-9 et valeur finie sur 200 points", () => {
   const bed = new Testbed();
-  assert.equal(bed.heightAt(640, -520), bed.heightAt(640, -520));
+  const points = amplitudeAnchorPoints();
+  assert.equal(points.length, 200);
+  for (const { x, z } of points) {
+    const height = bed.heightAt(x, z);
+    assert.ok(Number.isFinite(height), `heightAt(${x}, ${z}) = ${height} doit être finie`);
+    assert.ok(Math.abs(height) <= T.RELIEF_AMPLITUDE + 1e-9, `|h(${x}, ${z})| = ${height}`);
+  }
+});
+
+test("ancre zone plate : heightAt = 0 ± 1e-9 à distance ≤ FLAT_RADIUS du centre", () => {
+  const bed = new Testbed();
+  // Points à distance strictement inférieure à FLAT_RADIUS, puis points exactement à la frontière (300).
+  const flatPoints = [[0, 0], [200, 0], [0, -300], [300, 0], [0, 300]];
+  for (const [x, z] of flatPoints) {
+    assert.ok(Math.hypot(x, z) <= T.FLAT_RADIUS);
+    assert.ok(Math.abs(bed.heightAt(x, z)) <= 1e-9, `h(${x}, ${z}) doit être nul dans la zone plate`);
+  }
+});
+
+test("ancre zones limites : hauteur finie et bornée à FLAT_RADIUS et FLAT_RADIUS + FLAT_BLEND", () => {
+  const bed = new Testbed();
+  const boundaryPoints = [
+    [T.FLAT_RADIUS, 0],
+    [0, T.FLAT_RADIUS + T.FLAT_BLEND],
+    [T.FLAT_RADIUS + T.FLAT_BLEND, 0],
+  ];
+  for (const [x, z] of boundaryPoints) {
+    const height = bed.heightAt(x, z);
+    assert.ok(Number.isFinite(height), `heightAt(${x}, ${z}) = ${height} doit être finie`);
+    assert.ok(Math.abs(height) <= T.RELIEF_AMPLITUDE + 1e-9, `|h(${x}, ${z})| = ${height}`);
+  }
+});
+
+test("ancre valeur dorée : heightAt(640, −520) reste la valeur de référence T-0024", () => {
+  const bed = new Testbed();
+  // Valeur dorée T-0024, ancre de régression : heightAt(640, −520) calculée UNE fois avec SEED 7.
+  // Si elle change, c'est un changement de comportement visible du relief : le discuter, ne pas mettre à jour
+  // silencieusement.
+  const goldenValue = 38.741262463999995;
+  assert.ok(Math.abs(bed.heightAt(640, -520) - goldenValue) < 1e-9);
 });
 
 test("même graine, deux instances → heightAt identique ; graines différentes → hauteurs différentes", () => {
