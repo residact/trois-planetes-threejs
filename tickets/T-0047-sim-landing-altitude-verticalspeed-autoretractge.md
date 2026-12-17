@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T20:28:27Z
-updated: 2026-12-17T20:32:15Z
+updated: 2026-12-17T20:42:30Z
 ---
 
 ## Contexte
@@ -72,3 +72,4 @@ M2 « atterrissage, crash ». Module pur. Spec S2 §6 + encadré §0.7 : resolve
 - 17/12/2026 21:31 · usine · statut en_cours → verification
 - 17/12/2026 21:31 · usine · statut verification → revue
 - 17/12/2026 21:32 · usine · statut revue → termine : fusionné (T-0047#1)
+- 17/12/2026 21:42 · pilote · Réserve relecteur T-0049 (note d'intégration, non bloquante en M2) : resolveContact dérive sa radiale depuis state.position normalisée (landing.js:76-78) donc suppose la planète à l'origine ; Player.update passe des positions MONDE et centreDistance relatif au centre. Cohérent pour Terra (centre (0,0,0), Cfg.Spawn.BUILT_PLANETS = [0]) mais cassé pour Kharon (16000,0,0) et Mineria (9000,0,6000) : aucun contact près de leur surface et atterrissage qui téléporterait près de l'origine monde. Dette tracée : contrat « repères local/monde » (centre/radiale explicites en paramètre de resolveContact) à

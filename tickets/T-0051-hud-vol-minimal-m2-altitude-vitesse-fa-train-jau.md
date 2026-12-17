@@ -1,7 +1,7 @@
 ---
 id: T-0051
 title: "HUD vol minimal M2 : altitude, vitesse, FA, train, jauge boost"
-status: pret
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:28:56Z
+updated: 2026-12-17T20:42:50Z
 ---
 
 ## Contexte
@@ -56,3 +56,8 @@ fillHud(state, env) — met à jour un conteneur DOM existant (pas de nouvelle c
 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
+- 17/12/2026 21:41 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:42 · ouvrier · rapport : Implémentation du HUD de vol minimal M2 dans game/src/ui/hud.js : nouvelle fonction exportée fillHud(state, env) qui crée 5 lignes DOM une seule fois à l'init (div#hud sinon body) puis met à jour le texte en place (textContent) sans allocation par frame. Lignes : « ALT x m » (Infinity → « ALT ∞ »), « VIT x.x m/s » (NaN non fini borné à 0.0), « FA ON/OFF », « TRAIN DOWN/UP », « BOOST p% » (round(100×boostRemaining/Cfg.Ship.BOOST_DURATION), boostDepleted → 0, borné à [0,100]) ; env null → lignes conservées sans exception. La classe Hud existante (compteur d'images M1, utilisée par main
+- 17/12/2026 21:42 · usine · statut en_cours → verification
+- 17/12/2026 21:42 · usine · statut verification → revue
+- 17/12/2026 21:42 · usine · statut revue → termine : fusionné (T-0051#1)
