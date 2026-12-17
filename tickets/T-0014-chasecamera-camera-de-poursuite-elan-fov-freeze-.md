@@ -1,7 +1,7 @@
 ---
 id: T-0014
 title: "ChaseCamera : caméra de poursuite, élan, FOV, freeze + tests"
-status: pret
+status: revue
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:28:11Z
+updated: 2026-12-17T15:37:08Z
 ---
 
 ## Contexte
@@ -61,3 +61,7 @@ Règles (JSDoc du stub) : snap = true (téléportation) → aucun retard, aucun 
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:35 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:37 · ouvrier · rapport : Implémenté ChaseCamera (game/src/entities/chase_camera.js) en remplaçant le stub T-0006 sans changer aucune signature : position rigide derrière le vaisseau (targetPos + quaternion × (0, FOLLOW_HEIGHT, −(FOLLOW_DISTANCE + élan)), aucun ressort de position — 05-lecons § 3), orientation lissée exponentiellement vers la posture regardant targetPos + avant×LOOK_AHEAD + haut×LOOK_HEIGHT (Matrix4.lookAt + slerp, facteur 1−exp(−7·dt)), snap = téléportation totale. setFeedback gère élan (surge ∈ −1..1, +SURGE_BACK en boost, −SURGE_BRAKE au freinage → distance 15 m ≥ 4), FOV (70 + bonus, liss
+- 17/12/2026 16:37 · usine · statut en_cours → verification
+- 17/12/2026 16:37 · usine · statut verification → revue
