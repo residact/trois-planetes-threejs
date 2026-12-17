@@ -24,8 +24,8 @@ models:
   max_tokens: 500000
   vision: true
   roles:
-    pilote: { model: Qwen4-35B-A3B, thinking: high }
-    concepteur: { model: Qwen4-35B-A3B, thinking: high }
+    pilote: { model: Qwen4-35B-A3B, thinking: xhigh }
+    concepteur: { model: Qwen4-35B-A3B, thinking: xhigh }
     ouvrier: { model: Qwen4-35B-A3B, thinking: medium }
     relecteur: { model: Qwen4-35B-A3B, thinking: medium }
 
