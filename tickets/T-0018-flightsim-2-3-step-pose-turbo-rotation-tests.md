@@ -1,7 +1,7 @@
 ---
 id: T-0018
 title: "FlightSim 2/3 : step (posé), turbo, rotation + tests"
-status: revue
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: high
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:29:30Z
-updated: 2026-12-17T15:40:11Z
+updated: 2026-12-17T15:41:33Z
 ---
 
 ## Contexte
@@ -66,3 +66,5 @@ ShipState : position, velocity, quaternion, angularVelocity (local : x tangage, 
 - 17/12/2026 16:40 · ouvrier · rapport : Implémentation de FlightSim.step (bornage des commandes dans un temporaire de module, étape a posé, appel de updateBoost et updateRotation), updateBoost (jauge 5 s, recharge 8 s avec hystérésis, turbo inactif dans l'air) et updateRotation (cible FA ON et accumulation FA OFF selon S2 § 0.1, intégration via MathSim.integrateRotation, renormalisation) dans game/src/sim/flight_sim.js. 14 nouveaux tests dans flight_sim.test.js (posé figé, décollage, convergence FA ON, signes pitch/yaw/roll, inertie FA OFF, jauge turbo 5 s / recharge 8 s, bornage des axes hors [−1, 1], controls jamais modi
 - 17/12/2026 16:40 · usine · statut en_cours → verification
 - 17/12/2026 16:40 · usine · statut verification → revue
+- 17/12/2026 16:41 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 16:41 · usine · statut revue → termine : fusionné (T-0018#1)
