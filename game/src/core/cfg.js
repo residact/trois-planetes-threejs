@@ -924,18 +924,27 @@ export const Cfg = Object.freeze({
     REFUSE_DELAY: 5,
   }),
 
-  /** Touches : codes physiques (KeyboardEvent.code — AZERTY et QWERTY donnent la même position). */
+  /** Touches : codes physiques (KeyboardEvent.code — la position physique des touches, pas l'étiquette).
+   * Schéma ZQSD aligné sur les ÉTIQUETTES AZERTY (décision pilote M1, défaut D2) : Z poussée, S frein,
+   * lacet sur les étiquettes Q / D (codes physiques KeyA / KeyD), roulis reporté sur les étiquettes A / E
+   * (codes physiques KeyQ / KeyE). Cas limite assumé : sur un clavier QWERTY, A/D = lacet et Q/E = roulis
+   * (compromis : le joueur de référence est AZERTY). */
   Keys: Object.freeze({
+    /** Étiquette AZERTY « Z ». */
     THRUST_FORWARD: "KeyW",
+    /** Étiquette AZERTY « S ». */
     THRUST_BACK: "KeyS",
-    /** Schéma « No Man's Sky » : lacet sur Q / E (AZERTY), roulis sur A / D (AZERTY), s'ajoute à la souris. */
-    YAW_LEFT: "KeyQ",
-    YAW_RIGHT: "KeyE",
+    /** Étiquette AZERTY « Q » (lacet gauche). */
+    YAW_LEFT: "KeyA",
+    /** Étiquette AZERTY « D » (lacet droit). */
+    YAW_RIGHT: "KeyD",
     /** Translation latérale : flèches gauche / droite. */
     STRAFE_LEFT: "ArrowLeft",
     STRAFE_RIGHT: "ArrowRight",
-    ROLL_LEFT: "KeyA",
-    ROLL_RIGHT: "KeyD",
+    /** Étiquette AZERTY « A » (roulis gauche). */
+    ROLL_LEFT: "KeyQ",
+    /** Étiquette AZERTY « E » (roulis droit). */
+    ROLL_RIGHT: "KeyE",
     UP: "Space",
     DOWN: "ControlLeft",
     BOOST: "ShiftLeft",

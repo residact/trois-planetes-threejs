@@ -14,12 +14,12 @@ captures: []
 attempts: 0
 assignee: humain
 created: 2026-12-17T16:23:20Z
-updated: 2026-12-17T16:25:37Z
+updated: 2026-12-17T19:23:39Z
 ---
 
 ## Fiche de test du jalon M1
 
-_Fiche complète : 9 scénarios couvrent 4 critères et 28 tickets livrés. Donne un verdict à chaque point._
+_Fiche complète : 9 scénarios couvrent 4 critères et 29 tickets livrés. Donne un verdict à chaque point._
 
 ### Scénarios à essayer
 - [ ] S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le canvas pour capturer la souris (pointer lock). Observe l'apparition, puis pilote : déplace la souris (tangage/lacet), maintiens W (Z en AZERTY) pour la poussée, relâche, appuie brièvement sur S pour freiner. → attendu : Le vaisseau (modèle S-32 Kite, ou sphère placeholder agrandie si le .glb est absent) apparaît à 150 m au-dessus du sol (lat −10, lon −80), côté jour, nez vers le nord et haut vertical (convention placeAt S1 § 5, ancrée par T-0031). La planète A, le terrain, le soleil et les étoiles sont visibles. La souris pilote naturellement (manche virtuel avec recentrage). Le HUD affiche « image N » croissant. L'intégration main.js est stable (≤ 300 lignes, T-0036).
@@ -30,7 +30,7 @@ _Fiche complète : 9 scénarios couvrent 4 critères et 28 tickets livrés. Donn
 - [ ] S6 [T-0013, T-0034] Mode monde. Observe le soleil (direction, il éclaire le côté jour) et les étoiles en arrière-plan ; vole vers le côté nuit (ou observe le terminateur jour/nuit). → attendu : Le soleil éclaire le côté jour ; les étoiles sont visibles dans l'espace profond ; le côté nuit est sombre mais coloré (océan ≈ albedo × Cfg.Sun.AMBIENT, pas noir pur — T-0034) ; tone mapping ACESFilmic (T-0013).
 - [ ] S7 [T-0033] Ouvre l'aperçu du monde (commande open_preview via URL de scénario, ou observe la capture j1_preview_planet) ; varie l'altitude et le tangage (preview_view). → attendu : La planète A avec relief et biomes, le soleil, les étoiles et l'ambiance sont rendus ; preview_ready devient vrai ; aucune tache noire (target du soleil masquée) ; côté nuit coloré (T-0033).
 - [ ] S8 [C4, T-0024, T-0035] Ouvre le banc d'essai (open_testbed puis testbed_spawn(350), ou observe la capture testbed_fly) ; observe le vol horizontal et la piste. → attendu : Terrain plat 2 km × 2 km + piste centrale (600 × 40 m) ; le vaisseau vole horizontalement à 350 m/s (autopilote, airDensity 0 → vitesse max 350) ; position interpolée, aucun saut > 1 image, décor stable ; relief déterministe (graine 7), zone plate de rayon 300 (ancres T-0035, intégration T-0024).
-- [ ] S9 [C3, T-0026, T-0038] Ouvre les scénarios j1_space_8km.json, j1_approach.json et j1_low_50m.json (ou observe les captures correspondantes) ; à chaque palier, observe la planète et le relief ; note que le cadrage utilise la commande camera_pitch (pitch −75° à 8 km, −45° à 300 m). → attendu : 8 km : disque de la planète visible (~14°, caméra pitchée −75° via camera_pitch) ; 300 m : relief et biomes visibles (pitch −45°) ; 50 m : relief de près ; terrain_ready vrai à chaque palier en ≤ 10 s simulées ; captures sans trou (T-0026, pitch caméra T-0038).
+- [ ] S9 [C3, T-0026, T-0038, T-0039] Ouvre les scénarios j1_space_8km.json, j1_approach.json et j1_low_50m.json (ou observe les captures correspondantes) ; à chaque palier, observe la planète et le relief ; les scénarios 8 km et 300 m enchaînent teleport puis camera_pitch(−75) puis camera_pitch(−45) avant wait_until terrain_ready ; j1_low_50m.json est inchangé. → attendu : 8 km : disque de la planète visible (~14°, caméra pitchée −75° via camera_pitch, offset tan×LOOK_AHEAD ≈ −111,96 m — T-0038/T-0039) ; 300 m : relief et biomes visibles, horizon tangent dans le cadre (pitch −45°, ≈ −30 m — T-0039) ; 50 m : relief de près sans pitch ; terrain_ready vrai à chaque palier en ≤ 10 s simulées (timeout 30 des scénarios) ; captures sans trou et j1_approach distinct de j1_space_8km (T-0026).
 
 ### Critères de sortie
 - [ ] C1 · tools/check.sh vert ; stats de biomes de Terra (20 000 points) : fonds 38 %, herbe 32 %, roche 13 %, neige 9 %, sable 8 % (±5)
@@ -67,10 +67,30 @@ _Fiche complète : 9 scénarios couvrent 4 critères et 28 tickets livrés. Donn
 - [ ] T-0035 · Testbed : remplacer le test tautologique de détermination par des ancres (correctif)
 - [ ] T-0036 · main.js : réduire sous 300 lignes (JSDoc compressibles) (correctif)
 - [ ] T-0038 · Caméra : pitch de visée debug (setLookPitch + commande camera_pitch) (code)
+- [ ] T-0039 · Scénarios J1 : pitch de caméra aux paliers 8 km et 300 m (integration)
 
 ## Objectif
 Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer le vol sur un banc d'essai plat.
 
+## Retour humain du 17/12/2026 20:22
+
+> Retour de la feuille de test (point par point) :
+> 
+> DÉFAUTS (un ticket correctif par défaut, avec un test de régression) :
+> D1. (point 1) S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le…
+>     Constaté : je ne vois pas le vasseaux integre le [captures : .usine/pieces/test-T-0037-mxry2ajy.png]
+> D2. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens W (poussée principale) puis Shift (turbo). Roule avec A/D, lacet avec Q/E. Appuie sur V pour …
+>     Constaté : je veux zqsd pas qwerty
+> D3. (point 14) T-0009 · Modèle vaisseau joueur S-32 Kite : passe 1 (volume, dimensions, ancrages) (asset)
+>     Constaté : (pas de description)
+> 
+> OK, ne pas toucher : points 4
+> 
+> Non testés : points 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
+
 ## Journal
 - 17/12/2026 17:23 · usine · ticket créé
 - 17/12/2026 17:25 · pilote · Résumé du jalon M1 (5 lignes). (1) Livré : la planète Terra (relief 5 biomes, quadtree LOD, jupes anti-trous), le vol (FlightSim 3 tiers, caméra de poursuite interpolée, ShipInput souris+clavier) et le banc d'essai plat 2 km avec vol autopiloté à 350 m/s ; tools/check.sh vert, 36 tickets terminés. (2) Sorties couvertes : C1 stats biomes ±5 (fonds 38/herbe 32/roche 13/neige 9/sable 8), C2 concordance maillage ≤ 1e-3 m et écart perçu ≤ 0,5 m, C3 terrain_ready ≤ 10 s simulées aux paliers 8 km/300 m/50 m sans trou, C4 vol 350 m/s interpolé (aucun saut > 1 image) + souris naturelle, décor stable. (
+- 17/12/2026 17:26 · pilote · Fiche de test réécrite après livraison de T-0038 (setLookPitch + commande camera_pitch) et T-0039 (scénarios j1_space_8km/j1_approach pitchés −75°/−45°) : scénario « Paliers J1 » élargi pour couvrir les deux tickets (steps teleport → camera_pitch → wait_until terrain_ready), les 8 autres scénarios conservés verbatim. Total : 9 scénarios, C1-C4, 29 tickets.
+- 17/12/2026 20:22 · humain · refusé : Retour de la feuille de test (point par point) : DÉFAUTS (un ticket correctif par défaut, avec un test de régression) : D1. (point 1) S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le…     Constaté : je ne vois pas le vasseaux integre le [captures : .usine/pieces/test-T-0037-mxry2ajy.png] D2. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens W (poussée principale) puis Shift (turbo). Roule avec A/D, lacet avec Q/E. Appuie sur V pour …     Constaté : j
+- 17/12/2026 20:23 · pilote · Retour humain du test M1 traité — correspondance : D1 (vaisseau invisible, sphère bleue placeholder au spawn ; preloadAll jamais appelé + GLTFLoader.parse asynchrone) → T-0040 (integration : Assets.preloadAsync + boot attend le préchargement avant createGame ; capture j1_spawn). D2 (« je veux zqsd pas qwerty ») → T-0041 (contrat : Cfg.Keys alignés sur les étiquettes AZERTY ZQSD — yaw KeyA/KeyD = Q/D étiquetés, roulis KeyQ/KeyE = A/E étiquetés ; contrats.test.js mis à jour). D3 (point 14 sur T-0009, modèle Kite jamais vérifié) → T-0042 (code : test de régression player_ship_asset.test.js — inst
