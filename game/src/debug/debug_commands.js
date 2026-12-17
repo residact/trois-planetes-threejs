@@ -16,6 +16,7 @@ import { debugHook } from "./debug_hook.js";
  * @typedef {{
  *   getPlayer: () => import("../entities/player.js").Player | null,
  *   getUniverse: () => import("../world/universe.js").Universe | null,
+ *   getChaseCamera: () => import("../entities/chase_camera.js").ChaseCamera | null,
  *   snapCamera: () => void,
  *   openPreview: () => void,
  *   openTestbed: () => void,
@@ -49,6 +50,9 @@ export function registerDebugCommands(game, extras) {
     ready: extras.getUniverse()?.readyCount() ?? 0,
     fps: game.state.fps,
   }));
+  debugHook.registerCommand("camera_pitch", (pitchDeg) => {
+    extras.getChaseCamera()?.setLookPitch(Number(pitchDeg));
+  });
   debugHook.registerCommand("open_preview", () => extras.openPreview());
   debugHook.registerCommand("open_testbed", () => extras.openTestbed());
 }

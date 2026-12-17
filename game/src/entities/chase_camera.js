@@ -23,6 +23,10 @@ const _up = new THREE.Vector3();
 const _lookMatrix = new THREE.Matrix4();
 const _desiredQuat = new THREE.Quaternion();
 
+// Borne du pitch de visée debug (sécurité : évite un regard à 180° et les singularités de tan) ;
+// ce n'est PAS un réglage Cfg, juste une garde-fou de la commande debug « camera_pitch ».
+const MAX_LOOK_PITCH_DEG = 80;
+
 export class ChaseCamera {
   /**
    * @param {PerspectiveCamera} camera caméra du jeu (créée par main.js, réglée par Cfg.Render)
@@ -45,6 +49,17 @@ export class ChaseCamera {
     this._frozen = false;
     /** Premier updateView après unfreeze : pas de saut, tout est recalculé d'un coup. @type {boolean} */
     this._snapPending = false;
+    /** Pitch de visée debug (degrés ; > 0 = au-dessus de l'horizon), persistant d'une frame à l'autre. */
+    this._lookPitchDeg = 0;
+  }
+
+  /**
+   * Pitch de visée debug (degrés, convention preview : > 0 = au-dessus de l'horizon). Persiste d'une frame à
+   * l'autre ; 0 rétablit la visée par défaut. Non numérique → 0. @param {number} pitchDeg
+   * @returns {void}
+   */
+  setLookPitch(pitchDeg) {
+    this._lookPitchDeg = Number.isFinite(pitchDeg) ? pitchDeg : 0;
   }
 
   /**
@@ -92,6 +107,13 @@ export class ChaseCamera {
     _lookPoint.copy(targetPos)
       .addScaledVector(_forward, Cfg.Camera.LOOK_AHEAD)
       .addScaledVector(_up, Cfg.Camera.LOOK_HEIGHT);
+
+    // Pitch de visée debug : décale le point visé en hauteur (tan(pitch) × LOOK_AHEAD ≈ même angle visé).
+    // Pitch 0 → offset nul → orientation EXACTEMENT inchangée.
+    const lookPitchRad = THREE.MathUtils.degToRad(
+      Math.min(Math.max(this._lookPitchDeg, -MAX_LOOK_PITCH_DEG), MAX_LOOK_PITCH_DEG),
+    );
+    _lookPoint.addScaledVector(_up, Math.tan(lookPitchRad) * Cfg.Camera.LOOK_AHEAD);
 
     // Orientation voulue : la caméra (−Z) regarde le point visé, orientée par le haut du vaisseau.
     // Matrix4.lookAt(œil, cible, haut) donne +Z = œil − cible, donc −Z caméra vers le point. ✓
