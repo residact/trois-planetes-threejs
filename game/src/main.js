@@ -1,11 +1,13 @@
 // Point d'entrée et module d'intégration : assemble le rendu, la simulation à pas fixe, les entrées, le HUD et
 // le crochet de debug. Reste petit (≤ 300 lignes) : la logique vit dans src/sim/, le monde dans src/world/…
-// et s'y branche par createGame. Les valeurs de réglage viennent de src/core/cfg.js, jamais d'ici.
+// et s'y branche. Les valeurs de réglage viennent de src/core/cfg.js, jamais d'ici.
+// Monde de départ : le cube de remplacement du gabarit ; le premier jalon (M1) le remplace par la planète.
 import * as THREE from "three";
 import { Actions } from "./core/actions.js";
 import { Cfg } from "./core/cfg.js";
 import { events } from "./core/events.js";
 import { FixedStepper } from "./core/loop.js";
+import { buildBindings } from "./core/input_setup.js";
 import { debugHook } from "./debug/debug_hook.js";
 import { CubeSpin } from "./sim/cube.js";
 import { createWorld, disposeWorld } from "./world/scene.js";
@@ -17,19 +19,22 @@ import { Hud } from "./ui/hud.js";
  * @param {HTMLCanvasElement} canvas
  */
 export function createGame(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Cfg.Render.ANTI_ALIAS });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: Cfg.Render.ANTI_ALIAS,
+    logarithmicDepthBuffer: Cfg.Render.LOGARITHMIC_DEPTH_BUFFER,
+  });
   renderer.setClearColor(Cfg.Render.CLEAR_COLOR);
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, Cfg.Render.MAX_PIXEL_RATIO));
 
   const { scene, cube } = createWorld();
-  const camera = new THREE.PerspectiveCamera(Cfg.Camera.FOV_DEGREES, 1, Cfg.Camera.NEAR, Cfg.Camera.FAR);
-  // fromArray : les positions de cfg.js sont gelées (objets figés, THREEJS.md §2), pas de spread de tuple.
-  camera.position.fromArray(Cfg.Camera.POSITION);
-  const lookAt = new THREE.Vector3().fromArray(Cfg.Camera.LOOK_AT);
-  camera.lookAt(lookAt);
+  const camera = new THREE.PerspectiveCamera(Cfg.Render.FOV, 1, Cfg.Render.NEAR, Cfg.Render.FAR);
+  // fromArray : les positions de cfg.js sont gelées (objets figés), pas de spread de tuple.
+  camera.position.fromArray(Cfg.World.CAMERA_POSITION);
+  camera.lookAt(new THREE.Vector3().fromArray(Cfg.World.CAMERA_LOOK_AT));
 
-  const actions = new Actions();
-  const stepper = new FixedStepper(Cfg.Sim.STEP_SECONDS, Cfg.Sim.MAX_STEPS_PER_FRAME);
+  const actions = new Actions(buildBindings());
+  const stepper = new FixedStepper(Cfg.Sim.DT, Cfg.Sim.MAX_STEPS_PER_FRAME);
   const timer = new THREE.Timer();
   const spin = new CubeSpin(Cfg.World.CUBE_SPIN_SPEED);
   const hud = new Hud(document.getElementById("hud") ?? document.body);
@@ -99,7 +104,7 @@ export function createGame(canvas) {
     state,
     /** Avance de `count` images à 60 Hz, sans attendre l'horloge (tests, smoke). */
     advance(count = 1) {
-      for (let i = 0; i < count; i++) frame(Cfg.Sim.STEP_SECONDS);
+      for (let i = 0; i < count; i++) frame(Cfg.Sim.DT);
     },
     /** Une image de durée donnée en secondes (mesures du smoke test).
      * @param {number} deltaSeconds */

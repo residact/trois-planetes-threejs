@@ -1,9 +1,33 @@
 // Bus d'événements typé : la communication montante (simulation → monde → interface) passe par lui.
-// L'architecte déclare chaque événement dans `EventMap` (nom → type de la charge utile) ; rien d'autre ne l'étend.
+// Le bus est celui du gabarit (src/core/events.js, fourni par l'usine) ; le contrat J1-01 déclare l'EventMap du
+// jeu (nom → type de la charge utile). Rien d'autre ne l'étend : un événement se crée par un ticket « contrat »
+// AVANT d'être émis (docs/02-stack-threejs.md § 3, règle 7). Les signaux qui portent un type de données pas
+// encore créé (Cargo, J5) seront ajoutés par le contrat de leur jalon.
+// Différence avec la version Godot : un signal à N paramètres devient un événement à UNE charge utile objet
+// (champs en camelCase). `duration` absente → Cfg.Messages.DEFAULT_DURATION (3 s).
 
 /**
- * Événements du jeu : nom → type de la charge utile.
- * @typedef {{ ping: { at: number } }} EventMap
+ * Événements du jeu : nom → charge utile. Les enums sont les valeurs numériques de src/core/ids.js.
+ * `missile:locked` n'est pas recréé (jamais émis dans le jeu d'origine).
+ * @typedef {{
+ *   player_spawned: { position: import("three").Vector3 },
+ *   player_destroyed: { cause: number },
+ *   player_landed: { planet: number, onPad: boolean },
+ *   player_took_off: { planet: number },
+ *   player_damaged: { amount: number, hp: number, cause: number },
+ *   entity_destroyed: { id: number, team: number, position: import("three").Vector3 },
+ *   credits_changed: { credits: number },
+ *   upgrade_bought: { key: number, level: number },
+ *   defense_bought: { key: number, level: number },
+ *   base_repaired: { hp: number, cost: number },
+ *   base_attacked: { kind: number },
+ *   threat_changed: { level: number },
+ *   raid_warning: { eta: number },
+ *   raid_started: { size: number },
+ *   message: { text: string, kind: number, duration: number },
+ *   missile_fired: { targetId: number, ammo: number },
+ *   victory: { time: number },
+ * }} EventMap
  */
 
 export class EventBus {
