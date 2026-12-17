@@ -47,13 +47,25 @@ function fetchArrayBufferSync(url) {
   }
   const request = new XMLHttpRequest();
   request.open("GET", url, false);
-  request.responseType = "arraybuffer";
+  // AUCUN responseType : une XHR synchrone faite depuis un document interdit responseType non vide
+  // (InvalidAccessError). Forcer x-user-defined décode le corps en Latin-1 (1 caractère = 1 octet, sûr
+  // pour du binaire ; sans quoi UTF-8 corromprait le .glb). Les mocks node n'ont pas cette méthode :
+  // ils renvoient déjà un ArrayBuffer, retourné tel quel plus bas.
+  if (typeof request.overrideMimeType === "function") {
+    request.overrideMimeType("text/plain; charset=x-user-defined");
+  }
   request.send();
   if (request.status !== 200) {
     throw new Error(`HTTP ${String(request.status)} sur ${url}`);
   }
-  /** @type {ArrayBuffer} */
-  return request.response;
+  /** @type {unknown} */
+  const body = request.response;
+  if (typeof body === "string") {
+    const bytes = new Uint8Array(body.length);
+    for (let index = 0; index < body.length; index += 1) bytes[index] = body.charCodeAt(index);
+    return bytes.buffer;
+  }
+  return /** @type {ArrayBuffer} */ (body);
 }
 
 export class Assets {
@@ -94,6 +106,54 @@ export class Assets {
       }
     }
     return loadedCount;
+  }
+
+  /**
+   * Préchargement asynchrone : même boucle que preloadAll (fetch synchrone XHR + validation en-tête GLB), mais
+   * chaque GLTFLoader.parse est encapsulé dans une Promise résolue au callback (true en succès, false en
+   * erreur/warn). En node (XMLHttpRequest absent) le fetch lève : attrapé, le job résout false, la promesse
+   * globale ne rejette jamais. Contrairement à preloadAll, la promesse ne résout QUAND le cache est rempli.
+   * @returns {Promise<number>} nombre de modèles réellement parsés en cache
+   */
+  static preloadAsync() {
+    const loader = new GLTFLoader();
+    /** @type {Array<Promise<boolean>>} */
+    const jobs = [];
+    for (const modelName of MODELS) {
+      const url = MODELS_DIR + modelName + ".glb";
+      jobs.push(new Promise((resolve) => {
+        let data;
+        try {
+          data = fetchArrayBufferSync(url);
+        } catch (error) {
+          console.warn(`Modèle « ${modelName} » non chargé (${url}) :`, error);
+          resolve(false);
+          return;
+        }
+        if (!hasValidGlbHeader(data)) {
+          console.warn(`Modèle « ${modelName} » illisible (${url}) : en-tête GLB absent ou fichier trop court.`);
+          resolve(false);
+          return;
+        }
+        loader.parse(
+          data,
+          MODELS_DIR,
+          /** @param {import("three/addons/loaders/GLTFLoader.js").GLTF} gltf */
+          (gltf) => {
+            gltf.scene.name = modelName;
+            modelCache.set(modelName, gltf.scene);
+            resolve(true);
+          },
+          /** @param {ErrorEvent} event */
+          (event) => {
+            console.warn(`Modèle « ${modelName} » illisible (${url}) :`, event);
+            resolve(false);
+          },
+        );
+      }));
+    }
+    return Promise.all(jobs.map((job) => job.catch(() => false)))
+      .then((results) => results.filter((ok) => ok).length);
   }
 
   /**
