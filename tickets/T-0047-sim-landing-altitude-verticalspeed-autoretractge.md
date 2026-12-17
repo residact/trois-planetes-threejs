@@ -1,7 +1,7 @@
 ---
 id: T-0047
 title: "Sim landing : altitude, verticalSpeed, autoRetractGear, resolveContact (spec §6)"
-status: en_cours
+status: termine
 type: code
 priority: 1
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:28:27Z
-updated: 2026-12-17T20:29:57Z
+updated: 2026-12-17T20:32:15Z
 ---
 
 ## Contexte
@@ -68,3 +68,7 @@ M2 « atterrissage, crash ». Module pur. Spec S2 §6 + encadré §0.7 : resolve
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
 - 17/12/2026 21:29 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:31 · ouvrier · rapport : Implémentation du module pur game/src/sim/landing.js (altitudeAboveSurface, verticalSpeed, autoRetractGear, resolveContact) conforme à la spec S2 § 6 et à l'encadré § 0.7 : h et la normale sont fournis par l'appelant, aucun import relief/world, toutes les valeurs via Cfg.Landing, temporaires Vector3 de module (aucune allocation par pas), out réinitialisé {kind:"none",damage:0,impactSpeed:0} et le même objet renvoyé. 18 tests node --test couvrant les points 1-10 chiffrés du ticket (altitude, vitesse verticale, recalage posé, atterrissage 3 m/s, bounce train rentré 2 m/s dégât 5, impac
+- 17/12/2026 21:31 · usine · statut en_cours → verification
+- 17/12/2026 21:31 · usine · statut verification → revue
+- 17/12/2026 21:32 · usine · statut revue → termine : fusionné (T-0047#1)
