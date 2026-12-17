@@ -1,12 +1,13 @@
 ---
 id: T-0006
 title: "Stubs J1 : entities player et chase_camera, worker_pool, world_preview"
-status: bloque
+status: pret
 type: contrat
 priority: 1
 milestone: M1
 labels: []
-depends: []
+depends:
+  - T-0004
 files:
   - game/src/entities/player.js
   - game/src/entities/chase_camera.js
@@ -16,9 +17,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 0
-assignee: pilote
+assignee: ouvrier
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:29:39Z
+updated: 2026-12-17T15:31:58Z
 ---
 
 ## Contexte
@@ -59,3 +60,4 @@ Recopier TELLS QUELS (JSDoc complet compris) :
 - 17/12/2026 16:27 · usine · statut pret → en_cours : tentative 1/3
 - 17/12/2026 16:29 · ouvrier · rapport : Les 4 fichiers du ticket sont recopiés TELLS QUELS depuis docs/reference/trois-planetes/game-contrats-j1/ vers game/src/entities/player.js, game/src/entities/chase_camera.js, game/src/world/worker_pool.js et game/src/debug/world_preview.js (aucune signature changée ; initialiseurs Player conservés : name "Player", state:ShipState, params:FlightParams, controls:ShipControls ; corps stub = console.error("non implémenté : ticket …") puis valeur neutre). Les 4 modules sont importables par node sans erreur et le Player se construit correctement (vérifié par script jetable). run_check écho
 - 17/12/2026 16:29 · usine · statut en_cours → bloque : bloqué par l'ouvrier : run_check impossible à faire passer dans ce worktree seul : game/src/world/worker_pool.js (recopié tel que le contrat du ticket l'exige) référence les typedefs de « ./chunk_mesh.js » en JSDoc, fichier non autorisé par ce ticket et absent du worktree → 3× « error TS2307: Cannot find module './chunk_mesh.js' ». Essayés : (1) copie verbatim des 4 fichiers seuls → CHECK ÉCHEC (tsc uniquement) ; (2) copie temporaire du stub chunk_mesh.js de la référence → CHECK OK complet, puis suppression pour ne laisser que les fichiers autorisés ; (3) contourneme
+- 17/12/2026 16:31 · pilote · statut bloque → pret : Replanification : le blocage venait de ./chunk_mesh.js absent du worktree (typedef JSDoc de worker_pool.js). T-0004 est terminé et game/src/world/chunk_mesh.js existe désormais : la dépendance est ajoutée et le ticket repasse « pret » sans changer de contenu.
