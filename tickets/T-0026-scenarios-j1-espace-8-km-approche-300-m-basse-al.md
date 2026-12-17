@@ -21,7 +21,7 @@ captures:
 attempts: 1
 assignee: null
 created: 2026-12-17T15:31:42Z
-updated: 2026-12-17T16:23:18Z
+updated: 2026-12-17T16:23:54Z
 ---
 
 ## Contexte
@@ -63,3 +63,4 @@ teleport(planet:number, altitude:number, latDeg:number, lonDeg:number) ; terrain
 - 17/12/2026 17:22 · usine · statut verification → revue
 - 17/12/2026 17:23 · usine · réserves non bloquantes transmises au pilote (4)
 - 17/12/2026 17:23 · usine · statut revue → termine : fusionné (T-0026#1)
+- 17/12/2026 17:23 · pilote · Arbitrage pilote sur les 4 réserves (cause racine unique : chase_camera vise horizontalement, planète/relief hors FOV aux paliers 8 km et 300 m ; l'ouvrier avait appliqué les steps verbatim — défaut de mon ticket, pas de l'implémentation). Décision : OPTION « pitch caméra » retenue (plutôt que convertir les paliers en mode aperçu, qui perdrait la validation du mode monde : terrain_ready via Universe, chase camera, player). Portage en 2 tickets séquentiels : T-0038 (capacité : ChaseCamera.setLookPitch + commande debug camera_pitch + extras getChaseCamera, dépend de T-0036 pour main.js) puis T-0
