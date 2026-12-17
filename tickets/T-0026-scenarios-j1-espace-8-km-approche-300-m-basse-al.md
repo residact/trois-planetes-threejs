@@ -1,7 +1,7 @@
 ---
 id: T-0026
 title: "Scénarios J1 : espace 8 km, approche 300 m, basse altitude 50 m"
-status: en_cours
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -19,9 +19,9 @@ captures:
   - game/scenarios/j1_approach.json
   - game/scenarios/j1_low_50m.json
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:31:42Z
-updated: 2026-12-17T16:20:35Z
+updated: 2026-12-17T16:23:18Z
 ---
 
 ## Contexte
@@ -58,3 +58,8 @@ teleport(planet:number, altitude:number, latDeg:number, lonDeg:number) ; terrain
 ## Journal
 - 17/12/2026 16:31 · pilote · ticket créé
 - 17/12/2026 17:20 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 17:22 · ouvrier · rapport : Créé les trois scénarios de capture J1 demandés : game/scenarios/j1_space_8km.json, j1_approach.json et j1_low_50m.json, chacun avec les étapes exactes du ticket (wait_frames 5 → teleport(0, altitude, −10, −80) → wait_until terrain_ready=true timeout 30 → wait_frames 30 → screenshot). Les trois scénarios s'exécutent en code 0 (terrain_ready vrai à chaque palier, vérifié via three_screenshot et three_console), run_check passe, et aucun autre fichier n'est modifié. La capture j1_low_50m montre bien le maillage fin sans trou (relief vert/neige au sol).
+- 17/12/2026 17:22 · usine · statut en_cours → verification
+- 17/12/2026 17:22 · usine · statut verification → revue
+- 17/12/2026 17:23 · usine · réserves non bloquantes transmises au pilote (4)
+- 17/12/2026 17:23 · usine · statut revue → termine : fusionné (T-0026#1)
