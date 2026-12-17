@@ -1,0 +1,66 @@
+---
+id: T-0049
+title: "Player M2 : ordre §8.3 (gravité, assist, contact, events, dégâts) + tests"
+status: pret
+type: code
+priority: 1
+milestone: M1
+labels: []
+depends:
+  - T-0046
+  - T-0047
+  - T-0048
+files:
+  - game/src/entities/player.js
+  - game/tests/unit/player.test.js
+parent: null
+thinking: null
+captures: []
+attempts: 0
+assignee: ouvrier
+created: 2026-12-17T20:28:56Z
+updated: 2026-12-17T20:28:56Z
+---
+
+## Contexte
+Intégration des sims pures M2 dans l'entité Player existante (M1 : T-0022/T-0031). Spec S2 §8.2/§8.3 font foi. HeightAt/normalAt du sol fournis par l'appelant via world.heightAt(pos)/world.normalAt(pos) (câblés dans main.js par T-0050) ; si absents (espace, banc d'essai plat) : h = 0 et normale = radiale. Skill utile : architecture-jeu, tests-node.
+
+## Contrats
+update(dt, world) — ordre EXACT §8.3 : (1) mort → rien ; (2) env = computeEnvironment(position) (sim/gravity.js) ; nearestPlanet, altitude ; (3) wasLanded, altBefore = altitudeAboveSurface(radius, r, h) (sim/landing.js) ; preFlightAssist (sim/assist.js) ; stepFlight(commandes effectives) ; altAfter ; postFlightAssist (commandes d'origine) ; (4) si planète : resolveContact(state, radius, r, h, normal, dt, out) ; kind \"landed\" et !wasLanded → Events.emit(\"player:landed\", {planet, onPad:false}) ; damage > 0 → damage(damage, kind ∈ {water,drowned} ? \"water\" : \"crash\") ; sinon lastContact = none ; (5) !landed && wasLanded && planète → emit(\"player:tookOff\", {planet}) ; (6) altitudeAboveSurface/verticalSpeed mis à jour (∞/0 hors planète) ; autoRetractGear ; (7) sync object3d. Plus : hp/maxHp/alive, damage(amount, cause) (§8.3 : ignoré si mort ou ≤ 0 ; emit player:damaged {amount,hp,cause} ; à 0 → alive false + player:destroyed {cause}), toggleGear, respawn/respawnAt (existant M1 conservé).
+
+## Comportement attendu
+1. Lâché à 50 m FA OFF sans world.heightAt (h=0) : tombe ; après contact à h=0 : v.y ≈ −90 avant impact (spec §3.8) puis resolveContact détruit si > 10 m/s radiaux → player:destroyed cause "crash".
+2. Descente douce lift −1 au-dessus de la surface : se pose sans dégât, emit player:landed une seule fois (pas de doublon aux pas suivants : garde wasLanded).
+3. Décollage : posé, hold thrust 5 s (FA ON) → emit player:tookOff une seule fois ; altitude ≥ 6 m ; aucun dégât (poussée ×0.15 pendant le décollage, T-0048).
+4. Impact pleine vitesse vers le sol FA OFF → player:destroyed cause "crash" (resolveContact destroyed).
+5. damage(5,"crash") à hp 100 → hp 95 + emit player:damaged {amount:5,hp:95,cause:"crash"} ; damage(0) ignoré ; damage(−1) ignoré ; mort → damage ignoré.
+6. toggleGear en vol inverse gearDown ; posé sans effet (existant conservé).
+7. world.heightAt absent (espace) : h = 0, normale radiale, resolveContact non appelé si planet null (étape 4 conditionnée).
+8. autoRetractGear : au-dessus de 40 m gearDown passe false ; en dessous inchangé.
+9. Aucune allocation par frame : env, controls effectifs, demande nacelles, ContactResult préalloués au niveau instance.
+10. Cas limite : dt = 0 → aucun changement d'état ni d'event.
+
+## Contraintes
+- Deux fichiers : game/src/entities/player.js + game/tests/unit/player.test.js (fichier existant : mettre à jour les tests M1 impactés, ne pas les supprimer).
+- Ordre d'appels §8.3 respecté à la lettre ; sims importées depuis game/src/sim/{gravity,landing,assist,flight_sim}.js.
+- Events via le bus existant (game/src/core/events.js, signaux de T-0045) ; aucune valeur en dur (Cfg only).
+- Fichier ≤ 300 lignes.
+
+## Critères d'acceptation
+- [ ] tools/check.sh passe.
+- [ ] player.test.js vert : points 1-10 chiffrés + tests M1 existants conservés (placeAt, respawn…).
+- [ ] Aucun event émis deux fois pour un même transition (comptage dans le test).
+- [ ] grep « new THREE.Vector3 » dans update : vide (préalloué).
+
+## Tests attendus
+- chute FA OFF 50 m → destroyed "crash" ; descente lift −1 → landed une seule fois, sans dégât.
+- décollage 5 s → tookOff une seule fois, alt ≥ 6, 0 dégât.
+- damage : 95 PV + event ; 0/−1/mort ignorés.
+- toggleGear vol/posé ; autoRetractGear 40/30 ; world.heightAt absent → h 0 ; dt 0 inertie.
+
+## Pièces jointes
+- game/src/entities/player.js
+- docs/reference/trois-planetes/specs/S2-vol-physique.md
+
+## Journal
+- 17/12/2026 21:28 · pilote · ticket créé

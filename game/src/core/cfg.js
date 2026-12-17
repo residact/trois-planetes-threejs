@@ -15,6 +15,11 @@ const deg = THREE.MathUtils.degToRad;
  * @typedef {{ id: string, name: string, position: THREE.Vector3, g0: number, seed: number,
  *   palette: Record<string, THREE.Color | THREE.Vector3 | number> }} PlanetConfig
  */
+/**
+ * Centre et gravité de surface d'une planète pour la gravité sommée (Cfg.Gravity.PLANETS,
+ * spec S2-vol-physique § 4.1) : même ordre que Planet.PLANETS.
+ * @typedef {{ name: string, center: readonly [number, number, number], g0: number }} GravityPlanetConfig
+ */
 
 export const Cfg = Object.freeze({
   Sim: Object.freeze({
@@ -204,11 +209,36 @@ export const Cfg = Object.freeze({
     STORM: new THREE.Color(0.78, 0.28, 0.16),
   }),
 
-  /** Gravité : somme de toutes les planètes, g0 × (R / r)² ; × SPACE_MUL au-delà de l'atmosphère (fronde). */
+  /** Gravité : somme de toutes les planètes, g0 × (R / r)² ; × SPACE_MUL au-delà de l'atmosphère (fronde).
+   * Clés PLANETS / ATMOSPHERE_RADIUS / R_MIN_FACTOR ajoutées par le contrat T-0045
+   * (spec S2-vol-physique § 4.1-§ 4.2). */
   Gravity: Object.freeze({
     SPACE_MUL: 3,
     /** Largeur (m) du raccord 1 → SPACE_MUL au-dessus de Planet.ATMOSPHERE_RADIUS. */
     BLEND: 400,
+    /** Plafond de l'atmosphère (m depuis le centre) : début du raccord de la fronde (spec § 4.1-§ 4.2). */
+    ATMOSPHERE_RADIUS: 1600,
+    /** r est borné à Planet.RADIUS × R_MIN_FACTOR = 500 m : gravité finie ≤ 4 × g0 par planète (spec § 4.2). */
+    R_MIN_FACTOR: 0.5,
+    /** Centre (m, monde) et gravité de surface g0 (m/s²) de chaque planète (spec § 4.1). */
+    /** @type {readonly GravityPlanetConfig[]} */
+    PLANETS: Object.freeze([
+      Object.freeze({
+        name: "Terra",
+        center: /** @type {readonly [number, number, number]} */ (Object.freeze([0, 0, 0])),
+        g0: 9,
+      }),
+      Object.freeze({
+        name: "Kharon",
+        center: /** @type {readonly [number, number, number]} */ (Object.freeze([16000, 0, 0])),
+        g0: 11,
+      }),
+      Object.freeze({
+        name: "Mineria",
+        center: /** @type {readonly [number, number, number]} */ (Object.freeze([9000, 0, 6000])),
+        g0: 7,
+      }),
+    ]),
   }),
 
   /** Astéroïdes : ceinture autour de Mineria + champ épars dans le système. */
@@ -507,6 +537,9 @@ export const Cfg = Object.freeze({
     /** Vitesse (m/s) et inclinaison max d'un atterrissage réussi. */
     MAX_SPEED: 6,
     MAX_TILT: deg(25),
+    /** Même inclinaison max exprimée en degrés (spec S2-vol-physique § 6.1, contrat T-0045) : MAX_TILT reste
+     * la valeur en radians (inchangée) ; sim/landing.js lit MAX_TILT_DEG. */
+    MAX_TILT_DEG: 25,
     /** Dégâts d'atterrissage dur : PV par m/s d'excès, minimum. */
     DAMAGE_PER_MS: 5,
     MIN_DAMAGE: 5,
@@ -534,6 +567,26 @@ export const Cfg = Object.freeze({
     TAKEOFF_THRUST_SCALE: 0.15,
     /** Limiteur de descente (assistance ON) : |v/s| ≤ max(DESCENT_MIN_SPEED, (alt − GEAR_HEIGHT) × DESCENT_RATE). */
     DESCENT_MIN_SPEED: 4,
+    DESCENT_RATE: 1.5,
+  }),
+
+  /** Assistance de vol : garde au sol, décollage assisté et limiteur de descente (spec S2-vol-physique § 7.2,
+   * contrat T-0045). Valeurs miroir des clés GROUND_* / TAKEOFF_THRUST_SCALE / DESCENT_* de Landing : le contrat
+   * n'ajoute que, aucune clé existante n'est déplacée (Landing garde les siennes pour le code déjà écrit). */
+  Assist: Object.freeze({
+    /** Garde au sol (poussée avant sans descente) : hauteur mini (m). */
+    GROUND_CLEARANCE: 6,
+    /** Montée max pendant la garde au sol (m/s). */
+    GROUND_CLIMB_SPEED: 60,
+    /** Anticipation du relief (s). */
+    GROUND_LOOK_AHEAD: 1,
+    /** Temps de réponse de la garde au sol (s). */
+    GROUND_RESPONSE: 0.4,
+    /** Décollage assisté : poussée avant × ce facteur tant que le vaisseau n'a pas atteint GROUND_CLEARANCE. */
+    TAKEOFF_THRUST_SCALE: 0.15,
+    /** Limiteur de descente (assistance ON) : |v/s| ≥ DESCENT_MIN_SPEED au minimum. */
+    DESCENT_MIN_SPEED: 4,
+    /** Limiteur de descente : |v/s| ≤ max(DESCENT_MIN_SPEED, (alt − GEAR_HEIGHT) × DESCENT_RATE). */
     DESCENT_RATE: 1.5,
   }),
 

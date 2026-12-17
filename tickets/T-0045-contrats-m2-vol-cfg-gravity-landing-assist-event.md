@@ -1,7 +1,7 @@
 ---
 id: T-0045
 title: "Contrats M2 vol : Cfg.Gravity/Landing/Assist + events player:*"
-status: en_cours
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:28:03Z
-updated: 2026-12-17T20:28:06Z
+updated: 2026-12-17T20:29:54Z
 ---
 
 ## Contexte
@@ -59,3 +59,7 @@ Cfg.Gravity (nouveau bloc gelé) : /** PLANETS : tableau gelé des centres/g0 sp
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
 - 17/12/2026 21:28 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:29 · ouvrier · rapport : Contrats M2 vol ajoutés dans cfg.js : bloc Cfg.Gravity étendu (PLANETS gelé Terra/Kharon/Mineria avec centres [x,y,z] et g0 9/11/7 spec §4.1, ATMOSPHERE_RADIUS 1600, R_MIN_FACTOR 0.5 ; SPACE_MUL et BLEND existants conservés), clé Cfg.Landing.MAX_TILT_DEG 25 ajoutée à côté de MAX_TILT (rad, inchangé), et nouveau bloc gelé Cfg.Assist (7 clés spec §7.2). events.js : les 5 signaux player:* de la spec §0.3 (noms à deux-points, payloads JSDoc exacts) ajoutés à l'EventMap. Nouveau test game/tests/unit/cfg.test.js (6 tests : deepEqual des 3 blocs, isFrozen, TypeError sur écriture, round-trip
+- 17/12/2026 21:29 · usine · statut en_cours → verification
+- 17/12/2026 21:29 · usine · statut verification → revue
+- 17/12/2026 21:29 · usine · statut revue → termine : fusionné (T-0045#1)
