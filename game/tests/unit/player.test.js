@@ -107,6 +107,46 @@ test("placeAt(0, 0, lat, lon) : altitude 0 → posé à la hauteur du sol", () =
   assert.ok(Math.abs(player.state.position.length() - expectedDistance) < 0.01, "position = (R + sol) × dir");
 });
 
+// Cas ANCRÉS sur la convention sphérique S1 § 5 (T-0031) : up = (cos lat × sin lon, sin lat, cos lat × cos lon).
+// Les valeurs ci-dessous sont calculées À MAIN depuis la formule (pas recopiées de player.js) : un sin/cos
+// inversé dans l'implémentation ferait échouer ces tests au lieu de passer silencieusement.
+
+test("placeAt(0, 100, 90, 0) : pôle, up = (0,1,0), position ≈ (0, 1000+sol+100, 0) ; avant ≈ (0,0,−1)", () => {
+  const player = new Player();
+  player.placeAt(0, 100, 90, 0);
+  // À la main (S1 § 5) : cos 90° = 0, sin 90° = 1 → up = (0×0, 1, 0×1) = (0, 1, 0).
+  const ground = Math.max(ReliefRawSim.heightAt(0, new THREE.Vector3(0, 1, 0)), 0);
+  const hauteur = Cfg.Planet.RADIUS + ground + 100; // position = hauteur × up + centre (0,0,0)
+  assert.ok(Math.abs(player.state.position.y - hauteur) < 0.01, `y ≈ hauteur (${hauteur})`);
+  assert.ok(Math.abs(player.state.position.x) <= 0.01, "x ≈ 0");
+  assert.ok(Math.abs(player.state.position.z) <= 0.01, "z ≈ 0");
+  // À la main (S1 § 5) : |up.y| = 1 > 0,99 → nord de repli (0,0,−1) : l'avant (0,0,1 tourné) ≈ (0,0,−1).
+  const avant = new THREE.Vector3(0, 0, 1).applyQuaternion(player.state.quaternion);
+  assert.ok(avant.distanceTo(new THREE.Vector3(0, 0, -1)) < 0.01, "avant ≈ (0,0,−1) au pôle");
+});
+
+test("placeAt(0, 100, 0, 0) : lon 0, up = (0,0,1), position ≈ (0, 0, 1000+sol+100)", () => {
+  const player = new Player();
+  player.placeAt(0, 100, 0, 0);
+  // À la main (S1 § 5) : cos 0° = 1, sin 0° = 0 → up = (1×0, 0, 1×1) = (0, 0, 1).
+  const ground = Math.max(ReliefRawSim.heightAt(0, new THREE.Vector3(0, 0, 1)), 0);
+  const hauteur = Cfg.Planet.RADIUS + ground + 100;
+  assert.ok(Math.abs(player.state.position.z - hauteur) < 0.01, `z ≈ hauteur (${hauteur})`);
+  assert.ok(Math.abs(player.state.position.x) <= 0.01, "x ≈ 0");
+  assert.ok(Math.abs(player.state.position.y) <= 0.01, "y ≈ 0");
+});
+
+test("placeAt(0, 100, 0, 90) : lon 90, up = (1,0,0), position ≈ (1000+sol+100, 0, 0)", () => {
+  const player = new Player();
+  player.placeAt(0, 100, 0, 90);
+  // À la main (S1 § 5) : cos 90° = 0, sin 90° = 1, lat 0 → up = (1×1, 0, 1×0) = (1, 0, 0).
+  const ground = Math.max(ReliefRawSim.heightAt(0, new THREE.Vector3(1, 0, 0)), 0);
+  const hauteur = Cfg.Planet.RADIUS + ground + 100;
+  assert.ok(Math.abs(player.state.position.x - hauteur) < 0.01, `x ≈ hauteur (${hauteur})`);
+  assert.ok(Math.abs(player.state.position.y) <= 0.01, "y ≈ 0");
+  assert.ok(Math.abs(player.state.position.z) <= 0.01, "z ≈ 0");
+});
+
 test("placeAt planète inconnue : console.error, pas de crash", (t) => {
   const errors = [];
   /** @param {unknown} message */
