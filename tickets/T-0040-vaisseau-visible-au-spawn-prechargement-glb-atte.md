@@ -1,7 +1,7 @@
 ---
 id: T-0040
 title: "Vaisseau visible au spawn : préchargement .glb attendu avant createGame"
-status: en_cours
+status: termine
 type: integration
 priority: 1
 milestone: M1
@@ -16,9 +16,9 @@ thinking: null
 captures:
   - game/scenarios/j1_spawn.json
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T19:23:21Z
-updated: 2026-12-17T19:23:23Z
+updated: 2026-12-17T19:24:50Z
 ---
 
 ## Contexte
@@ -61,3 +61,7 @@ game/src/core/assets.js (classe Assets existante : preloadAll(), hasModel(name),
 ## Journal
 - 17/12/2026 20:23 · pilote · ticket créé
 - 17/12/2026 20:23 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 20:24 · ouvrier · rapport : Ajout de Assets.preloadAsync() dans assets.js : même boucle que preloadAll (XHR synchrone + validation en-tête GLB) mais chaque parse GLTFLoader est encapsulé dans une Promise, Promise.all résout le nombre de modèles réellement parsés (0 et jamais de rejet en node). boot() dans main.js attend preloadAsync() avant createGame : le cache modelCache est rempli quand instantiateModel est appelé, le vaisseau S-32 Kite apparaît au spawn (vérifié par capture j1_spawn.json : silhouette avion, plus de sphère bleue). 4 nouveaux tests unitaires (GLB valide via mock XHR → 1, XHR absent → 0, magic
+- 17/12/2026 20:24 · usine · statut en_cours → verification
+- 17/12/2026 20:24 · usine · statut verification → revue
+- 17/12/2026 20:24 · usine · statut revue → termine : fusionné (T-0040#1)
