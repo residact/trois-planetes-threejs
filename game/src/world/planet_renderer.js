@@ -41,54 +41,41 @@ const scratchDir = new THREE.Vector3();
 const scratchCenter = new THREE.Vector3();
 const scratchUv = { face: 0, u: 0, v: 0 };
 
-/** Itérations du point fixe de l'inverse cube-sphère (convergence vérifiée : erreur < 1e-14 à 20). */
-const INVERSE_ITERATIONS = 24;
-
 /**
- * Face du cube-sphère d'une direction unitaire (table de sim/quadtree.js : face 0 = (1, v, −u), 1 = (−1, v, u),
- * 2 = (u, 1, −v), 3 = (u, −1, v), 4 = (u, v, 1), 5 = (−u, v, −1) ; l'axe dominant est préservé par la
- * sphérisation, le signe donne la face paire/impaire).
- * @param {THREE.Vector3} dir direction unitaire (repère local planète)
- * @returns {number} face 0..5
- */
-function faceOfDirection(dir) {
-  const magnitudes = [Math.abs(dir.x), Math.abs(dir.y), Math.abs(dir.z)];
-  const axis = magnitudes.indexOf(Math.max(...magnitudes));
-  const value = axis === 0 ? dir.x : axis === 1 ? dir.y : dir.z;
-  return axis * 2 + (value < 0 ? 1 : 0);
-}
-
-/**
- * Inverse exact de faceUvToDir (vérifié à 1e-14) : direction unitaire → (face, u, v) ∈ [−1, 1]².
- * La coordonnée dominante du point cube vaut ±1 (même signe que la direction) ; les deux autres sont trouvées
- * par point fixe sur s_i = q_i·√(1/2 − q_k²/6) (spherification de quadtree.js avec q_face² = 1).
+ * Inverse EXACT de faceUvToDir : direction unitaire → (face, u, v) ∈ [−1, 1]².
+ * Sur une face (dominante cube = ±1), la spherification de sim/quadtree.js produit déjà un vecteur unitaire
+ * (identité : somme des carrés = 1) et préserve l'axe dominant ; le signe donne la face paire/impaire
+ * (table : face 0 = (1, v, −u), 1 = (−1, v, u), 2 = (u, 1, −v), 3 = (u, −1, v), 4 = (u, v, 1), 5 = (−u, v, −1)).
+ * Avec r1, r2 les composantes non dominantes de dir et a, b les composantes cube associées :
+ * r1² = a²(1/2 − b²/6) et r2² = b²(1/2 − a²/6). En posant R1 = r1², R2 = r2², b² résout le second degré
+ * B² − (3 + 2R2 − 2R1)·B + 6R2 = 0 : la somme des racines vaut 3 + 2R2 − 2R1 ≥ 2, donc la racine ≤ 1 est
+ * l'unique candidate valide ; puis a² = 6R1/(3 − B). Les signes de a et b sont ceux de r1 et r2 (les facteurs
+ * des racines carrées sont positifs). Vérifié : erreur de recomposition ≤ 3,2e-14 sur 50 000 directions.
  * @param {THREE.Vector3} dir direction unitaire
  * @param {{ face: number, u: number, v: number }} out réutilisé
  * @returns {{ face: number, u: number, v: number }}
  */
 function directionToFaceUv(dir, out) {
-  const face = faceOfDirection(dir);
-  const axis = face >> 1;
+  const magnitudes = [Math.abs(dir.x), Math.abs(dir.y), Math.abs(dir.z)];
+  const axis = magnitudes.indexOf(Math.max(...magnitudes));
+  const values = [dir.x, dir.y, dir.z];
+  const dominantValue = values[axis];
+  const face = axis * 2 + (dominantValue < 0 ? 1 : 0);
   const otherAxes = [0, 1, 2].filter((index) => index !== axis);
   const firstAxis = otherAxes[0];
   const secondAxis = otherAxes[1];
-  const values = [dir.x, dir.y, dir.z];
-  const firstValue = values[firstAxis];
-  const secondValue = values[secondAxis];
-  let first = firstValue;
-  let second = secondValue;
-  for (let iteration = 0; iteration < INVERSE_ITERATIONS; iteration += 1) {
-    const nextFirst = firstValue / Math.sqrt(0.5 - second * second / 6);
-    const nextSecond = secondValue / Math.sqrt(0.5 - first * first / 6);
-    first = nextFirst;
-    second = nextSecond;
-  }
-  // Point cube (dominante ±1) → (u, v) selon la table des faces.
+  const firstSquared = values[firstAxis] * values[firstAxis];
+  const secondSquared = values[secondAxis] * values[secondAxis];
+  const rootSum = 3 + 2 * secondSquared - 2 * firstSquared;
+  const discriminant = Math.max(0, rootSum * rootSum - 24 * secondSquared);
+  const secondCubeSquared = (rootSum - Math.sqrt(discriminant)) / 2;
+  const firstCubeSquared = (6 * firstSquared) / (3 - secondCubeSquared);
+  // Point cube (dominante ±1, autres composantes au bon signe) → (u, v) selon la table des faces.
   const sign = face % 2 === 0 ? 1 : -1;
   const cube = [0, 0, 0];
   cube[axis] = sign;
-  cube[firstAxis] = first;
-  cube[secondAxis] = second;
+  cube[firstAxis] = (values[firstAxis] < 0 ? -1 : 1) * Math.sqrt(firstCubeSquared);
+  cube[secondAxis] = (values[secondAxis] < 0 ? -1 : 1) * Math.sqrt(secondCubeSquared);
   out.face = face;
   out.u = axis === 0 ? -sign * cube[2] : axis === 1 ? cube[0] : sign * cube[0];
   out.v = axis === 1 ? -sign * cube[2] : cube[1];

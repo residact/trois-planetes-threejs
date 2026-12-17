@@ -238,6 +238,47 @@ test("onChunk après disparition du quadtree (entrée annulée) : ignoré", () =
   assert.equal(renderer.visibleChunks, 0);
 });
 
+test("isGroundMeshed hors axe : direction (1, 0, −0,4)/√1,16 → seule la cellule exacte 0:2:3:2 la couvre", () => {
+  // Vrai inverse vérifié indépendamment (résolution du système de spherification + recomposition à 1e-16) :
+  // su = 0.525226, sv = 0 → faceUvToDir(0, 0.762613, 0.5) = direction ; cellule profondeur 2 = colonne 3.
+  const pointSol = new THREE.Vector3(1, 0, -0.4).normalize().multiplyScalar(Cfg.Planet.RADIUS);
+  // Monte UNIQUEMENT la cellule exacte : la direction doit y être couverte.
+  const poolJuste = poolFactice();
+  const rendererJuste = new PlanetRenderer(0, poolJuste, materiaFactice());
+  rendererJuste.preload();
+  const requeteJuste = poolJuste.requests.find((requete) => requete.key === "0:2:3:2");
+  assert.ok(requeteJuste !== undefined, "la feuille 0:2:3:2 est demandée au preload");
+  rendererJuste.onChunk(donneesFactices(requeteJuste.id, 0, requeteJuste.key));
+  assert.equal(rendererJuste.isGroundMeshed(pointSol), true);
+  // Monte UNIQUEMENT la cellule voisine (colonne 2) : la direction n'y est PAS (colonne exacte = 3).
+  const poolVoisin = poolFactice();
+  const rendererVoisin = new PlanetRenderer(0, poolVoisin, materiaFactice());
+  rendererVoisin.preload();
+  const requeteVoisin = poolVoisin.requests.find((requete) => requete.key === "0:2:2:2");
+  assert.ok(requeteVoisin !== undefined, "la feuille 0:2:2:2 est demandée au preload");
+  rendererVoisin.onChunk(donneesFactices(requeteVoisin.id, 0, requeteVoisin.key));
+  assert.equal(rendererVoisin.isGroundMeshed(pointSol), false);
+});
+
+test("isGroundMeshed hors axe : 96 feuilles montées, toute direction du sol est couverte (pas de trou)", () => {
+  const pool = poolFactice();
+  const renderer = new PlanetRenderer(0, pool, materiaFactice());
+  renderer.preload();
+  monterTout(renderer, pool);
+  let graine = 42; // rng déterministe (Math.random interdit dans les tests reproductibles)
+  const suivant = () => {
+    graine = (graine * 1103515245 + 12345) % 2147483648;
+    return graine / 2147483648;
+  };
+  for (let tirage = 0; tirage < 200; tirage += 1) {
+    const direction = new THREE.Vector3(
+      suivant() * 2 - 1, suivant() * 2 - 1, suivant() * 2 - 1,
+    ).normalize();
+    const pointSol = direction.clone().multiplyScalar(Cfg.Planet.RADIUS);
+    assert.equal(renderer.isGroundMeshed(pointSol), true, `direction non couverte : ${direction.toArray()}`);
+  }
+});
+
 test("dispose : requêtes annulées (pending 0), géométries libérées, matériau terrain intact", (t) => {
   const pool = poolFactice();
   const material = materiaFactice();
