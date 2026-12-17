@@ -1,0 +1,72 @@
+---
+id: T-0025
+title: "main.js : univers, vaisseau, caméra de poursuite, commandes debug"
+status: pret
+type: integration
+priority: 1
+milestone: M1
+labels: []
+depends:
+  - T-0024
+  - T-0007
+  - T-0013
+  - T-0017
+  - T-0021
+  - T-0022
+  - T-0014
+files:
+  - game/src/main.js
+  - game/src/world/universe.js
+  - game/src/debug/debug_commands.js
+  - game/scenarios/j1_spawn.json
+parent: null
+thinking: null
+captures:
+  - game/scenarios/j1_spawn.json
+attempts: 0
+assignee: ouvrier
+created: 2026-12-17T15:31:33Z
+updated: 2026-12-17T15:31:33Z
+---
+
+## Contexte
+Jalon M1, intégration finale : le jeu passe du cube de remplacement à la planète. Modules prêts : Universe/WorldEnv/Sun/Stars (stubs T-0005, implémentés par T-0013), PlanetBody/PlanetRenderer (T-0021), PlanetMaterials (T-0017), Player (T-0022), ChaseCamera (T-0014), ShipInput (T-0007). main.js contient déjà les modes « aperçu » (T-0023) et « banc d'essai » (T-0024) : CONSERVER les deux. Scénario j1_spawn.json : apparition au spawn, terrain maillé, capture. Skills utiles : three-js.
+
+## Contrats
+Stub existant (T-0005, JSDoc complet — relire docs/reference/trois-planetes/game-contrats-j1/src/world/universe.js) : class Universe { build(sun:SunLight)→void ; step(dt:number)→void ; updateView(cameraWorld:Vector3,dt:number)→void ; readyCount()→number ; getPlanet(i:number)→PlanetBody|null ; fillEnv(worldPos:Vector3,out:FlightEnv)→void ; isGroundMeshed(worldPos:Vector3)→boolean ; dispose()→void }.
+Nouveau fichier game/src/debug/debug_commands.js : export function registerDebugCommands(game, extras) — enregistre via debugHook : teleport(planet,altitude,latDeg,lonDeg)→void (player.placeAt + snap caméra) ; terrain_ready()→boolean (isGroundMeshed sous le vaisseau) ; stats()→{chunks:number,ready:number,fps:number}.
+main.js : mode « monde » par défaut — boucle : ShipInput.poll → player.setControls → universe.fillEnv → player.step(dt, env) → universe.updateView(caméra, dt) → ChaseCamera.updateView(position/quaternion INTERPOLÉES alpha du FixedStepper, dt, snap) ; spawn : player.placeAt(Cfg.Spawn.PLANET, ALTITUDE 150, LAT_DEG −10, LON_DEG −80) + snap caméra + events.emit player_spawned {position}.
+Scenario : game/scenarios/j1_spawn.json : {"wait_frames":5}, {"wait_until":"terrain_ready","equals":true,"timeout":30}, {"wait_frames":30}, {"screenshot":"j1_spawn"}.
+
+## Comportement attendu
+1. Universe.build(sun) : pour chaque planète de Cfg.Spawn.BUILT_PLANETS ([0] au J1) : PlanetBody setupé avec PlanetMaterials.terrainMaterial(planète), un PlanetRenderer partageant UN TerrainWorkerPool(Cfg.Lod.WORKER_COUNT), preload() ; Stars ajoutée ; dispose() libère tout.
+2. Universe.updateView(cameraWorld, dt) : pour chaque planète : renderer.update(caméra en repère local), drain du pool borné par Cfg.Lod.MAX_UPLOADS_PER_FRAME 6 → onChunk ; stars.follow.
+3. Universe.fillEnv(worldPos, out) : planète = celle dont la distance ≤ Cfg.Planet.SOI_RADIUS 3000 (sinon null → espace) ; altitude = distance au centre − RADIUS 1000 ; out.airDensity = FlightSim.airDensity(altitude) ; out.gravity = direction vers le centre × g0 (Cfg.Planet.G0 ? valeur par défaut de FlightParams/gravité Terra 9) × (R/r)² ; out.altitude ; out.planet.
+4. main.js : WorldEnv.setup(renderer, scene) ; univers construit ; Player + ChaseCamera ; ShipInput pollé chaque frame (axes clavier Cfg.Keys, souris) ; les trois modes (monde, aperçu, banc d'essai) coexistent — commande open_preview / open_testbed basculent.
+5. Interpolation : le FixedStepper expose alpha entre le pas précédent et le courant ; la position/rotation affichées du vaisseau sont interpolées (lerp/slerp) — la caméra de poursuite lit les valeurs INTERPOLÉES (aucun saut à 350 m/s).
+6. teleport(planet, altitude, latDeg, lonDeg) : player.placeAt + snap caméra immédiat ; terrain_ready() : universe.isGroundMeshed(state.position) ; stats() : chunks visibles, planètes prêtes, fps lissé.
+7. Cas limites : resize ; dispose() libère univers + testbed + aperçu ; deux spawn consécutifs → pas de doublon de scène.
+8. Validation visuelle : capture j1_spawn — planète A, soleil, étoiles, vaisseau au spawn (150 m au-dessus du sol, lat −10, lon −80).
+
+## Contraintes
+- CONSERVER dans main.js : ping, frame_count, cube_angle (ou le remplacer proprement), open_preview, open_testbed, testbed_spawn, les modes correspondants.
+- debug_hook.js est RÉSERVÉ : uniquement debugHook.registerCommand, jamais de modification du fichier.
+- main.js ≤ 300 lignes ; valeurs via Cfg.
+- Le pool de chunks est partagé par toutes les planètes (une instance).
+
+## Critères d'acceptation
+- [ ] tools/check.sh passe.
+- [ ] La capture j1_spawn montre la planète A éclairée, le ciel étoilé et le vaisseau ; terrain_ready devient vrai en ≤ 30 s simulées.
+- [ ] Les scénarios j1_preview_* et testbed_fly restent valides (modes préservés).
+- [ ] Les tests existants restent verts.
+
+## Tests attendus
+- Pas de test node dédié pour main.js (WebGL) : validation par la capture j1_spawn et par les scénarios existants ; universe.test.js n'est pas requis (comportement couvert par les captures et les tests des modules).
+
+## Pièces jointes
+- docs/reference/trois-planetes/game-contrats-j1/src/world/universe.js
+- game/src/main.js (gabarit + modes T-0023/T-0024)
+- game/src/core/cfg.js blocs Spawn, Planet, Lod
+
+## Journal
+- 17/12/2026 16:31 · pilote · ticket créé

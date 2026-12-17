@@ -1,7 +1,7 @@
 ---
 id: T-0009
 title: "Modèle vaisseau joueur S-32 Kite : passe 1 (volume, dimensions, ancrages)"
-status: pret
+status: en_cours
 type: asset
 priority: 2
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:26:57Z
+updated: 2026-12-17T15:29:42Z
 ---
 
 ## Contexte
@@ -54,3 +54,4 @@ Points d'attache (jeu) : tuyères (±0,48 ; 0 ; −4,30) rayon 0,32 (disque émi
 
 ## Journal
 - 17/12/2026 16:26 · pilote · ticket créé
+- 17/12/2026 16:29 · usine · statut pret → en_cours : tentative 1/3
