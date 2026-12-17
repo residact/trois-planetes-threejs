@@ -92,9 +92,9 @@ export class Player extends THREE.Group {
 
   /**
    * Dégâts (S2 § 8.3) : ignorés si mort ou amount ≤ 0 ; PV plancher 0 ; émet player:damaged {amount, hp, cause},
-   * puis player:destroyed {cause} et alive = false à 0 PV. Cause : « crash », « water »… Corps délégué.
+   * puis player:destroyed {cause} et alive = false à 0 PV. Corps délégué.
    * @param {number} amount points de dégâts
-   * @param {string} cause cause (forme texte de Ids.DamageCause, S2 § 9.3)
+   * @param {number} cause id Ids.DamageCause (CRASH 0, WATER 1…) ; extension d'une cause = ticket contrat
    * @returns {void}
    */
   damage(amount, cause) {

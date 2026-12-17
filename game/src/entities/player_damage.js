@@ -3,6 +3,7 @@
 // et n'accède qu'à ses membres publics. Aucune allocation par appel (pas de new dans les corps).
 import { Cfg } from "../core/cfg.js";
 import { events } from "../core/events.js";
+import { Ids } from "../core/ids.js";
 
 /**
  * @typedef {import("./player.js").Player} Player
@@ -11,20 +12,19 @@ import { events } from "../core/events.js";
 
 /**
  * Dégâts (S2 § 8.3) : ignorés si mort ou amount ≤ 0 ; PV plancher 0 ; émet player:damaged
- * {amount, hp, cause}, puis player:destroyed {cause} et alive = false à 0 PV. Cause : « crash », « water »…
+ * {amount, hp, cause}, puis player:destroyed {cause} et alive = false à 0 PV.
  * @param {Player} player le joueur endommagé
  * @param {number} amount points de dégâts
- * @param {string} cause cause (forme texte de Ids.DamageCause, S2 § 9.3)
+ * @param {number} cause id numérique Ids.DamageCause (CRASH 0, WATER 1…) ; extension = ticket contrat
  * @returns {void}
  */
 export function applyDamage(player, amount, cause) {
   if (!player.alive || amount <= 0) return;
   player.hp = Math.max(0, player.hp - amount);
-  // EventMap déclare cause : number ; la spec S2 § 9.3 et le contrat T-0049 émettent la forme texte : cast.
-  events.emit("player:damaged", /** @type {any} */ ({ amount, hp: player.hp, cause }));
+  events.emit("player:damaged", { amount, hp: player.hp, cause });
   if (player.hp === 0) {
     player.alive = false;
-    events.emit("player:destroyed", /** @type {any} */ ({ cause }));
+    events.emit("player:destroyed", { cause });
   }
 }
 
@@ -57,7 +57,8 @@ export function toggleGear(player) {
 
 /**
  * Retour de contact (S2 § 8.3, étape 4) : émet player:landed {planet, onPad: false} à la première pose, applique
- * les dégâts du contact (cause « water » si eau ou noyade, sinon « crash ») et met à jour lastContact.
+ * les dégâts du contact (cause numérique Ids.DamageCause : WATER si eau ou noyade, sinon CRASH) et met à jour
+ * lastContact.
  * @param {Player} player le joueur au contact
  * @param {ContactResult} contact résultat de resolveContact (sim/landing)
  * @param {number} planet valeur de Ids.Planet (env.planet)
@@ -68,7 +69,10 @@ export function reportContact(player, contact, planet, wasLanded) {
   if (contact.kind === "landed" && !wasLanded) events.emit("player:landed", { planet, onPad: false });
   if (contact.damage > 0) {
     player.lastContact = contact.kind;
-    player.damage(contact.damage, contact.kind === "water" || contact.kind === "drowned" ? "water" : "crash");
+    player.damage(
+      contact.damage,
+      contact.kind === "water" || contact.kind === "drowned" ? Ids.DamageCause.WATER : Ids.DamageCause.CRASH,
+    );
   } else {
     player.lastContact = "none";
   }
