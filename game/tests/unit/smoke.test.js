@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { Actions } from "../../src/core/actions.js";
 import { Cfg } from "../../src/core/cfg.js";
 import { EventBus } from "../../src/core/events.js";
+import { Ids } from "../../src/core/ids.js";
 import { FixedStepper } from "../../src/core/loop.js";
 import { CubeSpin } from "../../src/sim/cube.js";
 
@@ -37,13 +38,13 @@ test("Actions : appui, relâchement, axe", () => {
 
 test("EventBus : abonnement, émission, désabonnement", () => {
   const bus = new EventBus();
-  /** @type {number[]} */
+  /** @type {string[]} */
   const received = [];
-  const off = bus.on("ping", (p) => received.push(p.at));
-  bus.emit("ping", { at: 1 });
+  const off = bus.on("message", (p) => received.push(p.text));
+  bus.emit("message", { text: "premier", kind: Ids.MessageKind.INFO, duration: 3 });
   off();
-  bus.emit("ping", { at: 2 });
-  assert.deepEqual(received, [1]);
+  bus.emit("message", { text: "second", kind: Ids.MessageKind.WARN, duration: 3 });
+  assert.deepEqual(received, ["premier"]);
 });
 
 test("CubeSpin : angle proportionnel au pas", () => {
@@ -58,6 +59,6 @@ test("Cfg : blocs gelés, pas de réécriture possible", () => {
   assert.ok(Object.isFrozen(Cfg.Sim));
   assert.throws(() => {
     // @ts-expect-error écrit volontairement illégal : les blocs de Cfg sont gelés (THREEJS.md §2).
-    Cfg.Sim.STEP_SECONDS = 1;
+    Cfg.Sim.DT = 1;
   }, TypeError);
 });
