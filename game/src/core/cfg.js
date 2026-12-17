@@ -925,26 +925,30 @@ export const Cfg = Object.freeze({
   }),
 
   /** Touches : codes physiques (KeyboardEvent.code — la position physique des touches, pas l'étiquette).
-   * Schéma ZQSD aligné sur les ÉTIQUETTES AZERTY (décision pilote M1, défaut D2) : Z poussée, S frein,
-   * lacet sur les étiquettes Q / D (codes physiques KeyA / KeyD), roulis reporté sur les étiquettes A / E
-   * (codes physiques KeyQ / KeyE). Cas limite assumé : sur un clavier QWERTY, A/D = lacet et Q/E = roulis
-   * (compromis : le joueur de référence est AZERTY). */
+   * Schéma conception 02-gameplay (Q/D roulis ; A/E lacet ; Z/S poussée) : les codes PHYSIQUES sont alignés
+   * sur les ÉTIQUETTES AZERTY du clavier de référence.
+   * Table étiquette AZERTY ↔ code physique :
+   *   Z (poussée avant) ↔ KeyW   S (freinage) ↔ KeyS
+   *   A (lacet gauche)  ↔ KeyQ   E (lacet droit) ↔ KeyE
+   *   Q (roulis gauche) ↔ KeyA   D (roulis droit) ↔ KeyD
+   * Cas limite assumé : sur un clavier QWERTY, les mêmes codes physiques donnent Q/E = lacet et A/D =
+   * roulis (compromis : le joueur de référence est AZERTY). */
   Keys: Object.freeze({
-    /** Étiquette AZERTY « Z ». */
+    /** Étiquette AZERTY « Z » (poussée avant). */
     THRUST_FORWARD: "KeyW",
-    /** Étiquette AZERTY « S ». */
+    /** Étiquette AZERTY « S » (freinage). */
     THRUST_BACK: "KeyS",
-    /** Étiquette AZERTY « Q » (lacet gauche). */
-    YAW_LEFT: "KeyA",
-    /** Étiquette AZERTY « D » (lacet droit). */
-    YAW_RIGHT: "KeyD",
+    /** Étiquette AZERTY « A » (lacet gauche, conception 02-gameplay). */
+    YAW_LEFT: "KeyQ",
+    /** Étiquette AZERTY « E » (lacet droit, conception 02-gameplay). */
+    YAW_RIGHT: "KeyE",
     /** Translation latérale : flèches gauche / droite. */
     STRAFE_LEFT: "ArrowLeft",
     STRAFE_RIGHT: "ArrowRight",
-    /** Étiquette AZERTY « A » (roulis gauche). */
-    ROLL_LEFT: "KeyQ",
-    /** Étiquette AZERTY « E » (roulis droit). */
-    ROLL_RIGHT: "KeyE",
+    /** Étiquette AZERTY « Q » (roulis gauche, conception 02-gameplay). */
+    ROLL_LEFT: "KeyA",
+    /** Étiquette AZERTY « D » (roulis droit, conception 02-gameplay). */
+    ROLL_RIGHT: "KeyD",
     UP: "Space",
     DOWN: "ControlLeft",
     BOOST: "ShiftLeft",

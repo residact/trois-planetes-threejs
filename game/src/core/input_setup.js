@@ -1,16 +1,21 @@
 // Liaisons action → touches (contrat J1-01, docs/02-stack-threejs.md § 2.1). Pas d'InputMap côté usine : le
 // module Actions du gabarit (src/core/actions.js) reçoit une table de liaisons (action → codes physiques).
 // buildBindings() la reconstruit depuis Cfg.Keys : idempotent par construction (un appel de plus = la même table).
-// Schéma ZQSD (décision pilote M1, défaut D2) : les codes PHYSIQUES (KeyboardEvent.code) sont alignés sur les
-// ÉTIQUETTES AZERTY du clavier de référence : Z poussée, Q/D lacet, S frein, roulis reporté sur A/E.
-// Sur un clavier QWERTY, les mêmes codes physiques donnent A/D = lacet et Q/E = roulis : compromis assumé.
+// Schéma conception 02-gameplay (Q/D roulis ; A/E lacet ; Z/S poussée) : les codes PHYSIQUES
+// (KeyboardEvent.code) sont alignés sur les ÉTIQUETTES AZERTY du clavier de référence.
+// Table étiquette AZERTY ↔ code physique :
+//   Z (poussée avant) ↔ KeyW   S (freinage) ↔ KeyS
+//   A (lacet gauche)  ↔ KeyQ   E (lacet droit) ↔ KeyE
+//   Q (roulis gauche) ↔ KeyA   D (roulis droit) ↔ KeyD
+// Cas limite assumé : sur un clavier QWERTY, les mêmes codes physiques donnent Q/E = lacet et
+// A/D = roulis (compromis : le joueur de référence est AZERTY).
 // Les codes « Gauche » (ControlLeft, ShiftLeft) distinguent déjà la moitié gauche du clavier — pas de
 // « location » à gérer (piège Godot de la version référence, sans équivalent ici).
 //
 // Actions (nom exact → étiquette AZERTY, code physique en anglais) :
 //   thrust_forward  Z (KeyW)       thrust_back  S (KeyS)
-//   yaw_left        Q (KeyA)       yaw_right    D (KeyD)
-//   roll_left       A (KeyQ)       roll_right   E (KeyE)
+//   yaw_left        A (KeyQ)       yaw_right    E (KeyE)
+//   roll_left       Q (KeyA)       roll_right   D (KeyD)
 //   strafe_left / strafe_right : flèches gauche / droite
 //   lift_up         Espace (Space)     lift_down     Ctrl gauche (ControlLeft)
 //   boost           Maj gauche (ShiftLeft)       interact  F
