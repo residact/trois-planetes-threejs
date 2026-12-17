@@ -6,6 +6,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { Cfg } from "../../src/core/cfg.js";
 import { events } from "../../src/core/events.js";
+import { Ids } from "../../src/core/ids.js";
 import { ShipControls } from "../../src/core/types/ship_controls.js";
 import { ReliefRawSim } from "../../src/sim/relief_raw_sim.js";
 import { Player } from "../../src/entities/player.js";
@@ -52,7 +53,7 @@ test("M2 impacts fatals FA OFF sans heightAt (h = 0) : lâché à 50 m et 100 m/
     for (let frame = 0; frame < 600 && player.alive; frame += 1) player.update(1 / 60, flatWorld());
     assert.equal(player.alive, false, `détruit (alt ${altitude}, vz ${vitesse}) : > 10 m/s radiaux`);
     assert.equal(detruits.length, 1, "player:destroyed une seule fois");
-    assert.equal(detruits[0].cause, "crash"); assert.equal(player.hp, 0, "PV à zéro");
+    assert.equal(detruits[0].cause, Ids.DamageCause.CRASH); assert.equal(player.hp, 0, "PV à zéro");
   }
 });
 
@@ -99,16 +100,16 @@ test("M2 damage : 5 PV → hp 95 + player:damaged ; 0, −1 et mort ignorés", (
   events.on("player:destroyed", (payload) => detruits.push(payload));
   const player = new Player();
   assert.equal(player.hp, 100); assert.equal(player.maxHp, 100);
-  player.damage(5, "crash");
+  player.damage(5, Ids.DamageCause.CRASH);
   assert.equal(player.hp, 95);
   assert.equal(degats.length, 1); assert.equal(degats[0].amount, 5);
-  assert.equal(degats[0].hp, 95); assert.equal(degats[0].cause, "crash");
-  player.damage(0, "crash"); player.damage(-1, "crash");
+  assert.equal(degats[0].hp, 95); assert.equal(degats[0].cause, Ids.DamageCause.CRASH);
+  player.damage(0, Ids.DamageCause.CRASH); player.damage(-1, Ids.DamageCause.CRASH);
   assert.equal(degats.length, 1, "0 et −1 ignorés"); assert.equal(player.hp, 95);
-  player.damage(200, "crash");
+  player.damage(200, Ids.DamageCause.CRASH);
   assert.equal(player.hp, 0); assert.equal(player.alive, false);
-  assert.equal(detruits.length, 1); assert.equal(detruits[0].cause, "crash");
-  player.damage(5, "crash");
+  assert.equal(detruits.length, 1); assert.equal(detruits[0].cause, Ids.DamageCause.CRASH);
+  player.damage(5, Ids.DamageCause.CRASH);
   assert.equal(degats.length, 2, "mort → damage ignoré (pas de 3e événement)");
   assert.equal(player.hp, 0);
 });
@@ -166,7 +167,7 @@ test("M2 dt = 0 : aucun changement d'état ni d'événement", () => {
 });
 
 test("M2 respawn : PV pleins, vivant, posé sur son train, vitesse et boost réinitialisés", () => {
-  const player = new Player(); player.damage(60, "crash");
+  const player = new Player(); player.damage(60, Ids.DamageCause.CRASH);
   player.state.boostRemaining = 0; player.state.boostDepleted = true;
   player.respawn(0, 10, 20);
   assert.equal(player.hp, 100); assert.equal(player.alive, true);
