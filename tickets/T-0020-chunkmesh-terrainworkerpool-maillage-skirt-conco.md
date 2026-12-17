@@ -1,7 +1,7 @@
 ---
 id: T-0020
 title: "ChunkMesh + TerrainWorkerPool : maillage, skirt, concordance, file"
-status: en_cours
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -21,9 +21,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:29:30Z
-updated: 2026-12-17T15:38:15Z
+updated: 2026-12-17T15:47:25Z
 ---
 
 ## Contexte
@@ -74,3 +74,8 @@ Grille : CHUNK_RESOLUTION 33 vertices par côté ; jupes : 4 × N sommets de bor
 - 17/12/2026 16:29 · pilote · ticket créé
 - 17/12/2026 16:32 · pilote · Alignement sur le stub fusionné de chunk_mesh.js (T-0004) : positions RELATIVES au centre du chunk (mesh positionné à center), attribut aHeight (1) en plus de position/normal/color, et typedef ChunkKey désormais importable depuis ../sim/quadtree.js (module fusionné). Tests de concordance corrigés en conséquence.
 - 17/12/2026 16:38 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:45 · ouvrier · rapport : Implémentation de chunk_mesh.js et worker_pool.js (stubs fusionnés T-0004/T-0006, signatures inchangées). buildChunkData échantillonne ReliefRawSim sur la grille 33×33 (index = j·N+i), positions RELATIVES au centre (chunkCenterDir × (R + hauteur moyenne)), normales normalAt, couleurs palette de biome (biomeAt × Cfg.Planet.PLANETS), jupes 4×N abaissées radialement de chunkSize(depth)×0.05 avec enroulement inversé e=0/e=1 (S1 § 7 : 1221 sommets, 6912 indices Uint32) ; transferables rend les 5 ArrayBuffer sans copie ; buildChunkGeometry assemble la BufferGeometry (BufferAttribute posé d
+- 17/12/2026 16:45 · usine · statut en_cours → verification
+- 17/12/2026 16:45 · usine · statut verification → revue
+- 17/12/2026 16:47 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 16:47 · usine · statut revue → termine : fusionné (T-0020#1)
