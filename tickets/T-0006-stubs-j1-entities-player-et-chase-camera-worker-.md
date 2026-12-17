@@ -1,7 +1,7 @@
 ---
 id: T-0006
 title: "Stubs J1 : entities player et chase_camera, worker_pool, world_preview"
-status: revue
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -17,9 +17,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:32:37Z
+updated: 2026-12-17T15:33:05Z
 ---
 
 ## Contexte
@@ -65,3 +65,4 @@ Recopier TELLS QUELS (JSDoc complet compris) :
 - 17/12/2026 16:32 · ouvrier · rapport : Copié les 4 fichiers de référence docs/reference/trois-planetes/game-contrats-j1/src/ vers leurs destinations (game/src/entities/player.js, game/src/entities/chase_camera.js, game/src/world/worker_pool.js, game/src/debug/world_preview.js) sans changer aucune signature. Les stubs contiennent déjà les console.error("non implémenté : ticket J1-14 / J1-13 / J1-09 / J1-01") et les valeurs neutres, ainsi que les initialiseurs de constructeur requis (ShipState, FlightParams, ShipControls, Group nommé "Player", surge = 0, défaut Cfg.Lod.WORKER_COUNT). Les tests existants (49) et tools/check.
 - 17/12/2026 16:32 · usine · statut en_cours → verification
 - 17/12/2026 16:32 · usine · statut verification → revue
+- 17/12/2026 16:33 · usine · statut revue → termine : fusionné (T-0006#1)

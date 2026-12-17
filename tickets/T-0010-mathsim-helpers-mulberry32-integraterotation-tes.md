@@ -1,7 +1,7 @@
 ---
 id: T-0010
 title: "MathSim : helpers, mulberry32, integrateRotation + tests"
-status: en_cours
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: high
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:31:39Z
+updated: 2026-12-17T15:33:58Z
 ---
 
 ## Contexte
@@ -64,3 +64,7 @@ Exemples JSDoc de la référence : clampRange(5,10,0)=5 ; lerpUnclamped(0,10,1.5
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
 - 17/12/2026 16:31 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:33 · ouvrier · rapport : Implémentation de MathSim dans game/src/sim/math_sim.js selon le stub T-0002 (aucune signature changée) : clampRange (bornes échangées), lerpUnclamped, smoothStep (cas dégénéré edge0==edge1), approach, angleBetween, anyPerpendicular (règle v×X avec secours v×Y), rotateTowards (avec cas antiparallèle via anyPerpendicular), integrateRotation (q ← q·Δq puis renormalisation, temporaires au niveau module, aucune allocation) et mulberry32. 23 tests dans game/tests/unit/math_sim.test.js couvrent tous les exemples chiffrés du ticket, dont la norme ≤ 1e-9 après 10 000 pas avec ω variable. run
+- 17/12/2026 16:33 · usine · statut en_cours → verification
+- 17/12/2026 16:33 · usine · statut verification → revue
+- 17/12/2026 16:33 · usine · statut revue → termine : fusionné (T-0010#1)
