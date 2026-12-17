@@ -1,8 +1,9 @@
-// Tests de l'assistance de vol (T-0048, spec S2-vol-physique § 7). Valeurs attendues : celles du ticket.
+// Tests de l'assistance de vol, parties preFlightAssist et postFlightAssist (T-0048, spec S2-vol-physique § 7).
+// Scission de assist.test.js (T-0054) : freinage et cas limites dans assist_brake.test.js. Valeurs : celles du ticket.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { brakeDemand, postFlightAssist, preFlightAssist } from "../../src/sim/assist.js";
+import { postFlightAssist, preFlightAssist } from "../../src/sim/assist.js";
 import { ReliefRawSim } from "../../src/sim/relief_raw_sim.js";
 import { ShipState } from "../../src/core/types/ship_state.js";
 import { ShipControls } from "../../src/core/types/ship_controls.js";
@@ -231,19 +232,6 @@ test("vide : quaternion et vitesse inchangés (inertie pure, correctif T-186)", 
   assert.deepEqual([state.quaternion.x, state.quaternion.y, state.quaternion.z, state.quaternion.w], before);
 });
 
-test("prevUp nul : pas de suivi d'horizon même en atmosphère", () => {
-  const state = new ShipState();
-  state.position.set(1002, 0, 0); // verticale locale (1, 0, 0)
-  state.velocity.set(0, 0, 5);
-  state.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.9);
-  const mem = makeMem();
-  mem.prevUp.set(0, 0, 0);
-  const before = [state.quaternion.x, state.quaternion.y, state.quaternion.z, state.quaternion.w];
-  postFlightAssist(state, new ShipControls(), makeEnv(), 50, mem, 1 / 60, makeDemand());
-  assert.deepEqual(components(state.velocity), [0, 0, 5]);
-  assert.deepEqual([state.quaternion.x, state.quaternion.y, state.quaternion.z, state.quaternion.w], before);
-});
-
 test("suivi d'horizon atmosphère : q et v tournés de la rotation prevUp → dir", () => {
   const half = Math.SQRT1_2;
   const state = new ShipState();
@@ -260,77 +248,3 @@ test("suivi d'horizon atmosphère : q et v tournés de la rotation prevUp → di
   assert.ok(Math.abs(state.quaternion.length() - 1) < 1e-9);
 });
 
-test("dt ≤ 0 : garde au sol et limiteur sans effet, demande conservée", (t) => {
-  t.mock.method(ReliefRawSim, "heightAt", () => 0);
-  const state = new ShipState();
-  state.position.set(0, 1002, 0);
-  const controls = new ShipControls();
-  controls.thrust = 1;
-  const demand = makeDemand();
-  postFlightAssist(state, controls, makeEnv(), 2, makeMem(), 0, demand);
-  assert.deepEqual(components(state.velocity), [0, 0, 0]);
-  assert.ok(Math.abs(demand.up - 0.36) < 1e-9);
-  assert.equal(demand.forward, 1);
-  const descending = new ShipState();
-  descending.position.set(0, 1020, 0);
-  descending.velocity.set(0, -50, 0);
-  postFlightAssist(descending, new ShipControls(), makeEnv(), 20, makeMem(), -1, makeDemand());
-  assert.deepEqual(components(descending.velocity), [0, -50, 0]);
-});
-
-test("brakeDemand : FA OFF, thrust ≥ 0 ou |v|² < 1 → false sans changement", () => {
-  const state = new ShipState();
-  state.velocity.set(0, 0, -20);
-  const fast = new ShipControls();
-  fast.thrust = -1;
-  state.flightAssist = false;
-  const demand = makeDemand();
-  Object.assign(demand, { forward: 0.5, up: 0.2, main: 0.5 });
-  assert.equal(brakeDemand(state, fast, 0.2, demand), false); // FA OFF
-  state.flightAssist = true;
-  fast.thrust = 0;
-  assert.equal(brakeDemand(state, fast, 0.2, demand), false); // thrust ≥ 0
-  fast.thrust = 0.5;
-  assert.equal(brakeDemand(state, fast, 0.2, demand), false);
-  state.velocity.set(0.5, 0, 0); // |v|² = 0,25 < 1
-  fast.thrust = -1;
-  assert.equal(brakeDemand(state, fast, 0.2, demand), false);
-  assert.deepEqual([demand.forward, demand.up, demand.main], [0.5, 0.2, 0.5]);
-});
-
-test("brakeDemand : freinage avant → forward 1, up 0, main 1, retour true", () => {
-  const state = new ShipState();
-  state.velocity.set(0, 0, -20); // recule dans le monde, nez avant (+Z) : freinage « avant »
-  const controls = new ShipControls();
-  controls.thrust = -1;
-  const demand = makeDemand();
-  assert.equal(brakeDemand(state, controls, 0, demand), true);
-  assert.ok(Math.abs(demand.forward - 1) < 1e-9);
-  assert.ok(Math.abs(demand.up) < 1e-9);
-  assert.ok(Math.abs(demand.main - 1) < 1e-9);
-});
-
-test("brakeDemand : vaisseau retourné → main 0, tout pousse vers l'arrière", () => {
-  const state = new ShipState();
-  state.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI); // nez monde = −Z
-  state.velocity.set(0, 0, -20); // nez dans le sens de v : retourné
-  const controls = new ShipControls();
-  controls.thrust = -1;
-  const demand = makeDemand();
-  assert.equal(brakeDemand(state, controls, 0, demand), true);
-  assert.equal(demand.main, 0); // réacteur principal coupé
-  assert.ok(demand.forward < 0); // tout pousse vers l'arrière
-  assert.ok(Math.abs(demand.up) < 1e-9);
-});
-
-test("brakeDemand : vitesse vers le bas → up augmente", () => {
-  const state = new ShipState();
-  state.velocity.set(0, -20, 0);
-  const controls = new ShipControls();
-  controls.thrust = -0.5;
-  const demand = makeDemand();
-  assert.equal(brakeDemand(state, controls, 0, demand), true);
-  assert.ok(Math.abs(demand.up - 0.5) < 1e-9);
-  assert.ok(Math.abs(demand.forward) < 1e-9);
-  assert.equal(demand.main, 0);
-});
