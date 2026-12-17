@@ -1,7 +1,7 @@
 ---
 id: T-0005
 title: "Stubs J1 : world universe, world_env, sun, stars"
-status: revue
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:28:34Z
+updated: 2026-12-17T15:29:09Z
 ---
 
 ## Contexte
@@ -60,3 +60,5 @@ Recopier TELLS QUELS (JSDoc complet compris) :
 - 17/12/2026 16:28 · ouvrier · rapport : Copié les 4 stubs de contrat J1 de la référence (docs/reference/trois-planetes/game-contrats-j1/src/world/) vers game/src/world/ : universe.js, world_env.js, sun.js, stars.js — signatures, JSDoc et corps stub (console.error "non implémenté : ticket J1-17 / J1-12" + valeurs neutres) inchangés. run_check passe (tsc, 28 tests node, ESLint, noms obsolètes, modules chromium).
 - 17/12/2026 16:28 · usine · statut en_cours → verification
 - 17/12/2026 16:28 · usine · statut verification → revue
+- 17/12/2026 16:29 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 16:29 · usine · statut revue → termine : fusionné (T-0005#1)

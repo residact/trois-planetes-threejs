@@ -1,7 +1,7 @@
 ---
 id: T-0007
 title: "ShipInput : manche virtuel souris, axes clavier, poll (S2 § 1)"
-status: pret
+status: en_cours
 type: contrat
 priority: 1
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:26:57Z
+updated: 2026-12-17T15:28:45Z
 ---
 
 ## Contexte
@@ -62,3 +62,4 @@ Actions du gabarit (src/core/input_setup.js, ALL, 19) : thrust_forward, thrust_b
 
 ## Journal
 - 17/12/2026 16:26 · pilote · ticket créé
+- 17/12/2026 16:28 · usine · statut pret → en_cours : tentative 1/3
