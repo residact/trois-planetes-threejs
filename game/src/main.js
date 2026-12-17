@@ -20,6 +20,7 @@ import { openPreview, updatePreview } from "./debug/world_preview.js";
 import { interpolateTestbed, openTestbed, stepTestbed, updateTestbed } from "./testbed/testbed.js";
 import { SunLight } from "./world/sun.js";
 import { Universe } from "./world/universe.js";
+import { disposeWorld } from "./world/scene.js";
 import { WorldEnv } from "./world/world_env.js";
 import { Hud } from "./ui/hud.js";
 
@@ -210,7 +211,8 @@ export function createGame(canvas) {
       events.clear();
       hud.dispose();
       leaveWorldMode();
-      scene.clear();
+      // Libère aussi le contenu des modes « aperçu » et « banc d'essai » (ils ne disposent pas le leur ici).
+      disposeWorld({ scene });
       renderer.dispose();
     },
   };
