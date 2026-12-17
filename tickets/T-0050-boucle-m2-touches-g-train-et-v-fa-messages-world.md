@@ -1,7 +1,7 @@
 ---
 id: T-0050
 title: "Boucle M2 : touches G (train) et V (FA) + messages, world.heightAt/normalAt"
-status: pret
+status: en_cours
 type: integration
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:28:56Z
+updated: 2026-12-17T20:42:30Z
 ---
 
 ## Contexte
@@ -58,3 +58,5 @@ Pas de step(dt) : lire Actions.pressed(\"KeyG\") et Actions.pressed(\"KeyV\") AV
 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
+- 17/12/2026 21:41 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:42 · pilote · Note intégration (réserve relecteur T-0049) : quand la boucle main.js branchera player/contact, NE PAS répliquer la dérive de radiale depuis state.position normalisée (landing.js suppose la planète à l'origine). Pour M2 (Terra seule, BUILT_PLANETS = [0]) le comportement existant est correct ; le contrat « repères local/monde » (centre + radiale explicites) est prévu en M3 avant J4. En M2, la boucle doit seulement transmettre l'ordre §8.3 (gravité, assist, contact, events, dégâts) tel quel ; toute modification de signature de resolveContact passera par un ticket contrat.

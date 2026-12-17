@@ -14,12 +14,12 @@ captures: []
 attempts: 0
 assignee: humain
 created: 2026-12-17T16:23:20Z
-updated: 2026-12-17T20:37:07Z
+updated: 2026-12-17T20:41:06Z
 ---
 
 ## Fiche de test du jalon M1
 
-_Fiche complète : 15 scénarios couvrent 4 critères et 38 tickets livrés. Donne un verdict à chaque point._
+_Fiche à compléter : T-0049 sans scénario (le pilote la met à jour)._
 
 ### Scénarios à essayer
 - [ ] S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036, T-0040, T-0042] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le canvas pour capturer la souris (pointer lock). Observe l'apparition et la silhouette du vaisseau, puis pilote : déplace la souris (tangage/lacet), maintiens Z (étiquette Z, poussée), relâche, appuie brièvement sur S pour freiner. Compare au scénario de capture j1_spawn.json. → attendu : Le vaisseau apparaît à 150 m au-dessus du sol (lat −10, lon −80), côté jour, nez vers le nord et haut vertical (convention placeAt S1 § 5, ancrée par T-0031) : silhouette du S-32 Kite (modèle .glb préchargé par boot via Assets.preloadAsync avant createGame, T-0040) — plus aucune sphère bleue placeholder ; proportions du Kite conformes à la passe 1 (régression T-0042, test player_ship_asset.test.js : empaquetages bbox triés (2,84 ; 8,70 ; 12,48) ±0,05 m et centre (0 ; 0,82 ; 0) ±0,10 m, cotes spec T-0009 § 3.1 ; mesures réelles (2,843 ; 8,700 ; 12,472) et (0 ; 0,822 ; 0)). La planète A, le terrain, le soleil et les étoiles sont visibles. La souris pilote naturellement (manche virtuel avec recentrage). Le HUD affiche « image N » croissant. L'intégration main.js est stable (≤ 300 lignes, T-0036).
@@ -80,6 +80,7 @@ _Fiche complète : 15 scénarios couvrent 4 critères et 38 tickets livrés. Don
 - [ ] T-0046 · Sim gravity : gravityAt, computeEnvironment, nearestPlanet (spec §4) + tests (code)
 - [ ] T-0047 · Sim landing : altitude, verticalSpeed, autoRetractGear, resolveContact (spec §6) (code)
 - [ ] T-0048 · Sim assist : preFlightAssist, postFlightAssist, brakeDemand (spec §7) (code)
+- [ ] T-0049 · Player M2 : ordre §8.3 (gravité, assist, contact, events, dégâts) + tests (code)
 - [ ] T-0053 · Docs : corriger les IDs du mapping vol dans docs/vol-nms-mapping.md (integration)
 - [ ] T-0054 · Test assist : scinder assist.test.js (336 lignes) sous 300 par fichier (correctif)
 - [ ] T-0055 · Test assist : cas limite sans-allocation + newline final (assist_brake.test.js) (correctif)
