@@ -1,7 +1,7 @@
 ---
 id: T-0013
 title: "WorldEnv + SunLight + Stars : environnement, soleil, fond d'étoiles + tests"
-status: pret
+status: revue
 type: code
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:28:11Z
+updated: 2026-12-17T15:34:48Z
 ---
 
 ## Contexte
@@ -63,3 +63,7 @@ JSDoc de la référence sun.js : θ = TAU × phase ; i = Cfg.Sun.INCLINATION (de
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:34 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:34 · ouvrier · rapport : Implémentation des stubs T-0005 pour le jalon M1 : WorldEnv.setup règle le tone mapping ACES Filmic, pose le fond noir 0x000000 et ajoute une AmbientLight "Ambient" d'intensité Cfg.Sun.AMBIENT. SunLight ajoute sa target au constructeur ; directionForPhase calcule (cos θ, sin θ × sin i, sin θ × cos i) avec θ = 2π × phase ; setPhase fait phase modulo 1 et place la lumière à Cfg.Sun.DISTANCE × direction. Stars.build génère des étoiles déterministes (MathSim.mulberry32) sur la sphère de rayon Cfg.StarField.RADIUS, teintes Cfg.StarField.TINTS ± VARIATION bornées, en retirant le cône Cfg.D
+- 17/12/2026 16:34 · usine · statut en_cours → verification
+- 17/12/2026 16:34 · usine · statut verification → revue
