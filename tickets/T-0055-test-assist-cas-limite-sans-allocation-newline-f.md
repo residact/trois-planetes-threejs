@@ -1,7 +1,7 @@
 ---
 id: T-0055
 title: "Test assist : cas limite sans-allocation + newline final (assist_brake.test.js)"
-status: en_cours
+status: termine
 type: correctif
 priority: 3
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:35:17Z
-updated: 2026-12-17T20:35:18Z
+updated: 2026-12-17T20:36:46Z
 ---
 
 ## Contexte
@@ -57,3 +57,7 @@ Aucun contrat de code : ajout d'un test node --test dans game/tests/unit/assist_
 ## Journal
 - 17/12/2026 21:35 · pilote · ticket créé
 - 17/12/2026 21:35 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:36 · ouvrier · rapport : Ajouté les deux tests manquants dans game/tests/unit/assist_brake.test.js : (1) test statique « aucune allocation par appel » qui lit src/sim/assist.js via readFileSync, extrait les corps des trois fonctions exportées par comptage d'accolades et vérifie l'absence de « new Vector3( » / « new THREE.Vector3( » (nom de la fonction inclus dans le message d'échec) ; il vérifie aussi le newline final de assist_brake.test.js et assist.test.js ; (2) test « out/demand réutilisés » : preFlightAssist écrit dans l'out fourni (même référence), postFlightAssist et brakeDemand mutent le même objet d
+- 17/12/2026 21:36 · usine · statut en_cours → verification
+- 17/12/2026 21:36 · usine · statut verification → revue
+- 17/12/2026 21:36 · usine · statut revue → termine : fusionné (T-0055#1)
