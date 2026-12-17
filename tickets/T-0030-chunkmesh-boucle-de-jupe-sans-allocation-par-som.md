@@ -1,7 +1,7 @@
 ---
 id: T-0030
 title: "ChunkMesh : boucle de jupe sans allocation par sommet"
-status: revue
+status: termine
 type: correctif
 priority: 3
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:47:32Z
-updated: 2026-12-17T15:48:46Z
+updated: 2026-12-17T15:49:26Z
 ---
 
 ## Contexte
@@ -57,3 +57,4 @@ Fichier fusionné game/src/world/chunk_mesh.js (T-0020) : buildChunkData(req:Chu
 - 17/12/2026 16:48 · ouvrier · rapport : Refactor de la boucle de jupe dans game/src/world/chunk_mesh.js : la destructuration « const [column, row] = edge === 0 ? [k, 0] : … » (une allocation de tableau par sommet, 132 par maillage) est remplacée par deux scalaires dérivés de l'index de bord existant : column = source % resolution, row = Math.floor(source / resolution) — bit pour bit identiques aux anciennes valeurs (borderIndex rend row·N + column pour chaque edge). Aucune autre boucle de buildChunkData n'est touchée. Ajout d'un test de non-régression de la jupe (3 chunks : DEMANDE depth 2, chunk polaire depth 2, chunk de
 - 17/12/2026 16:48 · usine · statut en_cours → verification
 - 17/12/2026 16:48 · usine · statut verification → revue
+- 17/12/2026 16:49 · usine · statut revue → termine : fusionné (T-0030#1)
