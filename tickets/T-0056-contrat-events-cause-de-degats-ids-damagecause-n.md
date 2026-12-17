@@ -1,7 +1,7 @@
 ---
 id: T-0056
 title: "Contrat events : cause de dégâts = Ids.DamageCause numérique (documenté)"
-status: en_cours
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:41:46Z
-updated: 2026-12-17T20:42:32Z
+updated: 2026-12-17T20:43:23Z
 ---
 
 ## Contexte
@@ -57,3 +57,7 @@ Réserve des relecteurs sur T-0049 : player.js émet cause en texte (« crash »
 - 17/12/2026 21:41 · pilote · ticket créé
 - 17/12/2026 21:41 · usine · statut pret → en_cours : tentative 1/3
 - 17/12/2026 21:42 · pilote · Décision pilote : la forme normative de cause est le NUMÉRIQUE Ids.DamageCause (CRASH 0, WATER 1, COMBAT 2, HEAT 3, PRESSURE 4), et non la forme texte émise par T-0049. Preuves : en-tête d'events.js (« les enums sont les valeurs numériques de src/core/ids.js »), EventMap déclaré number, et cfg.test.js émet déjà cause: 1 / cause: 3. La forme texte de T-0049 est une erreur de mon ticket (exemple §8.3) : alignement de l'émetteur par T-0058, après scission T-0057. Aucun consommateur de cause n'existe encore (grep : seul player.js émet), donc aucun risque de régression de fusion.
+- 17/12/2026 21:43 · ouvrier · rapport : Contrat T-0056 : la cause de dégâts des événements joueur est le numérique Ids.DamageCause. events.js : JSDoc du typedef EventMap complétée (les 4 champs cause — player:damaged, player:destroyed, player_damaged, player_destroyed — documentés « cause : number = Ids.DamageCause (CRASH 0, WATER 1, COMBAT 2, HEAT 3, PRESSURE 4) ; forme texte OBSOLète ») + typedef exporté DamageCauseNumber ; EventBus inchangé (aucune ligne runtime modifiée). ids.js : commentaire de DAMAGE_CAUSE complété (forme normative de EventMap, T-0049 texte = erreur corrigée par T-0058, extension = ticket contrat uni
+- 17/12/2026 21:43 · usine · statut en_cours → verification
+- 17/12/2026 21:43 · usine · statut verification → revue
+- 17/12/2026 21:43 · usine · statut revue → termine : fusionné (T-0056#1)
