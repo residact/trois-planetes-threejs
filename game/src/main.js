@@ -11,11 +11,15 @@ import { buildBindings } from "./core/input_setup.js";
 import { debugHook } from "./debug/debug_hook.js";
 import { openPreview, updatePreview } from "./debug/world_preview.js";
 import { CubeSpin } from "./sim/cube.js";
+import { interpolateTestbed, openTestbed, stepTestbed, updateTestbed } from "./testbed/testbed.js";
 import { createWorld, disposeWorld } from "./world/scene.js";
 import { Hud } from "./ui/hud.js";
 
 /** Vrai quand l'aperçu du monde est ouvert (commande « open_preview ») : frame() met alors à jour le rendu. */
 let previewActive = false;
+
+/** Vrai quand le banc d'essai est ouvert (commande « open_testbed ») : update/frame pilotent le vaisseau. */
+let testbedActive = false;
 
 /**
  * Crée le jeu sur un canvas. Renvoie l'objet de pilotage (aussi publié dans `window.__game` pour les contrôles de
@@ -65,6 +69,7 @@ export function createGame(canvas) {
    * @param {number} step durée du pas en secondes */
   function update(step) {
     spin.step(step);
+    if (testbedActive) stepTestbed(step);
     state.simSteps += 1;
     actions.endFrame();
   }
@@ -75,9 +80,15 @@ export function createGame(canvas) {
    */
   function frame(deltaSeconds) {
     const t0 = performance.now();
-    stepper.advance(deltaSeconds, update);
+    const { alpha } = stepper.advance(deltaSeconds, update);
     const t1 = performance.now();
-    if (previewActive) updatePreview(camera.position, timer.getElapsed());
+    if (previewActive) {
+      updatePreview(camera.position, timer.getElapsed());
+    } else if (testbedActive) {
+      // Rendu interpolé : alpha du FixedStepper appliqué au vaisseau, puis caméra de poursuite.
+      interpolateTestbed(alpha);
+      updateTestbed(deltaSeconds);
+    }
     renderer.render(scene, camera);
     const t2 = performance.now();
     const simMs = t1 - t0;
@@ -158,6 +169,10 @@ function registerDebugCommands(game, cube) {
   debugHook.registerCommand("open_preview", () => {
     openPreview(game);
     previewActive = true;
+  });
+  debugHook.registerCommand("open_testbed", () => {
+    openTestbed(game);
+    testbedActive = true;
   });
 }
 
