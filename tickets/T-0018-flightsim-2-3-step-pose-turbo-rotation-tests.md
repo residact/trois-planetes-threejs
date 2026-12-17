@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T15:29:30Z
-updated: 2026-12-17T15:41:33Z
+updated: 2026-12-17T15:42:04Z
 ---
 
 ## Contexte
@@ -68,3 +68,4 @@ ShipState : position, velocity, quaternion, angularVelocity (local : x tangage, 
 - 17/12/2026 16:40 · usine · statut verification → revue
 - 17/12/2026 16:41 · usine · réserves non bloquantes transmises au pilote (1)
 - 17/12/2026 16:41 · usine · statut revue → termine : fusionné (T-0018#1)
+- 17/12/2026 16:42 · pilote · Arbitrage pilote sur la réserve de relecture : la spec S2 § 3.4 c l'emporte sur le test du ticket (conception approuvée par l'humain). Le bornage ω à ±2×rate en FA OFF est à implémenter et le test « pitch = 1 pendant 1 s → ω.x = −4 » était erroné (il ignorait la borne 3,6). Correction portée par le ticket correctif T-0029 (séquentiel après T-0019, mêmes fichiers). Le saut de ligne final du fichier de test est aussi repris dans T-0029.
