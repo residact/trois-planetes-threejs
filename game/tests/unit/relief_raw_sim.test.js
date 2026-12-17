@@ -75,6 +75,39 @@ test("biomeAt : la ligne de neige descend vers les pôles (S1 § 4)", () => {
   assert.equal(ReliefRawSim.biomeAt(100, 0, 0), Ids.Biome.GRASS);
 });
 
+// Tests de frontière des seuils de biome : S1 § 4 ligne 93 fige le sens de chaque comparaison
+// (« height ≥ snowLine → snow ; slope > rockSlope → rock ; height < sandMaxHeight → sand ; sinon grass »).
+
+test("biomeAt : height = SAND_MAX_HEIGHT exactement → GRASS (« height < sandMaxHeight » strict, S1 § 4 L93)", () => {
+  // 6 m n'est pas < 6 : hors du test sand ; pente 0 hors rock, hauteur hors neige → herbe.
+  assert.equal(ReliefRawSim.biomeAt(Cfg.Terrain.SAND_MAX_HEIGHT, 0, 0), Ids.Biome.GRASS);
+});
+
+test("biomeAt : height juste sous SAND_MAX_HEIGHT → SAND (« height < sandMaxHeight » strict, S1 § 4 L93)", () => {
+  // 5,99 m < 6 m : la comparaison stricte inclut 5,99 mais exclut 6 (cf. test précédent).
+  assert.equal(ReliefRawSim.biomeAt(Cfg.Terrain.SAND_MAX_HEIGHT - 0.01, 0, 0), Ids.Biome.SAND);
+});
+
+test("biomeAt : slope = ROCK_SLOPE exactement → GRASS (« slope > rockSlope » strict, S1 § 4 L93)", () => {
+  // 40° exactement n'est pas > 40° : la roche exige une pente strictement supérieure.
+  assert.equal(ReliefRawSim.biomeAt(50, Cfg.Terrain.ROCK_SLOPE, 0), Ids.Biome.GRASS);
+});
+
+test("biomeAt : slope juste au-dessus de ROCK_SLOPE → ROCK (« slope > rockSlope » strict, S1 § 4 L93)", () => {
+  // 0,698 rad (40°) + 0,002 : le seul côté du seuil qui déclenche la branche rock.
+  assert.equal(ReliefRawSim.biomeAt(50, Cfg.Terrain.ROCK_SLOPE + 0.002, 0), Ids.Biome.ROCK);
+});
+
+test("biomeAt : height = SNOW_MIN_HEIGHT à l'équateur → SNOW (« height ≥ snowLine », S1 § 4 L93)", () => {
+  // À latitude 0, snowLine = SNOW_MIN_HEIGHT − SNOW_POLAR_DROP·|sin(0)| = 140 : 140 ≥ 140 → neige.
+  assert.equal(ReliefRawSim.biomeAt(Cfg.Terrain.SNOW_MIN_HEIGHT, 0, 0), Ids.Biome.SNOW);
+});
+
+test("biomeAt : height juste sous SNOW_MIN_HEIGHT à l'équateur → GRASS (« height ≥ snowLine », S1 § 4 L93)", () => {
+  // 139,9 m < 140 m à l'équateur : sous la ligne de neige, pente 0, hauteur au-dessus du sable → herbe.
+  assert.equal(ReliefRawSim.biomeAt(Cfg.Terrain.SNOW_MIN_HEIGHT - 0.1, 0, 0), Ids.Biome.GRASS);
+});
+
 test("biomeFractions : Terra sur 20 000 points dans les tolérances du critère de sortie M1", () => {
   const fractions = ReliefRawSim.biomeFractions(Ids.Planet.A, 20000, 1);
   const expected = [0.38, 0.08, 0.32, 0.13, 0.09]; // SEABED, SAND, GRASS, ROCK, SNOW
