@@ -1,7 +1,7 @@
 ---
 id: T-0014
 title: "ChaseCamera : caméra de poursuite, élan, FOV, freeze + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:28:11Z
+updated: 2026-12-17T15:35:03Z
 ---
 
 ## Contexte
@@ -61,3 +61,4 @@ Règles (JSDoc du stub) : snap = true (téléportation) → aucun retard, aucun 
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:35 · usine · statut pret → en_cours : tentative 1/3

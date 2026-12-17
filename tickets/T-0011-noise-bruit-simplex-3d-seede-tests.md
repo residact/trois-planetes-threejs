@@ -1,7 +1,7 @@
 ---
 id: T-0011
 title: "Noise : bruit simplex 3D seedé + tests"
-status: en_cours
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:33:00Z
+updated: 2026-12-17T15:35:01Z
 ---
 
 ## Contexte
@@ -56,3 +56,7 @@ Stub existant (T-0002) : typedef Noise3D = (x:number,y:number,z:number)=>number 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
 - 17/12/2026 16:33 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:34 · ouvrier · rapport : Implémentation du bruit simplex 3D seedé dans game/src/sim/noise.js : table de permutation 512 (256 entrées mélangées par Fisher-Yates avec un RNG mulberry32 dérivé de la graine, dupliquée), 12 gradients directionnels classiques, contribution des 4 coins du tétraèdre avec noyau (0,6 − d²)⁴ normalisé ×32 puis borné à [−1,1]. Les tables sont construites une fois dans createNoise3D : la closure rendue n'alloue rien par appel. Fichier de 162 lignes, aucune signature changée. noise.test.js couvre les 5 critères du ticket (bornes sur 100 points, déterminisme même graine sur 50 points, écar
+- 17/12/2026 16:34 · usine · statut en_cours → verification
+- 17/12/2026 16:34 · usine · statut verification → revue
+- 17/12/2026 16:35 · usine · statut revue → termine : fusionné (T-0011#1)
