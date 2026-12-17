@@ -1,7 +1,7 @@
 ---
 id: T-0010
 title: "MathSim : helpers, mulberry32, integrateRotation + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: high
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:28:11Z
+updated: 2026-12-17T15:31:39Z
 ---
 
 ## Contexte
@@ -63,3 +63,4 @@ Exemples JSDoc de la référence : clampRange(5,10,0)=5 ; lerpUnclamped(0,10,1.5
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:31 · usine · statut pret → en_cours : tentative 1/3
