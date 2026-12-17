@@ -15,7 +15,12 @@ export const UPGRADE = Object.freeze({ HULL: 0, ENGINE: 1, CARGO: 2, WEAPON: 3, 
 export const DEFENSE = Object.freeze({
   TURRET: 0, TURRET_LEVEL: 1, MISSILE_BATTERY: 2, BASE_SHIELD: 3, RADAR: 4, REPAIR_DRONES: 5, REFINERY: 6,
 });
-/** Cause de dégâts du joueur (Ids.DamageCause de la spec S2). */
+/**
+ * Cause de dégâts du joueur (Ids.DamageCause de la spec S2).
+ * Forme normative du champ `cause` de EventMap (contrat T-0056) ; la forme texte de T-0049 = erreur corrigée
+ * par T-0058. Extension d'une cause (nouvelle entrée) : uniquement par ticket « contrat ».
+ * @typedef {0 | 1 | 2 | 3 | 4} DamageCause
+ */
 export const DAMAGE_CAUSE = Object.freeze({ CRASH: 0, WATER: 1, COMBAT: 2, HEAT: 3, PRESSURE: 4 });
 /** Issue d'un contact sol/eau (ContactResult, spec S2 § 6). */
 export const CONTACT_KIND = Object.freeze({ NONE: 0, LANDED: 1, BOUNCE: 2, DESTROYED: 3, WATER: 4, DROWNED: 5 });

@@ -114,6 +114,17 @@ test("EventBus : abonnement, émission, désabonnement sur un événement du jeu
   assert.deepEqual(recu, ["Bienvenue sur Terra."]);
 });
 
+test("EventBus : cause de dégâts numérique Ids.DamageCause (CRASH 0, WATER 1), T-0056", () => {
+  const bus = new EventBus();
+  /** @type {number[]} */
+  const causes = [];
+  bus.on("player:damaged", (payload) => causes.push(payload.cause));
+  bus.on("player:destroyed", (payload) => causes.push(payload.cause));
+  bus.emit("player:damaged", { amount: 5, hp: 95, cause: Ids.DamageCause.CRASH });
+  bus.emit("player:destroyed", { cause: Ids.DamageCause.WATER });
+  assert.deepEqual(causes, [0, 1], "cause === 0 (CRASH) puis cause === 1 (WATER), forme numérique");
+});
+
 test("EventBus : threat_changed et raid_started transportent leur charge", () => {
   const bus = new EventBus();
   /** @type {number[]} */
