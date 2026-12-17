@@ -1,7 +1,7 @@
 ---
 id: T-0016
 title: "FlightSim 1/3 : playerParams, airDensity, maxSpeed + tests"
-status: pret
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T15:28:53Z
-updated: 2026-12-17T15:28:53Z
+updated: 2026-12-17T15:37:21Z
 ---
 
 ## Contexte
@@ -57,3 +57,8 @@ Stubs existants (T-0003, JSDoc complet) : static playerParams(level:number)→Fl
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:36 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:36 · ouvrier · rapport : Implémentation du premier tiers de FlightSim (T-0016) : playerParams(level) (level arrondi et borné 0..3, multiplication des 5 champs marqués par Cfg.Upgrades.TRACKS.engine.values[level]), airDensity(altitude) (1 sous la mer, exp(−altitude/Cfg.Air.SCALE_HEIGHT) jusqu'à Cfg.Air.CEILING, 0 au-delà) et maxSpeed(params, density, boosting) (lerp espace/atmo en l'air selon Cfg.Ship.ATMO_FULL_DENSITY, turbo multiplicatif seulement dans le vide via params.boostMultiplier). Tests node --test écrits d'après les exemples chiffrés du ticket (10 tests verts). Les stubs step/updateBoost/updateRota
+- 17/12/2026 16:36 · usine · statut en_cours → verification
+- 17/12/2026 16:36 · usine · statut verification → revue
+- 17/12/2026 16:37 · usine · statut revue → termine : fusionné (T-0016#1)
