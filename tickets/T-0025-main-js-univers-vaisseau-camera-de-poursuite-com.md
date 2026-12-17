@@ -1,7 +1,7 @@
 ---
 id: T-0025
 title: "main.js : univers, vaisseau, caméra de poursuite, commandes debug"
-status: pret
+status: en_cours
 type: integration
 priority: 1
 milestone: M1
@@ -23,10 +23,10 @@ parent: null
 thinking: null
 captures:
   - game/scenarios/j1_spawn.json
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:31:33Z
-updated: 2026-12-17T15:32:23Z
+updated: 2026-12-17T16:14:14Z
 ---
 
 ## Contexte
@@ -74,3 +74,4 @@ Scenario : game/scenarios/j1_spawn.json : {"wait_frames":5}, {"wait_until":"terr
 ## Journal
 - 17/12/2026 16:31 · pilote · ticket créé
 - 17/12/2026 16:32 · pilote · Réserve du relecteur sur T-0005 intégrée : universe.js porte un « // @ts-ignore » sur le typedef PlanetBody (ligne 11) car planet.js n'existait pas au moment du stub. planet.js existe désormais (T-0004 terminé) : le ticket sold cette dette.
+- 17/12/2026 17:14 · usine · statut pret → en_cours : tentative 1/3
