@@ -1,7 +1,7 @@
 ---
 id: T-0027
 title: "Assets : placeholder partagé et .glb corrompu non compté chargé"
-status: pret
+status: en_cours
 type: integration
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:33:18Z
-updated: 2026-12-17T15:33:18Z
+updated: 2026-12-17T15:40:27Z
 ---
 
 ## Contexte
@@ -56,3 +56,4 @@ Réserve 2 — correction déterministe possible en synchrone : valider les octe
 
 ## Journal
 - 17/12/2026 16:33 · pilote · ticket créé
+- 17/12/2026 16:40 · usine · statut pret → en_cours : tentative 1/3
