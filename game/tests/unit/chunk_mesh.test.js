@@ -173,6 +173,35 @@ test("écart perçu ≤ 0,5 m sur 200 directions de bord entre chunk depth 2 et 
   }
 });
 
+test("jupes (non-régression refactor T-0030) : abaissement radial = chunkSize × facteur ± 1e-4 m, hauteur bit pour bit",
+  () => {
+  // Quantification Float32 des positions : l'écart mesuré sur le calcul du rayon est ~1e-5 à 5e-5 m
+  // selon la profondeur — 1e-4 m est la tolérance la plus stricte tenue (le test existant impose 1e-3).
+  // La hauteur copiée du bord, elle, doit être ÉGALE bit pour bit (===).
+  const cas = [DEMANDE, { id: 2, planet: 0, key: { face: 2, depth: 2, x: 1, y: 2 } },
+    { id: 3, planet: 0, key: { face: 0, depth: 0, x: 0, y: 0 } }];
+  for (const demande of cas) {
+    const data = buildChunkData(demande);
+    const profondeurJupe = chunkSize(demande.key.depth, RADIUS) * Cfg.Lod.SKIRT_DEPTH_FACTOR;
+    const bord = new THREE.Vector3();
+    const jupe = new THREE.Vector3();
+    for (let edge = 0; edge < 4; edge += 1) {
+      for (let k = 0; k < RESOLUTION; k += 1) {
+        const source = edge === 0 ? k
+          : edge === 1 ? k * RESOLUTION + RESOLUTION - 1
+            : edge === 2 ? (RESOLUTION - 1) * RESOLUTION + k : k * RESOLUTION;
+        const cible = RESOLUTION * RESOLUTION + edge * RESOLUTION + k;
+        bord.fromArray(data.positions, source * 3).add(data.center);
+        jupe.fromArray(data.positions, cible * 3).add(data.center);
+        const abaissement = bord.length() - jupe.length();
+        assert.ok(Math.abs(abaissement - profondeurJupe) < 1e-4,
+          `jupe e=${edge} k=${k} depth=${demande.key.depth} : abaissement ${abaissement} ≠ ${profondeurJupe}`);
+        assert.equal(data.heights[cible], data.heights[source], "hauteur copiée bit pour bit");
+      }
+    }
+  }
+});
+
 test("buildChunkGeometry : BufferGeometry avec position/normal/color/aHeight, index, boundingSphere", () => {
   const data = buildChunkData(DEMANDE);
   const geometry = buildChunkGeometry(data);

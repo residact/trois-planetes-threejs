@@ -148,8 +148,9 @@ export function buildChunkData(req) {
       colors[target * 3 + 1] = colors[source * 3 + 1];
       colors[target * 3 + 2] = colors[source * 3 + 2];
       heights[target] = heights[source];
-      const [column, row] = edge === 0 ? [k, 0] : edge === 1 ? [resolution - 1, k]
-        : edge === 2 ? [k, resolution - 1] : [0, k];
+      // (column, row) déduits de l'index de grille source = row·N + column : deux scalaires, zéro allocation.
+      const column = source % resolution;
+      const row = Math.floor(source / resolution);
       faceUvToDir(face, originU + column * stepFace, originV + row * stepFace, scratchDir);
       scratchSurface.copy(scratchDir).multiplyScalar(radius + heights[source] - skirtDepth).sub(center);
       positions[target * 3] = scratchSurface.x;
