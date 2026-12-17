@@ -33,11 +33,19 @@ export function vendorDir(root, name) {
  * Renvoie { url, port, close() }.
  */
 export async function startServer({ root = ROOT, gameDir = join(root, "game"), port = 0, host = "127.0.0.1" } = {}) {
+  /** Port réellement écouté (0 = libre : connu après listen). */
+  let bound = port;
   const server = createServer((req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://x");
       let path = normalize(decodeURIComponent(url.pathname));
       if (path.includes("..")) { res.writeHead(403).end("interdit"); return; }
+      // Marqueur d'identité pour l'usine (bouton « Jouer » : vérifier que le port sert BIEN ce jeu, pas un autre).
+      if (path === "/__usine.json") {
+        res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        res.end(JSON.stringify({ root, port: bound, pid: process.pid }));
+        return;
+      }
       let file;
       const v = /^\/vendor\/([^/]+)\/(.*)$/.exec(path);
       if (v) {
@@ -58,6 +66,7 @@ export async function startServer({ root = ROOT, gameDir = join(root, "game"), p
   });
   await new Promise((ok, ko) => { server.once("error", ko); server.listen(port, host, ok); });
   const p = server.address().port;
+  bound = p;
   return { url: `http://${host}:${p}`, port: p, close: () => new Promise((ok) => { server.closeAllConnections?.(); server.close(() => ok()); }) };
 }
 
