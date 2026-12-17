@@ -1,0 +1,14 @@
+{
+  "name": "j2_drift_fa_off",
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "teleport", "args": [0, 300, -10, -80]},
+    {"call": "camera_pitch", "args": [-45]},
+    {"wait_until": "terrain_ready", "equals": true, "timeout": 30},
+    {"press": "flight_assist", "seconds": 0.3},
+    {"call": "hold", "args": ["thrust_forward", 2]},
+    {"wait_seconds": 4},
+    {"wait_frames": 5},
+    {"screenshot": "j2_drift_fa_off"}
+  ]
+}

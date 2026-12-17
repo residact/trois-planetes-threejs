@@ -1,0 +1,14 @@
+{
+  "name": "j2_atmo_entry",
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "teleport", "args": [0, 900, -62.63, -28.5]},
+    {"wait_until": "terrain_ready", "equals": true, "timeout": 30},
+    {"wait_seconds": 13},
+    {"call": "camera_pitch", "args": [-45]},
+    {"call": "hold", "args": ["thrust_forward", 6]},
+    {"wait_seconds": 6},
+    {"wait_frames": 5},
+    {"screenshot": "j2_atmo_entry"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "j2_takeoff",
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "open_testbed"},
+    {"wait_until": "frame_count", "min": 20, "timeout": 30},
+    {"call": "hold", "args": ["thrust_forward", 4]},
+    {"call": "hold", "args": ["lift_up", 2]},
+    {"wait_seconds": 1},
+    {"wait_frames": 5},
+    {"screenshot": "j2_takeoff"}
+  ]
+}
