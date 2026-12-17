@@ -21,6 +21,7 @@ import { PlanetMaterials } from "../world/planet_materials.js";
 import { disposeWorld } from "../world/scene.js";
 import { Stars } from "../world/stars.js";
 import { SunLight } from "../world/sun.js";
+import { WorldEnv } from "../world/world_env.js";
 import { debugHook } from "./debug_hook.js";
 
 /**
@@ -31,6 +32,9 @@ import { debugHook } from "./debug_hook.js";
 
 /** Planète aperçue : la planète de départ (Cfg.Spawn.PLANET, soit A). */
 const PREVIEW_PLANET = Cfg.Spawn.PLANET;
+
+/** Environnement global (fond noir, toneMapping, AmbientLight Cfg.Sun.AMBIENT) : une instance par module. */
+const worldEnv = new WorldEnv();
 
 /** Axe local de la caméra (droite) : pivot de la rotation de pitch. */
 const AXIS_RIGHT = new THREE.Vector3(1, 0, 0);
@@ -72,6 +76,14 @@ export function openPreview(gameHandle) {
   } else {
     _disposeSky();
   }
+  // WorldEnv.setup ajoute un AmbientLight à chaque appel : retirer le précédent avant resetup, sinon doublon.
+  const previousAmbient = gameHandle.scene.getObjectByName("Ambient");
+  if (previousAmbient instanceof THREE.AmbientLight) {
+    previousAmbient.removeFromParent();
+    previousAmbient.dispose();
+  }
+  // L'ambiance doit exister avant la création des lumières/planètes : les matériaux qui la lisent viennent ensuite.
+  worldEnv.setup(gameHandle.renderer, gameHandle.scene);
   const terrainMaterial = PlanetMaterials.terrainMaterial(PREVIEW_PLANET);
   if (planet === null) planet = new PlanetBody();
   // setup est idempotent : il détruit la construction précédente (renderer, océan) avant de reconstruire.
