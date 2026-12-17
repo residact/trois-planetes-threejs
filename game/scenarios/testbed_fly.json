@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "open_testbed"},
+    {"call": "testbed_spawn", "args": [350]},
+    {"wait_until": "frame_count", "min": 25, "timeout": 10},
+    {"wait_frames": 3},
+    {"screenshot": "testbed_fly"}
+  ]
+}
