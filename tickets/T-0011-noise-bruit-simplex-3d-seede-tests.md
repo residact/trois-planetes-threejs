@@ -1,7 +1,7 @@
 ---
 id: T-0011
 title: "Noise : bruit simplex 3D seedé + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:28:11Z
-updated: 2026-12-17T15:28:11Z
+updated: 2026-12-17T15:33:00Z
 ---
 
 ## Contexte
@@ -55,3 +55,4 @@ Stub existant (T-0002) : typedef Noise3D = (x:number,y:number,z:number)=>number 
 
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
+- 17/12/2026 16:33 · usine · statut pret → en_cours : tentative 1/3

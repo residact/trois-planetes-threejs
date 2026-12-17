@@ -1,0 +1,59 @@
+---
+id: T-0026
+title: "Scénarios J1 : espace 8 km, approche 300 m, basse altitude 50 m"
+status: pret
+type: integration
+priority: 2
+milestone: M1
+labels: []
+depends:
+  - T-0025
+files:
+  - game/scenarios/j1_space_8km.json
+  - game/scenarios/j1_approach.json
+  - game/scenarios/j1_low_50m.json
+parent: null
+thinking: null
+captures:
+  - game/scenarios/j1_space_8km.json
+  - game/scenarios/j1_approach.json
+  - game/scenarios/j1_low_50m.json
+attempts: 0
+assignee: ouvrier
+created: 2026-12-17T15:31:42Z
+updated: 2026-12-17T15:31:42Z
+---
+
+## Contexte
+Jalon M1. Scénarios de capture couvrant le critère de sortie « 8 km → 50 m avec terrain_ready vrai en ≤ 10 s simulées par palier ». Commandes disponibles (T-0025) : teleport(planet, altitude, latDeg, lonDeg), terrain_ready(), frame_count. Spawn par défaut : planète 0, lat −10, lon −80. Format de scénario : voir game/scenarios/smoke.json et j1_preview_planet.json (steps : wait_frames, call, wait_until, expect, screenshot). Skills utiles : tests-node (aucun —纯 JSON).
+
+## Contrats
+Schéma des scénarios (existant) : {"steps":[{"wait_frames":n},{"call":"nom","args":[...]},{"wait_until":"commande","equals":v,"timeout":s},{"screenshot":"nom"}]}.
+teleport(planet:number, altitude:number, latDeg:number, lonDeg:number) ; terrain_ready()→boolean ; frame_count()→number.
+
+## Comportement attendu
+1. j1_space_8km.json : {"wait_frames":5}, {"call":"teleport","args":[0, 8000, -10, -80]}, {"wait_until":"terrain_ready","equals":true,"timeout":30}, {"wait_frames":30}, {"screenshot":"j1_space_8km"} — vue de la planète depuis 8 km.
+2. j1_approach.json : {"wait_frames":5}, {"call":"teleport","args":[0, 300, -10, -80]}, {"wait_until":"terrain_ready","equals":true,"timeout":30}, {"wait_frames":30}, {"screenshot":"j1_approach"} — approche à 300 m : relief et biomes visibles.
+3. j1_low_50m.json : {"wait_frames":5}, {"call":"teleport","args":[0, 50, -10, -80]}, {"wait_until":"terrain_ready","equals":true,"timeout":30}, {"wait_frames":30}, {"screenshot":"j1_low_50m"} — 50 m au-dessus du sol : maillage fin, pas de trou.
+4. Chaque wait_until terrain_ready doit réussir en ≤ 30 s simulées (critère M1 : ≤ 10 s par palier en pratique ; le timeout large évite les faux échecs sur machine lente).
+
+## Contraintes
+- Fichiers JSON purs ; pas de code.
+- Pas de modification des scénarios existants (smoke, j1_preview_*, testbed_fly).
+- Coordinates identiques aux trois scénarios (lat −10, lon −80) pour comparer les altitudes.
+
+## Critères d'acceptation
+- [ ] tools/check.sh passe.
+- [ ] Les 3 captures se produisent : j1_space_8km (orbite basse de la planète), j1_approach (relief), j1_low_50m (maillage fin sans trou).
+- [ ] terrain_ready vrai à chaque palier (timeout 30 s non atteint).
+
+## Tests attendus
+- Pas de test node (JSON de capture) : exécution par tools/screens.sh pendant la validation du jalon.
+
+## Pièces jointes
+- game/scenarios/smoke.json
+- game/scenarios/j1_preview_planet.json
+- docs/conception/11-jalons.md (section M1)
+
+## Journal
+- 17/12/2026 16:31 · pilote · ticket créé

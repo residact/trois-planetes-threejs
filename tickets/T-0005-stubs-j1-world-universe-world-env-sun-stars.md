@@ -18,7 +18,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:29:09Z
+updated: 2026-12-17T15:32:29Z
 ---
 
 ## Contexte
@@ -62,3 +62,4 @@ Recopier TELLS QUELS (JSDoc complet compris) :
 - 17/12/2026 16:28 · usine · statut verification → revue
 - 17/12/2026 16:29 · usine · réserves non bloquantes transmises au pilote (1)
 - 17/12/2026 16:29 · usine · statut revue → termine : fusionné (T-0005#1)
+- 17/12/2026 16:32 · pilote · Réserve du relecteur (@ts-ignore ligne 11, typedef PlanetBody) acceptée comme dette : planet.js existe depuis T-0004 ; le retrait du @ts-ignore est intégré au ticket T-0025 (qui implémente universe.js), avec critère « pas de @ts-ignore » vérifié par tsc.
