@@ -1,7 +1,7 @@
 ---
 id: T-0026
 title: "Scénarios J1 : espace 8 km, approche 300 m, basse altitude 50 m"
-status: pret
+status: en_cours
 type: integration
 priority: 2
 milestone: M1
@@ -18,10 +18,10 @@ captures:
   - game/scenarios/j1_space_8km.json
   - game/scenarios/j1_approach.json
   - game/scenarios/j1_low_50m.json
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:31:42Z
-updated: 2026-12-17T15:31:42Z
+updated: 2026-12-17T16:20:35Z
 ---
 
 ## Contexte
@@ -57,3 +57,4 @@ teleport(planet:number, altitude:number, latDeg:number, lonDeg:number) ; terrain
 
 ## Journal
 - 17/12/2026 16:31 · pilote · ticket créé
+- 17/12/2026 17:20 · usine · statut pret → en_cours : tentative 1/3
