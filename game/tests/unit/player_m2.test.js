@@ -57,6 +57,31 @@ test("M2 impacts fatals FA OFF sans heightAt (h = 0) : lâché à 50 m et 100 m/
   }
 });
 
+/**
+ * Vitesse radiale au contact d'une chute de 50 m, FA OFF. ANCRE MESURÉE (run_check, pas un calcul) :
+ * −19,4 m/s ±2 (ouvrier : −19,35 dans la boucle de pas au pas fatal ; ≈ −19,5 au pas du contact).
+ * FlightSim.step (étape g) applique v ×= (1 − drag·dt) avec drag = lerp(dragSpace 0, Cfg.Ship.DRAG_ATMO 0,4,
+ * densité) et densité = exp(−alt / Cfg.Air.SCALE_HEIGHT 160) : la vitesse limite g/drag ≈ 19–22,5 m/s est
+ * atteinte avant le contact. La chute libre √(2 × 9 × 49,4) ≈ 29,82 m/s (et l'ancienne ancre −29,47, à la fois
+ * ignorante de la traînée et glissande arithmétique) est INATTEIGNABLE en atmosphère : la traînée reste active.
+ */
+test("M2 contact fatal : vitesse radiale ≈ −19,4 m/s ±2 (traînée atmosphérique, pas chute libre 29,8)", () => {
+  const player = new Player(); // lat 0 / lon 0 : direction radiale = (0,0,1), « vy » = vitesse radiale.
+  player.placeAt(0, 50, 0, 0); player.state.flightAssist = false;
+  const radiale = player.state.position.clone().sub(Cfg.Planet.PLANETS[0].position).normalize();
+  let vyContact = Number.NaN; let frame = 0;
+  for (; frame < 600 && player.alive; frame += 1) {
+    const vy = player.state.velocity.dot(radiale); // capturé AVANT chaque player.update.
+    player.update(1 / 60, flatWorld());
+    if (!player.alive) vyContact = vy;
+  }
+  assert.equal(player.alive, false, `crash au pas ${frame} (chute de 50 m, FA OFF)`);
+  assert.ok(Math.abs(vyContact + 19.4) <= 2,
+    `vy au contact = ${vyContact.toFixed(2)} m/s, hors tolérance (ancre −19,4 ±2) : drag = ` +
+    `lerp(0, Cfg.Ship.DRAG_ATMO 0,4, densité), densité = exp(−alt/160), vitesse limite g/drag ≈ 19–22,5 m/s ; ` +
+    `la chute libre √(2×9×49,4) ≈ 29,82 m/s est inatteignable en atmosphère (traînée active)`);
+});
+
 test("M2 descente douce lift −1 : se pose sans dégât, player:landed une seule fois", () => {
   events.clear();
   const poses = /** @type {any[]} */ ([]); const degats = /** @type {any[]} */ ([]);
@@ -142,13 +167,18 @@ test("M2 espace (planet null, heightAt absent) : h = 0, pas de contact, altitude
   assert.equal(player.verticalSpeed, 0); assert.equal(recu.length, 0, "aucun événement player:* en espace");
 });
 
-test("M2 aucune allocation par frame : podDemand, state et controls conservent leur identité", () => {
+test("M2 aucune allocation par frame : podDemand, state, controls et internes gardent leur identité", () => {
   const player = new Player();
   player.placeAt(0, 50, 0, 0);
   const { podDemand: demand, state, controls } = player;
+  const env = player._env; const contact = player._contact;
+  const effectives = player._effectiveControls; const mem = player._mem;
   player.update(1 / 60, flatWorld()); player.update(1 / 60, flatWorld());
   assert.equal(player.podDemand, demand, "podDemand préalloué (jamais recréé)");
   assert.equal(player.state, state, "state identique"); assert.equal(player.controls, controls, "controls identique");
+  assert.equal(player._env, env, "_env préalloué"); assert.equal(player._contact, contact, "_contact préalloué");
+  assert.equal(player._effectiveControls, effectives, "_effectiveControls préalloué");
+  assert.equal(player._mem, mem, "_mem préalloué");
 });
 
 test("M2 dt = 0 : aucun changement d'état ni d'événement", () => {
