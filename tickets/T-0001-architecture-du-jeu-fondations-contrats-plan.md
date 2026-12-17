@@ -1,7 +1,7 @@
 ---
 id: T-0001
 title: "Architecture du jeu : fondations, contrats, plan"
-status: pret
+status: termine
 type: architecture
 priority: 1
 milestone: null
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: high
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T15:22:47Z
-updated: 2026-12-17T15:22:47Z
+updated: 2026-12-17T15:25:12Z
 ---
 
 ## Contexte
@@ -58,3 +58,8 @@ Toi seul peux toucher game/src/core/ et game/index.html. Après toi, chaque tick
 
 ## Journal
 - 17/12/2026 16:22 · usine · ticket créé
+- 17/12/2026 16:22 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:24 · ouvrier · rapport : Fondations du jeu posées : docs/architecture.md (couches, contrats, Cfg, événements, entrées, physique, rendu, debug, décisions « choix de l'architecte ») et docs/plan.md (J1→J13 mappés sur les jalons M1→M7, ~100 tickets ordonnés avec types, fichiers, dépendances et skills). Contrats partagés créés dans game/src/core/ : cfg.js complet (1025 lignes, valeurs de la conception, repris de la référence validée game-contrats-j1), ids.js (enums gelés), events.js (EventMap du jeu sur le bus du gabarit), types/ (5 classes de données de vol), ship_input.js + input_setup.js + assets.js (contrats
+- 17/12/2026 16:24 · usine · statut en_cours → verification
+- 17/12/2026 16:24 · usine · statut verification → revue
+- 17/12/2026 16:25 · usine · statut revue → termine : fusionné (T-0001#1)
