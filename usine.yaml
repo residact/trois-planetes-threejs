@@ -31,7 +31,7 @@ models:
 
 factory:
   parallel: 3
-  max_llm_concurrency: 3
+  max_llm_concurrency: 5
   auto_snapshot_every: 5
   worktrees: ../trois-planetes-wt
   data: .usine
