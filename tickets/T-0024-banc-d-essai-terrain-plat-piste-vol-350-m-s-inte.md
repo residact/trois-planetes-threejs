@@ -1,7 +1,7 @@
 ---
 id: T-0024
 title: "Banc d'essai : terrain plat, piste, vol 350 m/s interpolé, scénario"
-status: pret
+status: en_cours
 type: integration
 priority: 2
 milestone: M1
@@ -19,10 +19,10 @@ parent: null
 thinking: null
 captures:
   - game/scenarios/testbed_fly.json
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:31:12Z
-updated: 2026-12-17T16:04:48Z
+updated: 2026-12-17T16:07:18Z
 ---
 
 ## Contexte
@@ -69,3 +69,4 @@ main.js : mode « banc d'essai » — dans update(step) : player.step(step, envT
 ## Journal
 - 17/12/2026 16:31 · pilote · ticket créé
 - 17/12/2026 17:04 · pilote · Dépendance mise à jour : T-0023 abandonné (base périmée), remplacé par son remake T-0033. Le reste du ticket est inchangé.
+- 17/12/2026 17:07 · usine · statut pret → en_cours : tentative 1/3
