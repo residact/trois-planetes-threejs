@@ -26,9 +26,12 @@ import { buildChunkGeometry } from "./chunk_mesh.js";
  */
 
 /**
- * Un chunk suivi : demande au pool (id, drapeau « en attente de résultat ») et mesh monté (null avant onChunk).
+ * Un chunk suivi : demande au pool (id, drapeau « en attente de résultat »), mesh monté (null avant onChunk)
+ * et ids des ancêtres stricts du plus proche au plus lointain (précalculés à la création : lecture seule
+ * ensuite, aucune chaîne régénérée par frame).
  * @typedef {{
- *   key: string, chunkKey: ChunkKey, requestId: number, pending: boolean, mesh: THREE.Mesh | null,
+ *   key: string, chunkKey: ChunkKey, ancestors: string[], requestId: number, pending: boolean,
+ *   mesh: THREE.Mesh | null,
  * }} ChunkEntry
  */
 
@@ -108,17 +111,16 @@ function chunkCoversDirection(key, dir) {
 }
 
 /**
- * Le chunk `ancestorId` (meshé) est-il un ancêtre strict de `key` ? (préfixe bits : x >> décalage)
+ * Le chunk `ancestor` est-il un ancêtre de `key` ? (préfixe bits : x >> décalage). Comparaison purement
+ * numérique : aucun texte, utilisable en régime stable sans allocation.
+ * @param {ChunkKey} ancestor
  * @param {ChunkKey} key
- * @param {string} ancestorId chunkId de l'ancêtre supposé
  * @returns {boolean}
  */
-function isAncestorOf(key, ancestorId) {
-  const parts = ancestorId.split(":").map(Number);
-  const [face, depth, x, y] = parts;
-  if (face !== key.face || depth > key.depth) return false;
-  const shift = key.depth - depth;
-  return (key.x >> shift) === x && (key.y >> shift) === y;
+function isAncestorOf(ancestor, key) {
+  if (ancestor.face !== key.face || ancestor.depth > key.depth) return false;
+  const shift = key.depth - ancestor.depth;
+  return (key.x >> shift) === ancestor.x && (key.y >> shift) === ancestor.y;
 }
 
 export class PlanetRenderer {
@@ -146,6 +148,12 @@ export class PlanetRenderer {
     this._byRequest = new Map();
     /** Liste de feuilles réutilisée (quadtree.leaves) : aucune allocation par frame. @type {ChunkKey[]} */
     this._leafKeys = [];
+    /**
+     * Cache du chunkId par nœud du quadtree : les nœuds sont stables d'une frame à l'autre (objets neufs
+     * uniquement au split/merge), donc chaque nœud ne coûte une chaîne qu'une fois.
+     * @type {WeakMap<ChunkKey, string>}
+     */
+    this._nodeIds = new WeakMap();
     /** Dernière position caméra en repère local planète (null avant le premier update). @type {THREE.Vector3 | null} */
     this._cameraLocal = null;
   }
@@ -159,9 +167,23 @@ export class PlanetRenderer {
     this._quadtree.leaves(this._leafKeys);
     this._desired.clear();
     for (const leaf of this._leafKeys) {
-      this._desired.add(chunkId(leaf));
+      this._desired.add(this._idOfNode(leaf));
       this._requestChunk(leaf, leaf.depth);
     }
+  }
+
+  /**
+   * chunkId d'un nœud du quadtree, mis en cache : une seule chaîne par nœud (les nœuds ne sont régénérés
+   * qu'au split/merge, rarement). En régime stable update() ne fait que des lectures WeakMap.
+   * @param {ChunkKey} node nœud feuille du quadtree
+   * @returns {string}
+   */
+  _idOfNode(node) {
+    const cached = this._nodeIds.get(node);
+    if (cached !== undefined) return cached;
+    const id = chunkId(node);
+    this._nodeIds.set(node, id);
+    return id;
   }
 
   /**
@@ -191,7 +213,7 @@ export class PlanetRenderer {
     this._quadtree.leaves(this._leafKeys);
     this._desired.clear();
     for (const leaf of this._leafKeys) {
-      const key = chunkId(leaf);
+      const key = this._idOfNode(leaf);
       this._desired.add(key);
       const entry = this._entries.get(key);
       if (entry === undefined) {
@@ -295,7 +317,16 @@ export class PlanetRenderer {
     const existing = this._entries.get(key);
     if (existing !== undefined) return;
     const requestId = this._pool.request(this._planet, key, priority);
-    const entry = { key, chunkKey, requestId, pending: true, mesh: null };
+    // Ancêtres précalculés une seule fois (création d'entrée, borné par MAX_DEPTH et rare) : les boucles de
+    // visibilité ne font plus que des Map.get sur ces chaînes.
+    /** @type {string[]} */
+    const ancestors = [];
+    for (let depth = chunkKey.depth - 1; depth >= 0; depth -= 1) {
+      const shift = chunkKey.depth - depth;
+      const ancestorKey = { face: chunkKey.face, depth, x: chunkKey.x >> shift, y: chunkKey.y >> shift };
+      ancestors.push(chunkId(ancestorKey));
+    }
+    const entry = { key, chunkKey, ancestors, requestId, pending: true, mesh: null };
     this._entries.set(key, entry);
     this._byRequest.set(requestId, entry);
   }
@@ -348,7 +379,7 @@ export class PlanetRenderer {
     for (const [key, entry] of this._entries) {
       if (entry.mesh === null) continue;
       entry.mesh.visible = this._desired.has(key)
-        ? this._closestMeshedAncestor(entry.chunkKey) === null
+        ? this._closestMeshedAncestor(entry) === null
         : this._isNeeded(entry);
     }
   }
@@ -364,13 +395,9 @@ export class PlanetRenderer {
     for (const desiredKey of this._desired) {
       const leaf = this._entries.get(desiredKey);
       if (leaf === undefined || leaf.mesh !== null) continue; // une feuille meshée se couvre elle-même
-      // Marche ascendante depuis la feuille : le plus proche ancêtre meshé gagne.
+      // Marche ascendante (ancêtres précalculés, du plus proche au plus lointain) : le premier meshé gagne.
       let couvert = false;
-      for (let depth = leaf.chunkKey.depth - 1; depth >= 0; depth -= 1) {
-        const shift = leaf.chunkKey.depth - depth;
-        const ancestorId = chunkId({
-          face: leaf.chunkKey.face, depth, x: leaf.chunkKey.x >> shift, y: leaf.chunkKey.y >> shift,
-        });
+      for (const ancestorId of leaf.ancestors) {
         if (ancestorId === entry.key) return true;
         const ancestor = this._entries.get(ancestorId);
         if (ancestor !== undefined && ancestor.mesh !== null) {
@@ -380,22 +407,19 @@ export class PlanetRenderer {
       }
       if (couvert) continue;
       // Feuille sans aucun ancêtre meshé : ses descendants meshés restent visibles (cas du merge).
-      if (isAncestorOf(entry.chunkKey, chunkId(leaf.chunkKey))) return true;
+      if (isAncestorOf(leaf.chunkKey, entry.chunkKey)) return true;
     }
     return false;
   }
 
   /**
-   * Clé (chunkId) du plus proche ancêtre meshé d'un chunk, ou null s'il n'en a aucun.
-   * @param {ChunkKey} chunkKey
+   * Clé (chunkId) du plus proche ancêtre meshé d'un chunk, ou null s'il n'en a aucun : lecture du tableau
+   * d'ancêtres précalculé de l'entrée, aucune chaîne régénérée.
+   * @param {ChunkEntry} entry chunk meshé
    * @returns {string | null}
    */
-  _closestMeshedAncestor(chunkKey) {
-    for (let depth = chunkKey.depth - 1; depth >= 0; depth -= 1) {
-      const shift = chunkKey.depth - depth;
-      const ancestorId = chunkId({
-        face: chunkKey.face, depth, x: chunkKey.x >> shift, y: chunkKey.y >> shift,
-      });
+  _closestMeshedAncestor(entry) {
+    for (const ancestorId of entry.ancestors) {
       const ancestor = this._entries.get(ancestorId);
       if (ancestor !== undefined && ancestor.mesh !== null) return ancestorId;
     }
