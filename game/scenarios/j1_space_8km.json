@@ -2,6 +2,7 @@
   "steps": [
     {"wait_frames": 5},
     {"call": "teleport", "args": [0, 8000, -10, -80]},
+    {"call": "camera_pitch", "args": [-75]},
     {"wait_until": "terrain_ready", "equals": true, "timeout": 30},
     {"wait_frames": 30},
     {"screenshot": "j1_space_8km"}
