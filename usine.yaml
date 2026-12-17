@@ -28,6 +28,7 @@ models:
     concepteur: { model: Qwen4-35B-A3B, thinking: xhigh }
     ouvrier: { model: Qwen4-35B-A3B, thinking: medium }
     relecteur: { model: Qwen4-35B-A3B, thinking: medium }
+  pilot_compact_at: 300000
 
 factory:
   parallel: 3
