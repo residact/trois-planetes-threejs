@@ -1,7 +1,7 @@
 ---
 id: T-0047
 title: "Sim landing : altitude, verticalSpeed, autoRetractGear, resolveContact (spec §6)"
-status: pret
+status: en_cours
 type: code
 priority: 1
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T20:28:27Z
-updated: 2026-12-17T20:28:27Z
+updated: 2026-12-17T20:29:57Z
 ---
 
 ## Contexte
@@ -67,3 +67,4 @@ M2 « atterrissage, crash ». Module pur. Spec S2 §6 + encadré §0.7 : resolve
 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
+- 17/12/2026 21:29 · usine · statut pret → en_cours : tentative 1/3

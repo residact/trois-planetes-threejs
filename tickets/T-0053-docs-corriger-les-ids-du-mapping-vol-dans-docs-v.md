@@ -1,7 +1,7 @@
 ---
 id: T-0053
 title: "Docs : corriger les IDs du mapping vol dans docs/vol-nms-mapping.md"
-status: en_cours
+status: termine
 type: integration
 priority: 1
 milestone: M1
@@ -13,9 +13,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:29:41Z
-updated: 2026-12-17T20:29:42Z
+updated: 2026-12-17T20:30:58Z
 ---
 
 ## Contexte
@@ -50,3 +50,7 @@ Aucun contrat de code : réécriture du document Markdown depuis le corps corrig
 ## Journal
 - 17/12/2026 21:29 · pilote · ticket créé
 - 17/12/2026 21:29 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:30 · ouvrier · rapport : Réécrit docs/vol-nms-mapping.md depuis le corps corrigé de T-0044 (tel que résumé dans T-0053, le fichier du dépôt étant périmé). Le tableau à 5 colonnes contient maintenant 13 lignes de mapping avec les IDs exacts : gravity (T-0045 contrat cfg + T-0046), décollage/assist (T-0045 + T-0048), landing (T-0045 + T-0047), HUD (T-0045 events + T-0051), et ajout des lignes player M2 (T-0049), boucle G/V (T-0050) et scénarios j2 (T-0052). La section « Divergences spec ↔ NMS » garde les 6 points (a)–(f) et le rappel du signalement humain pour (a), (b), (c). Toutes les valeurs sont copiées de
+- 17/12/2026 21:30 · usine · statut en_cours → verification
+- 17/12/2026 21:30 · usine · statut verification → revue
+- 17/12/2026 21:30 · usine · statut revue → termine : fusionné (T-0053#1)
