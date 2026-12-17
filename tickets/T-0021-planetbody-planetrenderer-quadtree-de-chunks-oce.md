@@ -1,7 +1,7 @@
 ---
 id: T-0021
 title: "PlanetBody + PlanetRenderer : quadtree de chunks, océan, terrain_ready"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:30:03Z
-updated: 2026-12-17T15:30:03Z
+updated: 2026-12-17T15:47:27Z
 ---
 
 ## Contexte
@@ -68,3 +68,4 @@ Pool : TerrainWorkerPool (T-0020) ; chunks : buildChunkGeometry (T-0020).
 
 ## Journal
 - 17/12/2026 16:30 · pilote · ticket créé
+- 17/12/2026 16:47 · usine · statut pret → en_cours : tentative 1/3
