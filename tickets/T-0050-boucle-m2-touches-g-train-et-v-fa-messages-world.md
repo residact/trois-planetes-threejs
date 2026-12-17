@@ -1,7 +1,7 @@
 ---
 id: T-0050
 title: "Boucle M2 : touches G (train) et V (FA) + messages, world.heightAt/normalAt"
-status: revue
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 1
-assignee: ouvrier
+attempts: 2
+assignee: null
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:44:27Z
+updated: 2026-12-17T20:47:00Z
 ---
 
 ## Contexte
@@ -63,3 +63,10 @@ Pas de step(dt) : lire Actions.pressed(\"KeyG\") et Actions.pressed(\"KeyV\") AV
 - 17/12/2026 21:44 · ouvrier · rapport : Câblage de la boucle M2 dans game/src/main.js : les fronts montants G (train) et V (assistance de vol) sont lus AVANT shipInput.poll() (bug historique §1.5) via la nouvelle fonction exportée readFlightFronts — G → player.toggleGear(), V → toggleFlightAssist() qui inverse state.flightAssist et émet « Assistance de vol ACTIVÉE » (info) / « DÉSACTIVÉE » (warn), durée 1,5 s, un message par appui. Échap bascule une pause documentée : en pause les fronts G/V ne sont pas lus (jetés par Actions.endFrame(), jamais consommés par le pilotage). stepWorld passe maintenant à player.update(step, re
 - 17/12/2026 21:44 · usine · statut en_cours → verification
 - 17/12/2026 21:44 · usine · statut verification → revue
+- 17/12/2026 21:45 · usine · statut revue → pret : tentative 1 en échec : Relecture : 1 point(s) bloquant(s).
+- 17/12/2026 21:45 · usine · statut pret → en_cours : tentative 2/3
+- 17/12/2026 21:46 · ouvrier · rapport : Correction du défaut unique de la tentative 1 : dans createReliefWorld (game/src/main.js), heightAt passait désormais une direction unitaire à ReliefRawSim.heightAt (`reliefDirection.copy(position).sub(centre).normalize()`), comme tous les autres appelants (player.js, chunk_mesh.js, assist.js) ; normalAt n'a pas été touché (il normalise en interne). Ajout du test de régression demandé dans main.test.js : joueur placé près de la planète A, world.heightAt comparé à ReliefRawSim.heightAt avec direction unitaire (tolérance 1e-9). run_check vert : tsc, 304 tests, eslint, noms obsolètes, m
+- 17/12/2026 21:46 · usine · statut en_cours → verification
+- 17/12/2026 21:46 · usine · statut verification → revue
+- 17/12/2026 21:46 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 21:47 · usine · statut revue → termine : fusionné (T-0050#2)

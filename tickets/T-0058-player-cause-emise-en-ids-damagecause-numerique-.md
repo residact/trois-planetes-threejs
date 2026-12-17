@@ -1,7 +1,7 @@
 ---
 id: T-0058
 title: "Player : cause émise en Ids.DamageCause numérique (crash 0, water 1), plus de cast"
-status: pret
+status: en_cours
 type: correctif
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 2
 assignee: ouvrier
 created: 2026-12-17T20:42:08Z
-updated: 2026-12-17T20:42:08Z
+updated: 2026-12-17T20:46:00Z
 ---
 
 ## Contexte
@@ -57,3 +57,8 @@ Suite de T-0056 (contrat : cause = Ids.DamageCause numérique) et T-0057 (fichie
 
 ## Journal
 - 17/12/2026 21:42 · pilote · ticket créé
+- 17/12/2026 21:45 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:45 · ouvrier · rapport : Aligné l'émetteur des dégâts du joueur sur le contrat T-0056 : cause est maintenant numérique. Le code damage vit dans player_damage.js (scission T-0057) : applyDamage a un @param {number} cause (id Ids.DamageCause), les casts /** @type {any} */ sur player:damaged / player:destroyed sont supprimés, et reportContact passe Ids.DamageCause.WATER (1) pour eau/noyade et Ids.DamageCause.CRASH (0) sinon, avec import de Ids. La JSDoc de Player.damage dans player.js est mise à jour (cause numérique + note « le bus ne valide pas cause, extension d'une cause = ticket contrat »). Tests player_m2
+- 17/12/2026 21:45 · usine · statut en_cours → verification
+- 17/12/2026 21:45 · usine · statut verification → pret : tentative 1 en échec : Hors périmètre : game/src/entities/player_damage.js
+- 17/12/2026 21:46 · usine · statut pret → en_cours : tentative 2/3
