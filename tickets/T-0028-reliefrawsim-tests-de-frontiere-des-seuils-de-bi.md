@@ -1,7 +1,7 @@
 ---
 id: T-0028
 title: "ReliefRawSim : tests de frontière des seuils de biome (spec S1 § 4)"
-status: revue
+status: termine
 type: correctif
 priority: 3
 milestone: M1
@@ -14,9 +14,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:38:28Z
-updated: 2026-12-17T15:45:02Z
+updated: 2026-12-17T15:45:30Z
 ---
 
 ## Contexte
@@ -57,3 +57,4 @@ ReliefRawSim.biomeAt(height, slope, latitude) → valeur de Ids.Biome. Seuils Cf
 - 17/12/2026 16:44 · ouvrier · rapport : Ajout de 6 tests de frontière dans game/tests/unit/relief_raw_sim.test.js couvrant les trois seuils de biomeAt de la spec S1 § 4 ligne 93 : SAND_MAX_HEIGHT (6 → GRASS, 5,99 → SAND, comparaison « < » stricte), ROCK_SLOPE (exactement 40° → GRASS, +0,002 rad → ROCK, comparaison « > » stricte), SNOW_MIN_HEIGHT à l'équateur (140 → SNOW, 139,9 → GRASS, comparaison « ≥ »). Chaque test commente la ligne de spec qui fige le sens ; l'implémentation concorde avec la spec, aucun test ne contredit le comportement attendu. Les tests existants restent verts et git diff est limité au fichier de test
 - 17/12/2026 16:44 · usine · statut en_cours → verification
 - 17/12/2026 16:45 · usine · statut verification → revue
+- 17/12/2026 16:45 · usine · statut revue → termine : fusionné (T-0028#1)
