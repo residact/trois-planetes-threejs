@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T20:34:09Z
-updated: 2026-12-17T20:35:03Z
+updated: 2026-12-17T20:35:24Z
 ---
 
 ## Contexte
@@ -60,3 +60,4 @@ Aucun contrat de code : refactor de tests uniquement. Imports conservés depuis 
 - 17/12/2026 21:34 · usine · statut verification → revue
 - 17/12/2026 21:35 · usine · réserves non bloquantes transmises au pilote (1)
 - 17/12/2026 21:35 · usine · statut revue → termine : fusionné (T-0054#1)
+- 17/12/2026 21:35 · pilote · Réserve non bloquante des relecteurs traitée par le correctif T-0055 : (1) le cas limite « aucune allocation par appel » (T-0048 § 10), absent de l'ancien fichier et documenté en hypothèse par l'ouvrier, sera couvert par un test statique déterministe (lecture du source, comptage d'accolades par fonction exportée, 0 occurrence de « new Vector3( » dans les corps) + un test d'identité d'objets (out/demand réutilisés) — pas de comptage heap fragile ; (2) newline final ajouté à assist_brake.test.js (et assist.test.js). Total de tests attendu : 23 (21 existants + 2). Aucun test existant modifié ; mo

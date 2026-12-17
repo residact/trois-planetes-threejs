@@ -1,7 +1,7 @@
 ---
 id: T-0046
 title: "Sim gravity : gravityAt, computeEnvironment, nearestPlanet (spec §4) + tests"
-status: revue
+status: termine
 type: code
 priority: 1
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:28:27Z
-updated: 2026-12-17T20:35:00Z
+updated: 2026-12-17T20:35:55Z
 ---
 
 ## Contexte
@@ -71,3 +71,4 @@ M2 « Gravité ». Module pur (aucun DOM/renderer, spec §0.2). Consomme Cfg.Gra
 - 17/12/2026 21:34 · ouvrier · rapport : Implémenté game/src/sim/gravity.js (module pur, ≤300 lignes, aucune allocation par appel : temporaires au niveau du module) avec planetCenter, nearestPlanet, gravityAt (somme sur les 3 planètes de Cfg.Gravity, r borné à 500 m, m(r) smoothstep 1600→2000, r<1e-9 ignoré) et computeEnvironment (planet/altitude/airDensity via FlightSim.airDensity, out.gravity réutilisé) ; commentaire d'en-tête notant l'absence de géante gazeuse en M2 (Tempestas = M7, gasDensity = 0). Écrit game/tests/unit/gravity.test.js : 11 tests couvrant les points 1-9 du ticket (centres, nearestPlanet + null, gravité
 - 17/12/2026 21:34 · usine · statut en_cours → verification
 - 17/12/2026 21:35 · usine · statut verification → revue
+- 17/12/2026 21:35 · usine · statut revue → termine : fusionné (T-0046#1)
