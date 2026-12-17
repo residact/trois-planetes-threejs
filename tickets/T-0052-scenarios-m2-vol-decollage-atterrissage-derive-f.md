@@ -1,7 +1,7 @@
 ---
 id: T-0052
 title: "Scénarios M2 vol : décollage, atterrissage, dérive FA OFF, entrée atmosphère"
-status: pret
+status: en_cours
 type: integration
 priority: 2
 milestone: M1
@@ -17,10 +17,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:28:56Z
+updated: 2026-12-17T20:47:00Z
 ---
 
 ## Contexte
@@ -58,3 +58,4 @@ Format JSON existant (voir game/scenarios/testbed_fly.json). Chaque scénario : 
 
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
+- 17/12/2026 21:47 · usine · statut pret → en_cours : tentative 1/3

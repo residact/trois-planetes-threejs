@@ -17,7 +17,7 @@ captures: []
 attempts: 2
 assignee: null
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:47:00Z
+updated: 2026-12-17T20:47:37Z
 ---
 
 ## Contexte
@@ -70,3 +70,4 @@ Pas de step(dt) : lire Actions.pressed(\"KeyG\") et Actions.pressed(\"KeyV\") AV
 - 17/12/2026 21:46 · usine · statut verification → revue
 - 17/12/2026 21:46 · usine · réserves non bloquantes transmises au pilote (1)
 - 17/12/2026 21:47 · usine · statut revue → termine : fusionné (T-0050#2)
+- 17/12/2026 21:47 · pilote · Réserve non bloquante des relecteurs (taille) : game/src/main.js = 385 lignes > 300. Traitée par le correctif T-0060 : extraction de createReliefWorld, toggleFlightAssist, readFlightFronts + constantes FA (FLIGHT_ASSIST_MESSAGES, durée 1,5 s) et de l'état paused interne (isPaused/setPaused) vers game/src/flight_fronts.js (PAS src/core/, réservé) ; main.js re-exporte les trois noms pour la rétrocompat de main.test.js (non modifié) ; leaveWorldMode passe par setPaused(false). Aucun changement de comportement ni de signature publique.
