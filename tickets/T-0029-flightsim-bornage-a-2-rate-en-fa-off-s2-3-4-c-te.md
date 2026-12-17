@@ -1,7 +1,7 @@
 ---
 id: T-0029
 title: "FlightSim : bornage ω à ±2×rate en FA OFF (S2 § 3.4 c) + test corrigé"
-status: revue
+status: termine
 type: correctif
 priority: 2
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:41:56Z
-updated: 2026-12-17T15:47:06Z
+updated: 2026-12-17T15:48:16Z
 ---
 
 ## Contexte
@@ -64,3 +64,4 @@ Spec S2 § 3.4 c : en FA OFF, après accumulation, borner chaque composante de �
 - 17/12/2026 16:47 · ouvrier · rapport : Bornage dur de ω en FA OFF implémenté dans FlightSim.updateRotation (S2 § 3.4 c) : après l'accumulation, chaque composante est bornée à ±2 × le rate correspondant via params.pitchRate/yawRate/rollRate (MathSim.clampRange), FA ON inchangé. Test T-0018 corrigé : pitch = 1 pendant 1 s → ω.x ≈ −3,6 (= −2×pitchRate) ± 1e-6 avec vérification pas à pas que ω.x ne descend jamais sous −3,6. Ajout d'un test de bornage longue durée (3 s → |ω.x| = 2×pitchRate exactement) et du test 10 000 pas (passé en FA OFF pour prouver le critère « aucun ω en FA OFF ne dépasse ±2×rate ») avec assertions de bo
 - 17/12/2026 16:47 · usine · statut en_cours → verification
 - 17/12/2026 16:47 · usine · statut verification → revue
+- 17/12/2026 16:48 · usine · statut revue → termine : fusionné (T-0029#1)
