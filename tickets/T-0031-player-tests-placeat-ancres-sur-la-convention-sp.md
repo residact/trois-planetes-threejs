@@ -1,7 +1,7 @@
 ---
 id: T-0031
 title: "Player : tests placeAt ancrés sur la convention sphérique (S1 § 5)"
-status: pret
+status: termine
 type: correctif
 priority: 3
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T15:48:01Z
-updated: 2026-12-17T15:48:01Z
+updated: 2026-12-17T15:48:59Z
 ---
 
 ## Contexte
@@ -54,3 +54,8 @@ Player.placeAt(planet, altitude, latDeg, lonDeg) place le vaisseau à (RADIUS 10
 
 ## Journal
 - 17/12/2026 16:48 · pilote · ticket créé
+- 17/12/2026 16:48 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:48 · ouvrier · rapport : Ajouté à game/tests/unit/player.test.js 3 tests ancrés sur la convention sphérique S1 § 5 avec des valeurs calculées à la main (pas recopiées de l'implémentation) : (a) placeAt(0, 100, 90, 0) → up = (0,1,0), y ≈ 1000 + max(relief,0) + 100, |x|,|z| ≤ 0,01, et ancrage du nez au pôle (avant ≈ (0,0,−1), repli |up.y| > 0,99) ; (b) placeAt(0, 100, 0, 0) → up = (0,0,1), z ≈ hauteur ; (c) placeAt(0, 100, 0, 90) → up = (1,0,0), x ≈ hauteur. Chaque test porte un commentaire français citant S1 § 5 et la valeur attendue calculée à la main. Les tests existants restent verts, aucun fichier src/ mo
+- 17/12/2026 16:48 · usine · statut en_cours → verification
+- 17/12/2026 16:48 · usine · statut verification → revue
+- 17/12/2026 16:48 · usine · statut revue → termine : fusionné (T-0031#1)
