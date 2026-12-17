@@ -11,6 +11,10 @@
  * `missile:locked` n'est pas recréé (jamais émis dans le jeu d'origine).
  * Les signaux `player:*` (noms à deux-points de la spec S2-vol-physique § 0.3, contrat T-0045) sont la forme
  * normative ; les entrées à underscores existantes sont conservées (player_spawned est déjà émis par main.js).
+ * Champs `cause` (player:damaged, player:destroyed, player_damaged, player_destroyed) :
+ * `cause : number = Ids.DamageCause (CRASH 0, WATER 1, COMBAT 2, HEAT 3, PRESSURE 4)` ; la forme texte est
+ * OBSOLète (T-0049 = erreur de ticket, corrigée par T-0058), tout émetteur passe par Ids.DamageCause
+ * (contrat T-0056, typedef DamageCauseNumber ci-dessous).
  * @typedef {{
  *   "player:landed": { planet: number, onPad: boolean },
  *   "player:tookOff": { planet: number },
@@ -35,6 +39,15 @@
  *   missile_fired: { targetId: number, ammo: number },
  *   victory: { time: number },
  * }} EventMap
+ */
+
+/**
+ * Cause de dégâts numérique portée par les champs `cause` des événements de dégâts du joueur
+ * (player:damaged.cause, player:destroyed.cause, player_damaged.cause, player_destroyed.cause).
+ * cause : number = Ids.DamageCause (CRASH 0, WATER 1, COMBAT 2, HEAT 3, PRESSURE 4) ; la forme texte est
+ * OBSOLète, tout émetteur passe par Ids.DamageCause (T-0056 ; la forme texte de T-0049 = erreur corrigée
+ * par T-0058).
+ * @typedef {import("./ids.js").DamageCause} DamageCauseNumber
  */
 
 export class EventBus {
