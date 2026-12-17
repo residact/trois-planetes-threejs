@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T19:23:21Z
-updated: 2026-12-17T19:23:57Z
+updated: 2026-12-17T20:16:10Z
 ---
 
 ## Contexte
@@ -61,3 +61,4 @@ Cfg.Keys (game/src/core/cfg.js, bloc gelé) — seules valeurs changées : YAW_L
 - 17/12/2026 20:23 · usine · statut en_cours → verification
 - 17/12/2026 20:23 · usine · statut verification → revue
 - 17/12/2026 20:23 · usine · statut revue → termine : fusionné (T-0041#1)
+- 17/12/2026 21:16 · pilote · Remplacé par T-0043 : la conception (docs/conception/02-gameplay.md ligne 33 : « Q/D roulis ; A/E lacet clavier ») tranche le schéma clavier, et les retours humains #2/#3 (« lasset avec a et e et roulie avec q et d », « je veux le roulie avec q et d ») confirment ce schéma sur étiquettes AZERTY. La table fusionnée ici (lacet étiquettes Q/D, roulis A/E) inversait le schéma conception : T-0043 rétablit yaw KeyQ/KeyE et roll KeyA/KeyD (étiquettes A/E et Q/D). Leçon : ne pas ré-ancrer un schéma d'entrées sur un retour humain isolé quand la conception tranchera plus tard ; vérifier docs/conception

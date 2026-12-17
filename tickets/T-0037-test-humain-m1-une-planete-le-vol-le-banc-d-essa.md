@@ -14,15 +14,15 @@ captures: []
 attempts: 0
 assignee: humain
 created: 2026-12-17T16:23:20Z
-updated: 2026-12-17T19:25:17Z
+updated: 2026-12-17T20:16:10Z
 ---
 
 ## Fiche de test du jalon M1
 
-_Fiche complète : 9 scénarios couvrent 4 critères et 30 tickets livrés. Donne un verdict à chaque point._
+_Fiche complète : 9 scénarios couvrent 4 critères et 31 tickets livrés. Donne un verdict à chaque point._
 
 ### Scénarios à essayer
-- [ ] S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036, T-0040] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le canvas pour capturer la souris (pointer lock). Observe l'apparition et la silhouette du vaisseau, puis pilote : déplace la souris (tangage/lacet), maintiens Z (étiquette Z, poussée), relâche, appuie brièvement sur S pour freiner. Compare au scénario de capture j1_spawn.json. → attendu : Le vaisseau apparaît à 150 m au-dessus du sol (lat −10, lon −80), côté jour, nez vers le nord et haut vertical (convention placeAt S1 § 5, ancrée par T-0031) : silhouette du S-32 Kite (modèle .glb préchargé par boot via Assets.preloadAsync avant createGame, T-0040) — plus aucune sphère bleue placeholder ; proportions du Kite conformes à la passe 1 (régression T-0042, test player_ship_asset.test.js : emprise bbox dans ±35 % de Cfg.Ship.COLLISION_BOX (12 ; 1 ; 8,4), centre ≤ 3 m). La planète A, le terrain, le soleil et les étoiles sont visibles. La souris pilote naturellement (manche virtuel avec recentrage). Le HUD affiche « image N » croissant. L'intégration main.js est stable (≤ 300 lignes, T-0036).
+- [ ] S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036, T-0040, T-0042] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le canvas pour capturer la souris (pointer lock). Observe l'apparition et la silhouette du vaisseau, puis pilote : déplace la souris (tangage/lacet), maintiens Z (étiquette Z, poussée), relâche, appuie brièvement sur S pour freiner. Compare au scénario de capture j1_spawn.json. → attendu : Le vaisseau apparaît à 150 m au-dessus du sol (lat −10, lon −80), côté jour, nez vers le nord et haut vertical (convention placeAt S1 § 5, ancrée par T-0031) : silhouette du S-32 Kite (modèle .glb préchargé par boot via Assets.preloadAsync avant createGame, T-0040) — plus aucune sphère bleue placeholder ; proportions du Kite conformes à la passe 1 (régression T-0042, test player_ship_asset.test.js : empaquetages bbox triés (2,84 ; 8,70 ; 12,48) ±0,05 m et centre (0 ; 0,82 ; 0) ±0,10 m, cotes spec T-0009 § 3.1 ; mesures réelles (2,843 ; 8,700 ; 12,472) et (0 ; 0,822 ; 0)). La planète A, le terrain, le soleil et les étoiles sont visibles. La souris pilote naturellement (manche virtuel avec recentrage). Le HUD affiche « image N » croissant. L'intégration main.js est stable (≤ 300 lignes, T-0036).
 - [ ] S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens Z (poussée principale) puis Shift (turbo) ; S freine. Lacet avec Q (gauche) / D (droite), roulis avec A (gauche) / E (droite) — schéma ZQSD AZERTY. Appuie sur V pour basculer l'assistance de vol (FA ON/OFF). En FA OFF, maintiens la tangage (souris vers le bas) pendant plusieurs secondes. → attendu : Z accélère (poussée principale ~84 au niveau 2), Shift augmente la vitesse max et le FOV, S freine. Les touches étiquetées Q/D commandent le LACET et A/E le ROULIS (T-0041 : codes physiques yaw_left KeyA, yaw_right KeyD, roll_left KeyQ, roll_right KeyE ; étiquettes AZERTY Q/D et A/E). FA ON : la rotation suit les commandes avec un léger délai. FA OFF : la vitesse angulaire s'accumule mais reste bornée à ±2×rate (tangage ~3,6 rad/s), aucun dépassement, quaternion normalisé (pas de NaN) — bornage S2 § 3.4 c (T-0029).
 - [ ] S3 [C1, C2, T-0011, T-0015, T-0017, T-0020, T-0028, T-0030] Mode monde. Descends (Ctrl) vers ~50 m au-dessus du terrain. Vol en longeant le relief ; observe les couleurs ; traverse des limites de chunks de profondeurs différentes. → attendu : Cinq biomes visibles : fonds ~38 %, herbe ~32 %, roche ~13 %, neige ~9 %, sable ~8 % (±5 ; stats sur 20 000 points, T-0015 avec seuils de frontière figés par T-0028). Terrain continu, sans trou ni déchirure entre chunks ; les jupes masquent les décalages de profondeur (écart perçu ≤ 0,5 m sur 200 directions, T-0020/T-0030) ; le maillage concorde avec le relief pur ≤ 1e-3 m (vérifié par les tests node, T-0011/T-0017).
 - [ ] S4 [C3, T-0012, T-0021, T-0032] Mode monde. Monte (Espace) ou vole vers l'horizon pour voir le terrain lointain ; compare le détail des chunks proches et lointains. → attendu : Chunks proches détaillés (profondeur jusqu'à 6), lointains plus grossiers (profondeur 0) ; terrain continu sans saut de LOD visible ; terrain_ready devient vrai en ≤ 10 s simulées. PlanetRenderer est découpé sous 300 lignes (helpers extraits dans chunk_view.js, T-0032).
@@ -69,6 +69,7 @@ _Fiche complète : 9 scénarios couvrent 4 critères et 30 tickets livrés. Donn
 - [ ] T-0038 · Caméra : pitch de visée debug (setLookPitch + commande camera_pitch) (code)
 - [ ] T-0039 · Scénarios J1 : pitch de caméra aux paliers 8 km et 300 m (integration)
 - [ ] T-0040 · Vaisseau visible au spawn : préchargement .glb attendu avant createGame (integration)
+- [ ] T-0042 · Actif joueur : test de régression du .glb Kite instancié (passe 1, T-0009) (code)
 
 ## Objectif
 Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer le vol sur un banc d'essai plat.
@@ -89,6 +90,30 @@ Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer
 > 
 > Non testés : points 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
 
+## Retour humain du 17/12/2026 20:49
+
+> Retour de la feuille de test (point par point) :
+> 
+> DÉFAUTS (un ticket correctif par défaut, avec un test de régression) :
+> D1. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens Z (poussée principale) puis Shift (turbo) ; S freine. Lacet avec Q (gauche) / D (droite), rou…
+>     Constaté : lasset avec a et e et roulie avec q et d
+> 
+> OK, ne pas toucher : points 4
+> 
+> Non testés : points 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+
+## Retour humain du 17/12/2026 21:15
+
+> Retour de la feuille de test (point par point) :
+> 
+> DÉFAUTS (un ticket correctif par défaut, avec un test de régression) :
+> D1. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens Z (poussée principale) puis Shift (turbo) ; S freine. Lacet avec Q (gauche) / D (droite), rou…
+>     Constaté : je veux le roulie avec q et d
+> 
+> OK, ne pas toucher : points 4
+> 
+> Non testés : points 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+
 ## Journal
 - 17/12/2026 17:23 · usine · ticket créé
 - 17/12/2026 17:25 · pilote · Résumé du jalon M1 (5 lignes). (1) Livré : la planète Terra (relief 5 biomes, quadtree LOD, jupes anti-trous), le vol (FlightSim 3 tiers, caméra de poursuite interpolée, ShipInput souris+clavier) et le banc d'essai plat 2 km avec vol autopiloté à 350 m/s ; tools/check.sh vert, 36 tickets terminés. (2) Sorties couvertes : C1 stats biomes ±5 (fonds 38/herbe 32/roche 13/neige 9/sable 8), C2 concordance maillage ≤ 1e-3 m et écart perçu ≤ 0,5 m, C3 terrain_ready ≤ 10 s simulées aux paliers 8 km/300 m/50 m sans trou, C4 vol 350 m/s interpolé (aucun saut > 1 image) + souris naturelle, décor stable. (
@@ -96,3 +121,8 @@ Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer
 - 17/12/2026 20:22 · humain · refusé : Retour de la feuille de test (point par point) : DÉFAUTS (un ticket correctif par défaut, avec un test de régression) : D1. (point 1) S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le…     Constaté : je ne vois pas le vasseaux integre le [captures : .usine/pieces/test-T-0037-mxry2ajy.png] D2. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens W (poussée principale) puis Shift (turbo). Roule avec A/D, lacet avec Q/E. Appuie sur V pour …     Constaté : j
 - 17/12/2026 20:23 · pilote · Retour humain du test M1 traité — correspondance : D1 (vaisseau invisible, sphère bleue placeholder au spawn ; preloadAll jamais appelé + GLTFLoader.parse asynchrone) → T-0040 (integration : Assets.preloadAsync + boot attend le préchargement avant createGame ; capture j1_spawn). D2 (« je veux zqsd pas qwerty ») → T-0041 (contrat : Cfg.Keys alignés sur les étiquettes AZERTY ZQSD — yaw KeyA/KeyD = Q/D étiquetés, roulis KeyQ/KeyE = A/E étiquetés ; contrats.test.js mis à jour). D3 (point 14 sur T-0009, modèle Kite jamais vérifié) → T-0042 (code : test de régression player_ship_asset.test.js — inst
 - 17/12/2026 20:25 · pilote · Fiche réécrite après livraison des correctifs D1/D2 : scénario S1 enrichi (silhouette Kite au spawn via Assets.preloadAsync avant createGame, T-0040 ; régression T-0042 citée dans l'attendu), scénario S2 passé au schéma ZQSD AZERTY (poussée Z/S, lacet Q/D, roulis A/E — T-0041 cité dans l'attendu). L'outil refuse T-0041 et T-0042 dans les listes « couvre » (éléments hors vocabulaire de la fiche : contrat / encore en cours) : leur couverture reste tracée dans les textes d'attendu de S1/S2. Publication acceptée : 9 scénarios, C1-C4, 30 tickets.
+- 17/12/2026 20:26 · pilote · Fiche réécrite après livraison de T-0042 : scénario S1 couvre désormais T-0040 + T-0042 (silhouette Kite au spawn + régression des cotes visuelles spec T-0009 § 3.1 : empaquetages triés (2,84 ; 8,70 ; 12,48) ±0,05 m, centre (0 ; 0,82 ; 0) ±0,10 m). Publication acceptée : 9 scénarios, C1-C4, 31 tickets livrés. T-0041 (contrat ZQSD) reste hors vocabulaire « couvre » de l'outil, tracé dans l'attendu de S2.
+- 17/12/2026 20:49 · humain · refusé : Retour de la feuille de test (point par point) : DÉFAUTS (un ticket correctif par défaut, avec un test de régression) : D1. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens Z (poussée principale) puis Shift (turbo) ; S freine. Lacet avec Q (gauche) / D (droite), rou…     Constaté : lasset avec a et e et roulie avec q et d OK, ne pas toucher : points 4 Non testés : points 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+- 17/12/2026 20:50 · pilote · Second retour humain (point 2) — D1 « lasset avec a et e et roulie avec q et d » : le constat correspond EXACTEMENT à la table Cfg.Keys D'AVANT T-0041 sous layout AZERTY (lacet = codes physiques KeyQ/KeyE = étiquettes A/E ; roulis = KeyA/KeyD = étiquettes Q/D). Or le dépôt fusionné (T-0041#1, 17/12 20:23) contient : YAW_LEFT « KeyA » (étiquette Q), YAW_RIGHT « KeyD » (étiquette D), ROLL_LEFT « KeyQ » (étiquette A), ROLL_RIGHT « KeyE » (étiquette E) — vérifié dans game/src/core/cfg.js (bloc Keys + commentaire ZQSD) et game/src/core/input_setup.js (buildBindings lit Cfg.Keys, aucun codage en dur
+- 17/12/2026 21:15 · humain · refusé : Retour de la feuille de test (point par point) : DÉFAUTS (un ticket correctif par défaut, avec un test de régression) : D1. (point 2) S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens Z (poussée principale) puis Shift (turbo) ; S freine. Lacet avec Q (gauche) / D (droite), rou…     Constaté : je veux le roulie avec q et d OK, ne pas toucher : points 4 Non testés : points 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+- 17/12/2026 21:16 · pilote · 3e retour humain (point 2) — D1 « je veux le roulie avec q et d » : la conception tranche (docs/conception/02-gameplay.md ligne 33 : Z/S poussée ; Q/D roulis ; A/E lacet), soit le schéma observé par l'humain avant T-0041 (étiquettes AZERTY : lacet A/E = KeyQ/KeyE, roulis Q/D = KeyA/KeyD). T-0041 avait inversé ce schéma par rapport à la conception. Correspondance : D1 → T-0043 (contrat : rétablit les 4 valeurs Cfg.Keys + commentaires citant 02-gameplay + contrats.test.js mis à jour). Journal de T-0041 annoté (remplacé). Point 4 (OK) non touché ; aucune demande An ni idée In. T-0037 reste en tes
