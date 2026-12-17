@@ -19,7 +19,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:41:04Z
+updated: 2026-12-17T20:42:30Z
 ---
 
 ## Contexte
@@ -70,3 +70,4 @@ update(dt, world) — ordre EXACT §8.3 : (1) mort → rien ; (2) env = computeE
 - 17/12/2026 21:40 · usine · statut verification → revue
 - 17/12/2026 21:41 · usine · réserves non bloquantes transmises au pilote (5)
 - 17/12/2026 21:41 · usine · statut revue → termine : fusionné (T-0049#1)
+- 17/12/2026 21:42 · pilote · Les 5 réserves non bloquantes sont traitées par 4 tickets : (1+2) taille player.js 343 / player.test.js 362 > 300 et JSDoc inAir → T-0057 (scission player.js + player_damage.js, player.test.js + player_m2.test.js, JSDoc @type boolean inAir, total de tests inchangé) ; (2) cause texte vs EventMap number → décision pilote : forme normative NUMÉRIQUE Ids.DamageCause (CRASH 0, WATER 1 ; précédent cfg.test.js cause: 1/3) → contrat T-0056 (JSDoc + test), alignement de l'émetteur T-0058 (suppression des casts any) ; (4) exemple « v.y ≈ −90 » AUTO-CONTRADICTOIRE (reconnaissance du rédacteur : chute de
