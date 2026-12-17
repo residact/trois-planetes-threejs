@@ -1,7 +1,7 @@
 ---
 id: T-0049
 title: "Player M2 : ordre §8.3 (gravité, assist, contact, events, dégâts) + tests"
-status: en_cours
+status: termine
 type: code
 priority: 1
 milestone: M1
@@ -17,9 +17,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:28:56Z
-updated: 2026-12-17T20:35:57Z
+updated: 2026-12-17T20:41:04Z
 ---
 
 ## Contexte
@@ -65,3 +65,8 @@ update(dt, world) — ordre EXACT §8.3 : (1) mort → rien ; (2) env = computeE
 ## Journal
 - 17/12/2026 21:28 · pilote · ticket créé
 - 17/12/2026 21:35 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:40 · ouvrier · rapport : Intégration des sims pures M2 dans Player (game/src/entities/player.js) : update(dt, world) applique l'ordre EXACT § 8.3 (mort → computeEnvironment → altitudeBefore → preFlightAssist → FlightSim.step sur commandes effectives → altitudeAfter → postFlightAssist sur commandes d'origine → resolveContact si planète avec player:landed/dégâts/lastContact → player:tookOff → altitudeAboveSurface/verticalSpeed/autoRetractGear → sync Object3D). Ajout de hp/maxHp/alive, damage(amount, cause) avec player:damaged/player:destroyed, toggleGear, respawn/respawnAt ; env, commandes effectives, PodDeman
+- 17/12/2026 21:40 · usine · statut en_cours → verification
+- 17/12/2026 21:40 · usine · statut verification → revue
+- 17/12/2026 21:41 · usine · réserves non bloquantes transmises au pilote (5)
+- 17/12/2026 21:41 · usine · statut revue → termine : fusionné (T-0049#1)
