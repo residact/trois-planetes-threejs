@@ -105,13 +105,13 @@ test("posé sans commande : vitesses à zéro, position et orientation figées",
   assert.equal(state.landed, true);
 });
 
-test("posé avec poussée : décollage (landed = false), vitesses non figées", () => {
+test("posé avec poussée : décollage (landed = false), la poussée s'applique (étape d)", () => {
   const { state, controls, params, env } = setup();
   state.landed = true;
   controls.thrust = 1;
   FlightSim.step(state, controls, params, env, DT);
   assert.equal(state.landed, false);
-  assert.equal(state.velocity.length(), 0); // la traduction est un stub (J1-07) : seule la pose est levée
+  assert.ok(Math.abs(state.velocity.length() - Cfg.Ship.THRUST_MAIN * DT) < 1e-12);
 });
 
 test("FA ON, pitch = 1 : ω.x converge vers la cible −pitchRate (S2 § 0.1)", () => {
@@ -271,4 +271,82 @@ test("dt = 0 : état inchangé", () => {
   assert.equal(state.boostRemaining, avant.boostRemaining);
   assert.equal(state.boostDepleted, avant.boostDepleted);
   assert.equal(state.landed, avant.landed);
+});
+
+/** Valeurs du ticket T-0019 (S2 § 3.4 étapes d → i, V-06). */
+
+/**
+ * Joue n pas de vol complets sur un état de setup().
+ * @param {ReturnType<typeof setup>} vol
+ * @param {number} n
+ * @param {number} [dt]
+ * @returns {void}
+ */
+function run(vol, n, dt = DT) {
+  for (let pas = 0; pas < n; pas += 1) FlightSim.step(vol.state, vol.controls, vol.params, vol.env, dt);
+}
+
+test("poussée avant tenue 1 s dans le vide : |v| ≈ thrustMain (60 m/s par seconde)", () => {
+  const vol = setup();
+  vol.controls.thrust = 1;
+  run(vol, 60);
+  assert.ok(Math.abs(vol.state.velocity.length() - 60) < 1, `reçu ${vol.state.velocity.length()}`);
+});
+
+test("air plein (densité 1), poussée tenue longtemps : |v| ≤ 81, converge vers 80", () => {
+  const vol = setup();
+  vol.env.airDensity = 1;
+  vol.controls.thrust = 1;
+  run(vol, 600);
+  const vitesse = vol.state.velocity.length();
+  assert.ok(vitesse <= 81 && Math.abs(vitesse - 80) < 1, `reçu ${vitesse}`);
+});
+
+test("gravité (0, −9, 0) sans commande, 1 s : vy ≈ −9 ; dérive latérale conservée (vide : pas d'assistance)", () => {
+  const vol = setup();
+  vol.env.gravity.set(0, -9, 0);
+  vol.state.velocity.set(20, 0, 0);
+  run(vol, 60);
+  assert.ok(Math.abs(vol.state.velocity.y + 9) < 0.5, `vy reçu ${vol.state.velocity.y}`);
+  assert.ok(Math.abs(vol.state.velocity.x - 20) < 1e-12, "densité 0 : aucune assistance, aucune traînée");
+});
+
+test("garde de sécurité : vitesse forcée à 2000 → |v| ≤ SAFETY_MAX_SPEED 1500", () => {
+  const vol = setup();
+  vol.state.velocity.set(0, 0, 2000);
+  run(vol, 1);
+  assert.ok(vol.state.velocity.length() <= Cfg.Ship.SAFETY_MAX_SPEED + 1e-9);
+});
+
+test("350 m/s dans le vide : 60 pas, chaque |Δposition| = 350/60 (aucun saut)", () => {
+  const vol = setup();
+  vol.state.velocity.set(0, 0, 350);
+  const avant = vol.state.position.clone();
+  for (let pas = 0; pas < 60; pas += 1) {
+    FlightSim.step(vol.state, vol.controls, vol.params, vol.env, DT);
+    assert.ok(Math.abs(vol.state.position.distanceTo(avant) - 350 / 60) < 1e-6);
+    avant.copy(vol.state.position);
+  }
+});
+
+test("frein intelligent (S) à 100 m/s dans le vide : décélération BRAKE_ACCEL, jamais de marche arrière", () => {
+  const vol = setup();
+  vol.state.velocity.set(0, 0, 100);
+  vol.controls.thrust = -1;
+  run(vol, 30);
+  const attendu = 100 - Cfg.Ship.BRAKE_ACCEL * 30 * DT;
+  assert.ok(Math.abs(vol.state.velocity.length() - attendu) < 1e-9, `reçu ${vol.state.velocity.length()}`);
+  run(vol, 120);
+  assert.equal(vol.state.velocity.length(), 0);
+});
+
+test("dt = 0 : updateTranslation ne change rien (même au-delà des limiteurs)", () => {
+  const vol = setup();
+  vol.state.velocity.set(0, 0, 2000);
+  vol.env.gravity.set(0, -9, 0);
+  vol.controls.thrust = 1;
+  const vitesseAvant = vol.state.velocity.clone(), positionAvant = vol.state.position.clone();
+  FlightSim.updateTranslation(vol.state, vol.controls, vol.params, vol.env, false, 0);
+  assert.ok(vol.state.velocity.equals(vitesseAvant));
+  assert.ok(vol.state.position.equals(positionAvant));
 });
