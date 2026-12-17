@@ -1,7 +1,7 @@
 ---
 id: T-0018
 title: "FlightSim 2/3 : step (posé), turbo, rotation + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: high
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:29:30Z
-updated: 2026-12-17T15:29:30Z
+updated: 2026-12-17T15:37:48Z
 ---
 
 ## Contexte
@@ -62,3 +62,4 @@ ShipState : position, velocity, quaternion, angularVelocity (local : x tangage, 
 
 ## Journal
 - 17/12/2026 16:29 · pilote · ticket créé
+- 17/12/2026 16:37 · usine · statut pret → en_cours : tentative 1/3
