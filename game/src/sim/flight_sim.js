@@ -165,8 +165,9 @@ export class FlightSim {
   /**
    * Étape c (rotation, repère local) : vitesse angulaire selon l'assistance (cible S2 § 0.1), puis intégration
    * du quaternion (MathSim.integrateRotation, temporaire de module). controls est déjà borné.
-   * FA ON : ω fond vers la cible (−pitch × pitchRate, −yaw × yawRate, +roll × rollRate) à accel × dt près.
-   * FA OFF : accumulation pure ω −= pitch × pitchAccel × dt (mêmes signes), intégration inertielle.
+   * FA ON : ω fond vers la cible (−pitch × pitchRate, −yaw × yawRate, +roll × rollRate) à accel × dt près
+   * (déjà sous la borne). FA OFF : accumulation pure ω −= pitch × pitchAccel × dt (mêmes signes), puis bornage
+   * DUR à la fin du pas : chaque composante de ω reste dans ±2 × le rate de l'axe (S2 § 3.4 c).
    * @param {ShipState} state
    * @param {ShipControls} controls
    * @param {FlightParams} params
@@ -183,6 +184,10 @@ export class FlightSim {
       omega.x -= controls.pitch * params.pitchAccel * dt;
       omega.y -= controls.yaw * params.yawAccel * dt;
       omega.z += controls.roll * params.rollAccel * dt;
+      // Bornage dur (S2 § 3.4 c) : ±2 × le rate de l'axe (le facteur 2 est une constante de la spec).
+      omega.x = MathSim.clampRange(omega.x, -2 * params.pitchRate, 2 * params.pitchRate);
+      omega.y = MathSim.clampRange(omega.y, -2 * params.yawRate, 2 * params.yawRate);
+      omega.z = MathSim.clampRange(omega.z, -2 * params.rollRate, 2 * params.rollRate);
     }
     MathSim.integrateRotation(state.quaternion, omega, dt, scratchRotation);
     state.quaternion.copy(scratchRotation);
