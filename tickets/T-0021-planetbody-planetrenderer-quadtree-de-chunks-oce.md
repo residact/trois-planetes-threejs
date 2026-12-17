@@ -1,7 +1,7 @@
 ---
 id: T-0021
 title: "PlanetBody + PlanetRenderer : quadtree de chunks, océan, terrain_ready"
-status: en_cours
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 1
-assignee: ouvrier
+attempts: 3
+assignee: null
 created: 2026-12-17T15:30:03Z
-updated: 2026-12-17T15:47:27Z
+updated: 2026-12-17T15:56:18Z
 ---
 
 ## Contexte
@@ -69,3 +69,18 @@ Pool : TerrainWorkerPool (T-0020) ; chunks : buildChunkGeometry (T-0020).
 ## Journal
 - 17/12/2026 16:30 · pilote · ticket créé
 - 17/12/2026 16:47 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:51 · ouvrier · rapport : Implémentation de PlanetBody et PlanetRenderer (T-0021) : PlanetBody.setup pose nom « Planet_A/B/C », position Cfg.Planet.PLANETS, enfants « Terrain » (PlanetRenderer avec le pool partagé, singleton module sharedTerrainPool()) et « Océan » (sphère provisoire Cfg.Ocean, D-20), recrée proprement si appelé deux fois. PlanetRenderer : quadtree de LOD (preload = splitTo(STARTUP_DEPTH) + 96 feuilles, priorité = profondeur ; update convertit la caméra monde en repère local, demande les feuilles manquantes avec priorité distance/chunkSize, annule/libère les chunks trop éloignés), onChunk ign
+- 17/12/2026 16:51 · usine · statut en_cours → verification
+- 17/12/2026 16:51 · usine · statut verification → revue
+- 17/12/2026 16:52 · usine · statut revue → pret : tentative 1 en échec : Relecture : 1 point(s) bloquant(s).
+- 17/12/2026 16:52 · usine · statut pret → en_cours : tentative 2/3
+- 17/12/2026 16:52 · ouvrier · rapport : Correction du défaut de performance signalé dans planet_renderer.js : (1) le chunkId de chaque nœud du quadtree est désormais mis en cache dans un WeakMap<ChunkKey,string> au niveau du renderer (_idOfNode) — les nœuds étant stables d'une frame à l'autre, chaque nœud ne coûte qu'une seule chaîne, régénérée uniquement au split/merge ; update() ne fait plus que des lectures WeakMap/Set/Map. (2) Les ids des ancêtres stricts sont précalculés à la création de chaque entrée (tableau `ancestors`, borné par la profondeur du chunk et rare) ; _closestMeshedAncestor et _isNeeded lisent ce tablea
+- 17/12/2026 16:52 · usine · statut en_cours → verification
+- 17/12/2026 16:52 · usine · statut verification → revue
+- 17/12/2026 16:53 · usine · statut revue → pret : tentative 2 en échec : Relecture : 1 point(s) bloquant(s).
+- 17/12/2026 16:53 · usine · statut pret → en_cours : tentative 3/3
+- 17/12/2026 16:55 · ouvrier · rapport : Corrigé `directionToFaceUv` (planet_renderer.js) comme demandé — suppression de la boucle de point fixe et de `INVERSE_ITERATIONS`, commentaires faux remplacés — mais AVEC une forme close exacte dérivée et vérifiée numériquement, pas la forme `dir_i/dir_dominant` prescrite : elle est mathématiquement fausse. Preuve : `spherify` (quadtree.js) n'est PAS une mise à l'échelle uniforme — sur une face du cube (dominante ±1) il produit déjà un vecteur unitaire (identité : somme des carrés = 1), donc `normalize(spherify(cube)) ≠ cube/|cube|`. Pour le contre-exemple du relecteur dir = (1,0,−0
+- 17/12/2026 16:55 · usine · statut en_cours → verification
+- 17/12/2026 16:55 · usine · statut verification → revue
+- 17/12/2026 16:56 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 16:56 · usine · statut revue → termine : fusionné (T-0021#3)

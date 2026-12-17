@@ -1,7 +1,7 @@
 ---
 id: T-0023
 title: "world_preview : planète A, soleil, étoiles, preview_view/preview_ready"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -20,10 +20,10 @@ thinking: null
 captures:
   - game/scenarios/j1_preview_planet.json
   - game/scenarios/j1_preview_sky.json
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:31:12Z
-updated: 2026-12-17T15:31:12Z
+updated: 2026-12-17T15:56:18Z
 ---
 
 ## Contexte
@@ -68,3 +68,4 @@ main.js : enregistrer la commande « open_preview » appelant openPreview(game),
 
 ## Journal
 - 17/12/2026 16:31 · pilote · ticket créé
+- 17/12/2026 16:56 · usine · statut pret → en_cours : tentative 1/3
