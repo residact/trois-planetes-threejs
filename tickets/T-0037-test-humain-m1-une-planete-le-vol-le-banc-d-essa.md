@@ -14,12 +14,23 @@ captures: []
 attempts: 0
 assignee: humain
 created: 2026-12-17T16:23:20Z
-updated: 2026-12-17T16:23:20Z
+updated: 2026-12-17T16:25:37Z
 ---
 
 ## Fiche de test du jalon M1
 
-_Fiche en préparation : le pilote rédige les scénarios à jouer. La validation est possible dès qu'elle est complète._
+_Fiche complète : 9 scénarios couvrent 4 critères et 28 tickets livrés. Donne un verdict à chaque point._
+
+### Scénarios à essayer
+- [ ] S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le canvas pour capturer la souris (pointer lock). Observe l'apparition, puis pilote : déplace la souris (tangage/lacet), maintiens W (Z en AZERTY) pour la poussée, relâche, appuie brièvement sur S pour freiner. → attendu : Le vaisseau (modèle S-32 Kite, ou sphère placeholder agrandie si le .glb est absent) apparaît à 150 m au-dessus du sol (lat −10, lon −80), côté jour, nez vers le nord et haut vertical (convention placeAt S1 § 5, ancrée par T-0031). La planète A, le terrain, le soleil et les étoiles sont visibles. La souris pilote naturellement (manche virtuel avec recentrage). Le HUD affiche « image N » croissant. L'intégration main.js est stable (≤ 300 lignes, T-0036).
+- [ ] S2 [T-0010, T-0016, T-0018, T-0019, T-0029] Mode monde. Maintiens W (poussée principale) puis Shift (turbo). Roule avec A/D, lacet avec Q/E. Appuie sur V pour basculer l'assistance de vol (FA ON/OFF). En FA OFF, maintiens la tangage (souris vers le bas) pendant plusieurs secondes. → attendu : W accélère (poussée principale ~84 au niveau 2), Shift augmente la vitesse max et le FOV. A/D (roulis) et Q/E (lacet) réagissent. FA ON : la rotation suit les commandes avec un léger délai. FA OFF : la vitesse angulaire s'accumule mais reste bornée à ±2×rate (tangage ~3,6 rad/s), aucun dépassement, quaternion normalisé (pas de NaN) — bornage S2 § 3.4 c (T-0029).
+- [ ] S3 [C1, C2, T-0011, T-0015, T-0017, T-0020, T-0028, T-0030] Mode monde. Descends (Ctrl) vers ~50 m au-dessus du terrain. Vol en longeant le relief ; observe les couleurs ; traverse des limites de chunks de profondeurs différentes. → attendu : Cinq biomes visibles : fonds ~38 %, herbe ~32 %, roche ~13 %, neige ~9 %, sable ~8 % (±5 ; stats sur 20 000 points, T-0015 avec seuils de frontière figés par T-0028). Terrain continu, sans trou ni déchirure entre chunks ; les jupes masquent les décalages de profondeur (écart perçu ≤ 0,5 m sur 200 directions, T-0020/T-0030) ; le maillage concorde avec le relief pur ≤ 1e-3 m (vérifié par les tests node, T-0011/T-0017).
+- [ ] S4 [C3, T-0012, T-0021, T-0032] Mode monde. Monte (Espace) ou vole vers l'horizon pour voir le terrain lointain ; compare le détail des chunks proches et lointains. → attendu : Chunks proches détaillés (profondeur jusqu'à 6), lointains plus grossiers (profondeur 0) ; terrain continu sans saut de LOD visible ; terrain_ready devient vrai en ≤ 10 s simulées. PlanetRenderer est découpé sous 300 lignes (helpers extraits dans chunk_view.js, T-0032).
+- [ ] S5 [C4, T-0014] Mode monde. Vole vite (W + Shift) puis fait des rotations nettes ; observe la caméra et le décor pendant le vol et les virages. → attendu : La caméra suit rigidement derrière le vaisseau (−Z local), sans dérive de position ; l'orientation a un léger retard (ROTATION_STIFFNESS) ; le décor ne tremble pas (position interpolée entre les pas, aucun saut > 1 image à 350 m/s) ; le FOV augmente avec la vitesse (T-0014).
+- [ ] S6 [T-0013, T-0034] Mode monde. Observe le soleil (direction, il éclaire le côté jour) et les étoiles en arrière-plan ; vole vers le côté nuit (ou observe le terminateur jour/nuit). → attendu : Le soleil éclaire le côté jour ; les étoiles sont visibles dans l'espace profond ; le côté nuit est sombre mais coloré (océan ≈ albedo × Cfg.Sun.AMBIENT, pas noir pur — T-0034) ; tone mapping ACESFilmic (T-0013).
+- [ ] S7 [T-0033] Ouvre l'aperçu du monde (commande open_preview via URL de scénario, ou observe la capture j1_preview_planet) ; varie l'altitude et le tangage (preview_view). → attendu : La planète A avec relief et biomes, le soleil, les étoiles et l'ambiance sont rendus ; preview_ready devient vrai ; aucune tache noire (target du soleil masquée) ; côté nuit coloré (T-0033).
+- [ ] S8 [C4, T-0024, T-0035] Ouvre le banc d'essai (open_testbed puis testbed_spawn(350), ou observe la capture testbed_fly) ; observe le vol horizontal et la piste. → attendu : Terrain plat 2 km × 2 km + piste centrale (600 × 40 m) ; le vaisseau vole horizontalement à 350 m/s (autopilote, airDensity 0 → vitesse max 350) ; position interpolée, aucun saut > 1 image, décor stable ; relief déterministe (graine 7), zone plate de rayon 300 (ancres T-0035, intégration T-0024).
+- [ ] S9 [C3, T-0026, T-0038] Ouvre les scénarios j1_space_8km.json, j1_approach.json et j1_low_50m.json (ou observe les captures correspondantes) ; à chaque palier, observe la planète et le relief ; note que le cadrage utilise la commande camera_pitch (pitch −75° à 8 km, −45° à 300 m). → attendu : 8 km : disque de la planète visible (~14°, caméra pitchée −75° via camera_pitch) ; 300 m : relief et biomes visibles (pitch −45°) ; 50 m : relief de près ; terrain_ready vrai à chaque palier en ≤ 10 s simulées ; captures sans trou (T-0026, pitch caméra T-0038).
 
 ### Critères de sortie
 - [ ] C1 · tools/check.sh vert ; stats de biomes de Terra (20 000 points) : fonds 38 %, herbe 32 %, roche 13 %, neige 9 %, sable 8 % (±5)
@@ -55,9 +66,11 @@ _Fiche en préparation : le pilote rédige les scénarios à jouer. La validatio
 - [ ] T-0034 · world_preview : setup WorldEnv (lumière ambiante) — océan noir la nuit (correctif)
 - [ ] T-0035 · Testbed : remplacer le test tautologique de détermination par des ancres (correctif)
 - [ ] T-0036 · main.js : réduire sous 300 lignes (JSDoc compressibles) (correctif)
+- [ ] T-0038 · Caméra : pitch de visée debug (setLookPitch + commande camera_pitch) (code)
 
 ## Objectif
 Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer le vol sur un banc d'essai plat.
 
 ## Journal
 - 17/12/2026 17:23 · usine · ticket créé
+- 17/12/2026 17:25 · pilote · Résumé du jalon M1 (5 lignes). (1) Livré : la planète Terra (relief 5 biomes, quadtree LOD, jupes anti-trous), le vol (FlightSim 3 tiers, caméra de poursuite interpolée, ShipInput souris+clavier) et le banc d'essai plat 2 km avec vol autopiloté à 350 m/s ; tools/check.sh vert, 36 tickets terminés. (2) Sorties couvertes : C1 stats biomes ±5 (fonds 38/herbe 32/roche 13/neige 9/sable 8), C2 concordance maillage ≤ 1e-3 m et écart perçu ≤ 0,5 m, C3 terrain_ready ≤ 10 s simulées aux paliers 8 km/300 m/50 m sans trou, C4 vol 350 m/s interpolé (aucun saut > 1 image) + souris naturelle, décor stable. (

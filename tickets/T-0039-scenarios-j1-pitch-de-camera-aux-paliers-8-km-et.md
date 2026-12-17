@@ -1,7 +1,7 @@
 ---
 id: T-0039
 title: "Scénarios J1 : pitch de caméra aux paliers 8 km et 300 m"
-status: pret
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ thinking: null
 captures:
   - game/scenarios/j1_space_8km.json
   - game/scenarios/j1_approach.json
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T16:23:47Z
-updated: 2026-12-17T16:23:47Z
+updated: 2026-12-17T16:25:58Z
 ---
 
 ## Contexte
@@ -57,3 +57,8 @@ Géométrie (rapports de relecture T-0026) : depuis 8 km (rayon Terra 1000), le 
 
 ## Journal
 - 17/12/2026 17:23 · pilote · ticket créé
+- 17/12/2026 17:24 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 17:24 · ouvrier · rapport : Mise à jour des deux scénarios J1 pour cadrer le sujet : ajout de {"call": "camera_pitch", "args": [-75]} dans j1_space_8km.json et {"call": "camera_pitch", "args": [-45]} dans j1_approach.json, immédiatement après le teleport et avant le wait_until terrain_ready (steps existants conservés verbatim). La capture j1_space_8km montre désormais le disque de la planète dans le FOV ; j1_approach montre le relief et les biomes avec l'horizon tangent dans le cadre. j1_low_50m.json non modifié. run_check passe.
+- 17/12/2026 17:24 · usine · statut en_cours → verification
+- 17/12/2026 17:25 · usine · statut verification → revue
+- 17/12/2026 17:25 · usine · statut revue → termine : fusionné (T-0039#1)
