@@ -1,7 +1,7 @@
 ---
 id: T-0008
 title: "Assets : préchargement GLTFLoader des .glb, cache, placeholder"
-status: pret
+status: termine
 type: contrat
 priority: 1
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:26:57Z
+updated: 2026-12-17T15:31:36Z
 ---
 
 ## Contexte
@@ -54,3 +54,9 @@ instantiateModel : jamais null ; modèle absent ou inconnu → Group nommé mode
 
 ## Journal
 - 17/12/2026 16:26 · pilote · ticket créé
+- 17/12/2026 16:29 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:30 · ouvrier · rapport : Implémentation du contrat T-0008 dans game/src/core/assets.js sans changer aucune signature : preloadAll() charge chaque .glb de MODELS via GLTFLoader (parse) et renvoie le nombre chargés ; hasModel() vérifie l'appartenance à MODELS et la présence au cache ; instantiateModel() clone le Group source (nommé modelName, aucune rotation/échelle) ou renvoie le placeholder existant (Mesh « Placeholder ») ; clearCache() vide le cache. Le chargement étant synchronisé par XHR synchrone (le contrat exige un nombre retourné immédiatement), en node XMLHttpRequest étant absent l'échec est attrapé,
+- 17/12/2026 16:30 · usine · statut en_cours → verification
+- 17/12/2026 16:30 · usine · statut verification → revue
+- 17/12/2026 16:31 · usine · réserves non bloquantes transmises au pilote (2)
+- 17/12/2026 16:31 · usine · statut revue → termine : fusionné (T-0008#1)

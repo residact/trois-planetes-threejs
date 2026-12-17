@@ -1,7 +1,7 @@
 ---
 id: T-0007
 title: "ShipInput : manche virtuel souris, axes clavier, poll (S2 § 1)"
-status: pret
+status: revue
 type: contrat
 priority: 1
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:26:57Z
-updated: 2026-12-17T15:26:57Z
+updated: 2026-12-17T15:31:24Z
 ---
 
 ## Contexte
@@ -62,3 +62,7 @@ Actions du gabarit (src/core/input_setup.js, ALL, 19) : thrust_forward, thrust_b
 
 ## Journal
 - 17/12/2026 16:26 · pilote · ticket créé
+- 17/12/2026 16:28 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:31 · ouvrier · rapport : Implémentation de ShipInput (game/src/core/ship_input.js) : manche virtuel souris alimenté par feedMouseMove (deltas cumulés, intégration × Cfg.Ship.MOUSE_SENSITIVITY bornée ±1, décroissance exp(−Cfg.Ship.MOUSE_RECENTER×dt) par poll, purge sans capture), axes clavier via les actions du gabarit (thrust/strafe/lift/roll/yaw/pitch avec protection −0), fire conditionné à la capture, missile en front montant, poll renvoyant toujours la même instance _controls sans allocation par frame. Gestion des fronts montants pour pressed() : un appui consommé par poll() redevient lisible après relâch
+- 17/12/2026 16:31 · usine · statut en_cours → verification
+- 17/12/2026 16:31 · usine · statut verification → revue
