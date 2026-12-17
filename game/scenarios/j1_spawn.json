@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {"wait_frames": 5},
+    {"wait_until": "terrain_ready", "equals": true, "timeout": 30},
+    {"wait_frames": 30},
+    {"screenshot": "j1_spawn"}
+  ]
+}
