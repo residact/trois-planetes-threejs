@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-17T20:28:27Z
-updated: 2026-12-17T20:34:05Z
+updated: 2026-12-17T20:34:18Z
 ---
 
 ## Contexte
@@ -73,3 +73,4 @@ M2 « assistance ». Module pur. Spec S2 §7 + valeurs Cfg.Assist (T-0045 : GROU
 - 17/12/2026 21:33 · usine · statut verification → revue
 - 17/12/2026 21:34 · usine · réserves non bloquantes transmises au pilote (1)
 - 17/12/2026 21:34 · usine · statut revue → termine : fusionné (T-0048#1)
+- 17/12/2026 21:34 · pilote · Réserve non bloquante des relecteurs (contrats et périmètre) : game/tests/unit/assist.test.js = 336 lignes > 300 (le module src/sim/assist.js = 253 lignes respecte la limite ; la règle dépôt vise chaque fichier). Traitée par le correctif T-0054 : scission en assist.test.js (preFlightAssist + postFlightAssist) et assist_brake.test.js (brakeDemand + cas limites), nombre de tests total inchangé, aucun test supprimé. Aucune régression de behaviour attendue (refactor de tests uniquement).
