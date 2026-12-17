@@ -1,7 +1,7 @@
 ---
 id: T-0059
 title: "Test player : vitesse au contact ≈ −29,5 m/s ±2 + identité des préalloués internes"
-status: pret
+status: en_cours
 type: correctif
 priority: 3
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T20:42:18Z
-updated: 2026-12-17T20:42:18Z
+updated: 2026-12-17T20:49:30Z
 ---
 
 ## Contexte
@@ -52,3 +52,4 @@ Aucun contrat de code : ajout d'assertions dans game/tests/unit/player_m2.test.j
 
 ## Journal
 - 17/12/2026 21:42 · pilote · ticket créé
+- 17/12/2026 21:49 · usine · statut pret → en_cours : tentative 1/3

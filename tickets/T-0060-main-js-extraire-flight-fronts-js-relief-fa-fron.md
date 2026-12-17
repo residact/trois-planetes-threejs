@@ -1,7 +1,7 @@
 ---
 id: T-0060
 title: "main.js : extraire flight_fronts.js (relief, FA, fronts G/V) sous 300 lignes"
-status: en_cours
+status: termine
 type: correctif
 priority: 3
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T20:47:28Z
-updated: 2026-12-17T20:47:30Z
+updated: 2026-12-17T20:50:35Z
 ---
 
 ## Contexte
@@ -67,3 +67,7 @@ main.js conserve : export { createReliefWorld, readFlightFronts, toggleFlightAss
 ## Journal
 - 17/12/2026 21:47 · pilote · ticket créé
 - 17/12/2026 21:47 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 21:50 · ouvrier · rapport : Extraction de flight_fronts.js depuis main.js (T-0060) : createReliefWorld, toggleFlightAssist, readFlightFronts, les constantes FA (FLIGHT_ASSIST_MESSAGES, durée 1,5 s), le temporaire reliefDirection et l'état paused (isPaused/setPaused) vivent désormais dans game/src/flight_fronts.js (110 lignes). main.js (300 lignes, avant 385) re-exporte les trois noms pour la rétrocompat de main.test.js, importe createReliefWorld/readFlightFronts/setPaused depuis flight_fronts.js, et leaveWorldMode appelle setPaused(false). Nouveau game/tests/unit/flight_fronts.test.js (141 lignes, 7 tests) : ba
+- 17/12/2026 21:50 · usine · statut en_cours → verification
+- 17/12/2026 21:50 · usine · statut verification → revue
+- 17/12/2026 21:50 · usine · statut revue → termine : fusionné (T-0060#1)
