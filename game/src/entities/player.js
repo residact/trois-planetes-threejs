@@ -1,9 +1,6 @@
-// Vaisseau du joueur (S2 § 8, T-0049) : porte l'état physique, les PV, branche les sims pures M2 dans l'ordre
-// EXACT § 8.3 (gravité → assist avant → vol → assist après → contact → événements → dégâts → train → sync) et
-// synchronise le groupe three. Pas de corps rigide (D-02) : FlightSim.step intègre DÉJÀ la position. Le relief
-// (h signé, normale du sol) est fourni par l'appelant via world.heightAt(pos) / world.normalAt(pos, out)
-// (câblé par T-0050) ; absent (espace, banc d'essai plat) : h = 0 et normale radiale. Aucune allocation par
-// frame : env, commandes effectives, demande nacelles, ContactResult et mémoire d'assist préalloués au constructeur.
+// Vaisseau du joueur (S2 § 8, T-0049, découpé T-0057) : état physique, PV, sims pures M2 dans l'ordre EXACT
+// § 8.3, sync du groupe three. Dégâts, réanimation, train et retour de contact : player_damage.js. Pas de corps
+// rigide (D-02) ; relief fourni par l'appelant (T-0050), absent : h = 0 et normale radiale. Aucune allocation.
 import * as THREE from "three";
 import { Cfg } from "../core/cfg.js";
 import { events } from "../core/events.js";
@@ -16,6 +13,7 @@ import { FlightSim } from "../sim/flight_sim.js";
 import { computeEnvironment } from "../sim/gravity.js";
 import { altitudeAboveSurface, autoRetractGear, resolveContact, verticalSpeed } from "../sim/landing.js";
 import { ReliefRawSim } from "../sim/relief_raw_sim.js";
+import { applyDamage, reportContact, revivePlayer, toggleGear } from "./player_damage.js";
 
 /**
  * @typedef {import("../sim/assist.js").AssistMemory} AssistMemory
@@ -34,10 +32,8 @@ const scratchBasis = new THREE.Matrix4();
 const scratchRadial = new THREE.Vector3();
 const scratchNormal = new THREE.Vector3();
 
-/** Vertical monde de référence pour le « nord » (projection sur le plan tangent, S1 § 5). */
+/** Vertical monde de référence pour le « nord » (S1 § 5) ; seuil |up.y| du repli polaire sur (0, 0, −1). */
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
-
-/** Seuil |up.y| au-delà duquel le nord local replie sur (0, 0, −1) (pôle, S2 § 8.3). */
 const POLE_THRESHOLD = 0.99;
 
 export class Player extends THREE.Group {
@@ -46,8 +42,7 @@ export class Player extends THREE.Group {
     this.name = "Player";
     /** État physique (créé dans le constructeur, jamais remplacé). @type {ShipState} */
     this.state = new ShipState();
-    /** Paramètres de vol, niveau moteur 0 au démarrage.
-     * @type {import("../core/types/flight_params.js").FlightParams} */
+    /** Paramètres de vol, niveau moteur 0. @type {import("../core/types/flight_params.js").FlightParams} */
     this.params = FlightSim.playerParams(0);
     /** Commandes du pas courant (copie, jamais l'objet de ShipInput). @type {ShipControls} */
     this.controls = new ShipControls();
@@ -57,8 +52,7 @@ export class Player extends THREE.Group {
     this.maxHp = Cfg.Ship.HULL;
     /** Vrai tant que le vaisseau existe (faux après 0 PV). */
     this.alive = true;
-    /** Planète la plus proche (valeur de Ids.Planet), null hors sphère d'influence (maj par update).
-     * @type {number|null} */
+    /** Planète la plus proche (Ids.Planet), null hors sphère d'influence (maj par update). @type {number|null} */
     this.nearestPlanet = null;
     /** Altitude au-dessus de la MER (m), Infinity hors planète (maj par update). @type {number} */
     this.altitude = Infinity;
@@ -68,7 +62,7 @@ export class Player extends THREE.Group {
     this.verticalSpeed = 0;
     /** Kind du dernier contact : « none », « landed », « water »… (S2 § 9.3). @type {string} */
     this.lastContact = "none";
-    /** Vrai dans l'atmosphère (densité d'air > 0), maj par update. */
+    /** Dérivée : vrai entre le décollage et le contact sol (alimentée en update). @type {boolean} */
     this.inAir = false;
     /** Demande nacelles du pas courant (sim/assist), préallouée. @type {PodDemand} */
     this.podDemand = new PodDemand();
@@ -91,36 +85,25 @@ export class Player extends THREE.Group {
     this.controls.copyFrom(c);
   }
 
-  /**
-   * Sort ou rentre le train en vol ; sans effet posé (S2 § 8.3).
-   * @returns {void}
-   */
+  /** Sort ou rentre le train en vol ; sans effet posé (S2 § 8.3) — corps délégué à player_damage.js. @returns {void} */
   toggleGear() {
-    if (!this.state.landed) this.state.gearDown = !this.state.gearDown;
+    toggleGear(this);
   }
 
   /**
-   * Dégâts (S2 § 8.3) : ignorés si mort ou amount ≤ 0 ; PV plancher 0 ; émet player:damaged
-   * {amount, hp, cause}, puis player:destroyed {cause} et alive = false à 0 PV. Cause : « crash », « water »…
+   * Dégâts (S2 § 8.3) : ignorés si mort ou amount ≤ 0 ; PV plancher 0 ; émet player:damaged {amount, hp, cause},
+   * puis player:destroyed {cause} et alive = false à 0 PV. Cause : « crash », « water »… Corps délégué.
    * @param {number} amount points de dégâts
    * @param {string} cause cause (forme texte de Ids.DamageCause, S2 § 9.3)
    * @returns {void}
    */
   damage(amount, cause) {
-    if (!this.alive || amount <= 0) return;
-    this.hp = Math.max(0, this.hp - amount);
-    // EventMap déclare cause : number ; la spec S2 § 9.3 et le contrat T-0049 émettent la forme texte : cast.
-    events.emit("player:damaged", /** @type {any} */ ({ amount, hp: this.hp, cause }));
-    if (this.hp === 0) {
-      this.alive = false;
-      events.emit("player:destroyed", /** @type {any} */ ({ cause }));
-    }
+    applyDamage(this, amount, cause);
   }
 
   /**
    * Place le vaisseau EN VOL au-dessus du sol (S2 § 8.3 placeAt) : altitude m au-dessus de max(relief, 0)
-   * (ReliefRawSim), vitesse nulle, haut = verticale locale, nez = nord local (tangentBasis) ;
-   * téléportation sans interpolation (snap de la caméra, gérée par main.js).
+   * (ReliefRawSim), vitesse nulle, haut = verticale locale, nez = nord local ; snap caméra sans interpolation.
    * @param {number} planet valeur de Ids.Planet
    * @param {number} altitude mètres au-dessus de max(relief, 0)
    * @param {number} latDeg degrés (commandes de debug, JSON)
@@ -196,21 +179,10 @@ export class Player extends THREE.Group {
     this.quaternion.copy(quaternion);
   }
 
-  /**
-   * Remet PV, train, boost et mémoire d'assist pour une réapparition (S2 § 8.3).
-   * @returns {void}
-   */
+  /** Réanimation déléguée à revivePlayer (player_damage.js) ; _mem (privé) remis ici. @returns {void} */
   _revive() {
-    this.hp = this.maxHp;
-    this.alive = true;
-    this.state.velocity.set(0, 0, 0);
-    this.state.angularVelocity.set(0, 0, 0);
-    this.state.gearDown = true;
-    this.state.landed = true;
-    this.state.boostRemaining = Cfg.Ship.BOOST_DURATION;
-    this.state.boostDepleted = false;
+    revivePlayer(this);
     this._mem.takingOff = false;
-    this.lastContact = "landed";
   }
 
   /**
@@ -224,18 +196,14 @@ export class Player extends THREE.Group {
     this.state.landed = false;
   }
 
-  /**
-   * Norme de la vitesse (m/s).
-   * @returns {number}
-   */
+  /** Norme de la vitesse (m/s). @returns {number} */
   speed() {
     return this.state.velocity.length();
   }
 
   /**
-   * Un pas de simulation : FlightSim.step(state, controls, params, env, dt). La position est intégrée par
-   * FlightSim (étape i) : on ne la ré-intègre PAS. Puis recopie position et quaternion sur le groupe three.
-   * Ne modifie pas controls.
+   * Un pas de simulation : FlightSim.step (la position est intégrée par FlightSim, on ne la ré-intègre PAS),
+   * puis recopie position et quaternion sur le groupe three. Ne modifie pas controls.
    * @param {number} dt durée du pas (secondes)
    * @param {FlightEnv} env environnement local du vaisseau
    * @returns {void}
@@ -247,11 +215,10 @@ export class Player extends THREE.Group {
   }
 
   /**
-   * Un pas complet (S2 § 8.3, ordre exact) : mort → rien ; environnement (sim/gravity) ; altitude avant ;
-   * assist avant (sim/assist) ; vol (FlightSim.step, commandes effectives) ; altitude après ; assist après
-   * (commandes d'origine) ; contact (sim/landing) si planète avec player:landed et dégâts ; player:tookOff ;
-   * altitude au-dessus du sol et vitesse verticale (∞ / 0 hors planète) ; rentré automatique du train ;
-   * synchronisation du groupe three. dt = 0 : aucun changement d'état ni d'événement.
+   * Un pas complet (S2 § 8.3, ordre exact) : mort → rien ; environnement ; altitude avant ; assist avant ; vol
+   * (commandes effectives) ; altitude après ; assist après ; contact avec player:landed et dégâts ; tookOff ;
+   * altitude au-dessus du sol et vitesse verticale ; rentré automatique du train ; sync du groupe three.
+   * dt = 0 : aucun changement d'état ni d'événement.
    * @param {number} dt durée du pas (secondes)
    * @param {PlayerWorld} world relief optionnel (heightAt / normalAt) ; absent : h = 0, normale radiale
    * @returns {void}
@@ -287,22 +254,12 @@ export class Player extends THREE.Group {
     }
     const altAfter = hasPlanet ? altitudeAboveSurface(radius, centerDistance, height) : Infinity;
     postFlightAssist(state, this.controls, env, altAfter, this._mem, dt, this.podDemand);
-    // 4. Contact sol/eau (planète seule) : atterrissage, dégâts du contact, lastContact.
+    // 4. Contact sol/eau (planète seule) : atterrissage, dégâts du contact, lastContact (player_damage.js).
     if (center !== null) {
       if (typeof world.normalAt === "function") world.normalAt(state.position, scratchNormal);
       else scratchNormal.copy(scratchRadial).normalize();
       resolveContact(state, radius, centerDistance, height, scratchNormal, dt, this._contact);
-      const contact = this._contact;
-      if (contact.kind === "landed" && !wasLanded) {
-        events.emit("player:landed", { planet: env.planet, onPad: false });
-      }
-      if (contact.damage > 0) {
-        this.lastContact = contact.kind;
-        this.damage(contact.damage,
-          contact.kind === "water" || contact.kind === "drowned" ? "water" : "crash");
-      } else {
-        this.lastContact = "none";
-      }
+      reportContact(this, this._contact, env.planet, wasLanded);
       scratchRadial.copy(state.position).sub(center);
       centerDistance = scratchRadial.length();
     }
@@ -324,8 +281,7 @@ export class Player extends THREE.Group {
 
   /**
    * Base « haut = up, nez (+Z) = nord local » (S2 § 8.3, S1 § 5) : nord = projection de (0, 1, 0) sur le plan
-   * tangent, repli sur (0, 0, −1) si |up.y| > 0,99. Colonnes : x = up × nord, y = up, z = nord. Orthonormée
-   * (Gram-Schmidt), sans NaN. Écrit dans out et le renvoie.
+   * tangent, repli sur (0, 0, −1) si |up.y| > 0,99 ; colonnes x = up × nord, y = up, z = nord. Sans NaN.
    * @param {THREE.Vector3} up verticale locale (monde, normalisée)
    * @param {THREE.Matrix4} out
    * @returns {THREE.Matrix4}
