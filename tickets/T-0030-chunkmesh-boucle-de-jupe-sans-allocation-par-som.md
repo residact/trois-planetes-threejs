@@ -1,7 +1,7 @@
 ---
 id: T-0030
 title: "ChunkMesh : boucle de jupe sans allocation par sommet"
-status: pret
+status: en_cours
 type: correctif
 priority: 3
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-17T15:47:32Z
-updated: 2026-12-17T15:47:32Z
+updated: 2026-12-17T15:47:57Z
 ---
 
 ## Contexte
@@ -53,3 +53,4 @@ Fichier fusionné game/src/world/chunk_mesh.js (T-0020) : buildChunkData(req:Chu
 
 ## Journal
 - 17/12/2026 16:47 · pilote · ticket créé
+- 17/12/2026 16:47 · usine · statut pret → en_cours : tentative 1/3
