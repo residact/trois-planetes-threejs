@@ -7,7 +7,7 @@ priority: 2
 milestone: M1
 labels: []
 depends:
-  - T-0023
+  - T-0033
   - T-0014
   - T-0022
 files:
@@ -22,7 +22,7 @@ captures:
 attempts: 0
 assignee: ouvrier
 created: 2026-12-17T15:31:12Z
-updated: 2026-12-17T15:31:12Z
+updated: 2026-12-17T16:04:48Z
 ---
 
 ## Contexte
@@ -68,3 +68,4 @@ main.js : mode « banc d'essai » — dans update(step) : player.step(step, envT
 
 ## Journal
 - 17/12/2026 16:31 · pilote · ticket créé
+- 17/12/2026 17:04 · pilote · Dépendance mise à jour : T-0023 abandonné (base périmée), remplacé par son remake T-0033. Le reste du ticket est inchangé.
