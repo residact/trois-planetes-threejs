@@ -1,7 +1,7 @@
 ---
 id: T-0022
 title: "Player : vaisseau joueur (FlightSim, placeAt, tangentBasis) + tests"
-status: en_cours
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -17,9 +17,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:30:03Z
-updated: 2026-12-17T15:45:03Z
+updated: 2026-12-17T15:47:54Z
 ---
 
 ## Contexte
@@ -69,3 +69,8 @@ FlightSim.step intègre DÉJÀ la position (étape i : position += velocity × d
 ## Journal
 - 17/12/2026 16:30 · pilote · ticket créé
 - 17/12/2026 16:45 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:46 · ouvrier · rapport : Implémenté le stub Player (T-0022) dans game/src/entities/player.js : constructeur avec params = FlightSim.playerParams(0), setControls par copie champ par champ (copyFrom), placeAt (direction sphérique lat/lon en degrés, sol = max(ReliefRawSim.heightAt, 0), position = (R + sol + altitude) × dir + centre, quaternion = tangentBasis, vitesse nulle, landed faux, console.error sur planète inconnue), placeAtTransform, setSpeed/speed (vitesse le long du nez local +Z), step (FlightSim.step intègre déjà la position — pas de double intégration — puis recopie position/quaternion sur le groupe)
+- 17/12/2026 16:46 · usine · statut en_cours → verification
+- 17/12/2026 16:46 · usine · statut verification → revue
+- 17/12/2026 16:47 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 16:47 · usine · statut revue → termine : fusionné (T-0022#1)
