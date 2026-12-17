@@ -1,8 +1,5 @@
-// Point d'entrée et module d'intégration : assemble le rendu, la simulation à pas fixe, les entrées, le HUD et
-// le crochet de debug. Trois modes coexistent : « monde » (défaut : Univers, Player, ChaseCamera), « aperçu »
-// (T-0023) et « banc d'essai » (T-0024) ; les commandes open_preview / open_testbed basculent d'un mode à
-// l'autre (les commandes de debug vivent dans src/debug/debug_commands.js). Les valeurs de réglage viennent
-// de src/core/cfg.js, jamais d'ici.
+// Point d'entrée : rendu, simulation à pas fixe, entrées, HUD, crochet de debug. Trois modes : « monde » (défaut),
+// « aperçu » (open_preview) et « banc d'essai » (open_testbed). Réglages : src/core/cfg.js ; commandes : src/debug/.
 import * as THREE from "three";
 import { Actions } from "./core/actions.js";
 import { Assets } from "./core/assets.js";
@@ -28,16 +25,11 @@ import { Hud } from "./ui/hud.js";
 let mode = "world";
 
 // État du mode monde (null hors mode monde) : les modules aperçu et banc d'essai gèrent le leur.
-/** @type {Universe | null} */
-let universe = null;
-/** @type {Player | null} */
-let player = null;
-/** @type {SunLight | null} */
-let worldSun = null;
-/** @type {ChaseCamera | null} */
-let chaseCamera = null;
-/** @type {ShipInput | null} */
-let shipInput = null;
+/** @type {Universe | null} */ let universe = null;
+/** @type {Player | null} */ let player = null;
+/** @type {SunLight | null} */ let worldSun = null;
+/** @type {ChaseCamera | null} */ let chaseCamera = null;
+/** @type {ShipInput | null} */ let shipInput = null;
 
 /** Environnement de vol réutilisé d'un pas à l'autre (aucune allocation). @type {FlightEnv} */
 const flightEnv = new FlightEnv();
@@ -50,11 +42,7 @@ const interpolatedQuaternion = new THREE.Quaternion();
 /** Snap caméra en attente (apparition, téléportation) : aucun retard, aucun lissage. */
 let cameraSnapPending = true;
 
-/**
- * Crée le jeu sur un canvas. Renvoie l'objet de pilotage (aussi publié dans `window.__game` pour les contrôles de
- * l'usine : smoke test, captures, outil three_console).
- * @param {HTMLCanvasElement} canvas
- */
+/** Crée le jeu sur un canvas ; publié dans `window.__game` pour l'usine. @param {HTMLCanvasElement} canvas */
 export function createGame(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -97,9 +85,9 @@ export function createGame(canvas) {
   universe.build(worldSun);
   scene.add(universe);
   player = new Player();
-  // Le modèle du vaisseau est chargé par Assets ; s'il est absent (XHR synchrone refusé par le navigateur),
-  // le Group de remplacement (sphère de 1 m) est agrandi à la longueur du vaisseau (Cfg.Ship.COLLISION_BOX.x)
-  // pour rester visible dans les captures (même repli que le banc d'essai).
+  // Le modèle du vaisseau est chargé par Assets ; s'il est absent (XHR synchrone refusé), le Group de
+  // remplacement (sphère de 1 m) est agrandi à Cfg.Ship.COLLISION_BOX.x pour rester visible (même repli que
+  // le banc d'essai).
   const shipModel = Assets.instantiateModel("player_ship");
   if (!Assets.hasModel("player_ship")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
   player.add(shipModel);
@@ -124,8 +112,7 @@ export function createGame(canvas) {
     camera.updateProjectionMatrix();
   }
 
-  /** Un pas de simulation (durée fixe). La logique du jeu s'ajoute ici, jamais dans le rendu.
-   * @param {number} step durée du pas en secondes */
+  /** Un pas de simulation (durée fixe) ; la logique du jeu s'ajoute ici. @param {number} step (secondes) */
   function update(step) {
     if (mode === "world") stepWorld(step);
     else if (mode === "testbed") stepTestbed(step);
@@ -133,10 +120,7 @@ export function createGame(canvas) {
     actions.endFrame();
   }
 
-  /**
-   * Une image : avance la simulation de `deltaSeconds`, puis rend selon le mode courant.
-   * @param {number} deltaSeconds
-   */
+  /** Une image : simule `deltaSeconds`, puis rend selon le mode courant. @param {number} deltaSeconds */
   function frame(deltaSeconds) {
     const t0 = performance.now();
     const { alpha } = stepper.advance(deltaSeconds, update);
@@ -167,9 +151,7 @@ export function createGame(canvas) {
     hud.update(state);
   }
 
-  /**
-   * @param {number} timestamp horloge rAF (ms)
-   */
+  /** @param {number} timestamp horloge rAF (ms) */
   function onAnimationFrame(timestamp) {
     timer.update(timestamp);
     frame(timer.getDelta());
@@ -186,8 +168,7 @@ export function createGame(canvas) {
     advance(count = 1) {
       for (let index = 0; index < count; index += 1) frame(Cfg.Sim.DT);
     },
-    /** Une image de durée donnée en secondes (mesures du smoke test).
-     * @param {number} deltaSeconds */
+    /** Une image de durée donnée en secondes (mesures du smoke). @param {number} deltaSeconds */
     step(deltaSeconds) {
       frame(deltaSeconds);
     },
@@ -226,21 +207,15 @@ export function createGame(canvas) {
   registerDebugCommands(game, {
     getPlayer: () => player,
     getUniverse: () => universe,
-    snapCamera: () => {
-      cameraSnapPending = true;
-    },
+    snapCamera: () => { cameraSnapPending = true; },
     openPreview: () => openPreviewMode(game),
     openTestbed: () => openTestbedMode(game),
   });
   return game;
 }
 
-/**
- * Un pas de simulation du mode monde : entrées → commandes → environnement de vol → Player.step (la position
- * est intégrée par FlightSim). Mémorise la transform précédente pour l'interpolation du rendu.
- * @param {number} step durée du pas (secondes)
- * @returns {void}
- */
+/** Un pas du mode monde : entrées → Player.step ; mémorise la transform précédente (interpolation).
+ * @param {number} step durée du pas (secondes) */
 function stepWorld(step) {
   if (player === null || universe === null || shipInput === null) return;
   player.setControls(shipInput.poll(step));
@@ -251,15 +226,8 @@ function stepWorld(step) {
   universe.step(step);
 }
 
-/**
- * Rendu du mode monde : transform INTERPOLÉE du vaisseau (alpha du FixedStepper, aucun saut à 350 m/s),
- * caméra de poursuite sur ces valeurs interpolées, puis mise à jour de l'univers (quadtree, drain du pool,
- * étoiles sur la caméra).
- * @param {number} alpha fraction de pas restante (0..1)
- * @param {number} deltaSeconds durée de l'image (secondes)
- * @param {THREE.PerspectiveCamera} camera caméra du jeu
- * @returns {void}
- */
+/** Rendu du mode monde : vaisseau INTERPOLÉ (alpha du FixedStepper), caméra de poursuite, univers mis à jour.
+ * @param {number} alpha (0..1) @param {number} deltaSeconds (s) @param {THREE.PerspectiveCamera} camera */
 function renderWorld(alpha, deltaSeconds, camera) {
   if (player === null || universe === null || chaseCamera === null || deltaSeconds <= 0) return;
   const t = Math.min(Math.max(alpha, 0), 1);
@@ -273,11 +241,7 @@ function renderWorld(alpha, deltaSeconds, camera) {
   chaseCamera.setFeedback(player.speed() / Cfg.Ship.MAX_SPEED_SPACE, false, 0);
 }
 
-/**
- * Apparition au spawn (Cfg.Spawn) : position et orientation, snap caméra immédiat, événement player_spawned.
- * Appelé deux fois : aucun doublon de scène (le groupe du joueur est le même, seule sa transform change).
- * @returns {void}
- */
+/** Apparition au spawn (Cfg.Spawn) : transform, snap caméra, événement player_spawned ; ré-appel sans doublon. */
 function spawnPlayer() {
   if (player === null) return;
   player.placeAt(Cfg.Spawn.PLANET, Cfg.Spawn.ALTITUDE, Cfg.Spawn.LAT_DEG, Cfg.Spawn.LON_DEG);
@@ -289,8 +253,7 @@ function spawnPlayer() {
   events.emit("player_spawned", { position: player.state.position.clone() });
 }
 
-/** Quitte le mode monde : univers disposé (GPU), soleil détaché, joueur détaché (modèle partagé jamais disposé).
- * @returns {void} */
+/** Quitte le mode monde : univers disposé (GPU), soleil et joueur détachés (modèle partagé jamais disposé). */
 function leaveWorldMode() {
   if (mode !== "world") return;
   if (universe !== null) {
@@ -309,23 +272,16 @@ function leaveWorldMode() {
   shipInput = null;
 }
 
-/**
- * Ouvre l'aperçu du monde (commande open_preview) : quitte le mode monde, puis remplace la scène par
- * l'aperçu (world_preview.js).
- * @param {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} gameHandle
- * @returns {void}
- */
+/** Ouvre l'aperçu du monde (open_preview) : quitte le mode monde, puis installe l'aperçu (world_preview.js).
+ * @param {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} gameHandle */
 function openPreviewMode(gameHandle) {
   leaveWorldMode();
   openPreview(gameHandle);
   mode = "preview";
 }
 
-/**
- * Ouvre le banc d'essai (commande open_testbed) : quitte le mode monde, puis remplace la scène par le banc.
- * @param {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} gameHandle
- * @returns {void}
- */
+/** Ouvre le banc d'essai (open_testbed) : quitte le mode monde, puis installe le banc (testbed.js).
+ * @param {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} gameHandle */
 function openTestbedMode(gameHandle) {
   leaveWorldMode();
   openTestbed(gameHandle);
