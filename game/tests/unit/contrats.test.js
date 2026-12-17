@@ -136,12 +136,16 @@ test("liaisons d'entrées : toutes les actions de ALL sont liées depuis Cfg.Key
   assert.equal(ALL.length, 19);
 });
 
-test("liaisons d'entrées : codes physiques de la conception § 02 (AZERTY = QWERTY)", () => {
+test("liaisons d'entrées : schéma ZQSD, codes physiques alignés sur les étiquettes AZERTY (T-0041)", () => {
   const bindings = buildBindings();
   assert.deepEqual(bindings.thrust_forward, [Cfg.Keys.THRUST_FORWARD]);
-  assert.deepEqual(bindings.thrust_forward, ["KeyW"], "Z en AZERTY = position W en QWERTY");
-  assert.deepEqual(bindings.roll_left, ["KeyA"]);
-  assert.deepEqual(bindings.yaw_left, ["KeyQ"]);
+  assert.deepEqual(bindings.thrust_forward, ["KeyW"], "étiquette Z en AZERTY = code physique KeyW");
+  assert.deepEqual(bindings.thrust_back, ["KeyS"], "étiquette S");
+  assert.deepEqual(bindings.yaw_left, ["KeyA"], "étiquette Q en AZERTY = code physique KeyA");
+  assert.deepEqual(bindings.yaw_right, ["KeyD"], "étiquette D");
+  assert.deepEqual(bindings.roll_left, ["KeyQ"], "étiquette A en AZERTY = code physique KeyQ");
+  assert.deepEqual(bindings.roll_right, ["KeyE"], "étiquette E");
+  assert.deepEqual(bindings.strafe_left, ["ArrowLeft"]);
   assert.deepEqual(bindings.lift_up, ["Space"]);
   assert.deepEqual(bindings.lift_down, ["ControlLeft"], "Ctrl gauche");
   assert.deepEqual(bindings.boost, ["ShiftLeft"], "Maj gauche");
