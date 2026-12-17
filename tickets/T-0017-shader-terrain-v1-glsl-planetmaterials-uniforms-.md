@@ -1,7 +1,7 @@
 ---
 id: T-0017
 title: "Shader terrain v1 : GLSL + PlanetMaterials (uniforms Cfg, cache)"
-status: en_cours
+status: termine
 type: shader
 priority: 2
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:28:53Z
-updated: 2026-12-17T15:37:24Z
+updated: 2026-12-17T15:40:24Z
 ---
 
 ## Contexte
@@ -63,3 +63,7 @@ GLSL : le vertex et le fragment incluent les 4 chunks logdepthbuf_* (logdepthbuf
 ## Journal
 - 17/12/2026 16:28 · pilote · ticket créé
 - 17/12/2026 16:37 · usine · statut pret → en_cours : tentative 1/3
+- 17/12/2026 16:39 · ouvrier · rapport : Implémentation du shader terrain v1 (T-0017) : nouveau fichier game/src/world/shaders/terrain.js exportant les gabarits GLSL (TERRAIN_VERTEX_SHADER : position/position monde, normale monde, couleur par sommet via l'attribute color, includes logdepthbuf + common ; TERRAIN_FRAGMENT_SHADER : Lambert diffus couleur × (uAmbient + uSunIntensity × max(0, dot(N, uSunDir))), sortie opaque, includes logdepthbuf/tonemapping/colorspace, 5 uniforms déclarés). PlanetMaterials complété : cache Map planète → matériau (même objet par planète), uniforms depuis Cfg (uSunIntensity 3, uAmbient 0,15, uPla
+- 17/12/2026 16:39 · usine · statut en_cours → verification
+- 17/12/2026 16:39 · usine · statut verification → revue
+- 17/12/2026 16:40 · usine · statut revue → termine : fusionné (T-0017#1)

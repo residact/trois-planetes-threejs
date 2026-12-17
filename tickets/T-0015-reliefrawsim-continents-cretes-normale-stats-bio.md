@@ -1,7 +1,7 @@
 ---
 id: T-0015
 title: "ReliefRawSim : continents, crêtes, normale, stats biomes + tests"
-status: revue
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -16,9 +16,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-17T15:28:53Z
-updated: 2026-12-17T15:37:17Z
+updated: 2026-12-17T15:38:13Z
 ---
 
 ## Contexte
@@ -67,3 +67,5 @@ Ids.Biome : SEABED 0, SAND 1, GRASS 2, ROCK 3, SNOW 4.
 - 17/12/2026 16:37 · ouvrier · rapport : Implémentation de ReliefRawSim (stub T-0002, signatures inchangées) : heightAt selon S1 § 3 (fBm continentale 5 octaves + biais, crêtes ridées 3 octaves masquées par smoothstep, bornes [−120, 180]), caches de bruit par planète (continent : seed, crêtes : seed+1) rendus tel quel après création, normalAt par différences finies (pas 0,001 rad, normale unitaire, dir non unitaire accepté), biomeAt et biomeFractions selon S1 § 4 avec MathSim.mulberry32. Critère de sortie M1 atteint sans retouche : fractions Terra sur 20 000 points = [0,384 ; 0,055 ; 0,342 ; 0,145 ; 0,074], somme 1 ± 1e-5,
 - 17/12/2026 16:37 · usine · statut en_cours → verification
 - 17/12/2026 16:37 · usine · statut verification → revue
+- 17/12/2026 16:38 · usine · réserves non bloquantes transmises au pilote (1)
+- 17/12/2026 16:38 · usine · statut revue → termine : fusionné (T-0015#1)
