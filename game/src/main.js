@@ -6,9 +6,11 @@ import { Assets } from "./core/assets.js";
 import { Cfg } from "./core/cfg.js";
 import { events } from "./core/events.js";
 import { FixedStepper } from "./core/loop.js";
-import { buildBindings } from "./core/input_setup.js";
+import { FLIGHT_ASSIST, GEAR, PAUSE, buildBindings } from "./core/input_setup.js";
+import { Ids } from "./core/ids.js";
 import { ShipInput } from "./core/ship_input.js";
-import { FlightEnv } from "./core/types/flight_env.js";
+import { nearestPlanet } from "./sim/gravity.js";
+import { ReliefRawSim } from "./sim/relief_raw_sim.js";
 import { ChaseCamera } from "./entities/chase_camera.js";
 import { Player } from "./entities/player.js";
 import { debugHook } from "./debug/debug_hook.js";
@@ -23,6 +25,8 @@ import { Hud } from "./ui/hud.js";
 
 /** Mode courant : « monde » (Univers), « aperçu » ou « banc d'essai ». */
 let mode = "world";
+/** Pause du mode monde (Échap, S2 § 9.1 étape 3) : en pause, les fronts de pilotage ne sont pas lus. */
+let paused = false;
 
 // État du mode monde (null hors mode monde) : les modules aperçu et banc d'essai gèrent le leur.
 /** @type {Universe | null} */ let universe = null;
@@ -31,8 +35,6 @@ let mode = "world";
 /** @type {ChaseCamera | null} */ let chaseCamera = null;
 /** @type {ShipInput | null} */ let shipInput = null;
 
-/** Environnement de vol réutilisé d'un pas à l'autre (aucune allocation). @type {FlightEnv} */
-const flightEnv = new FlightEnv();
 /** Transform de l'état AVANT le pas courant (interpolation du rendu). */
 const previousPosition = new THREE.Vector3();
 const previousQuaternion = new THREE.Quaternion();
@@ -211,15 +213,98 @@ export function createGame(canvas) {
   return game;
 }
 
-/** Un pas du mode monde : entrées → Player.step ; mémorise la transform précédente (interpolation).
+/** Textes du message de bascule FA (spec S2 § 9.1 étape 6) ; kind = valeur de Ids.MessageKind (EventMap).
+ * La durée (1,5 s) est celle de la spec, pas un réglage Cfg. */
+const FLIGHT_ASSIST_MESSAGES = Object.freeze({
+  on: Object.freeze({ text: "Assistance de vol ACTIVÉE", kind: Ids.MessageKind.INFO }),
+  off: Object.freeze({ text: "Assistance de vol DÉSACTIVÉE", kind: Ids.MessageKind.WARN }),
+});
+/** Durée d'affichage du message de bascule FA (s, spec S2 § 9.1). */
+const FLIGHT_ASSIST_MESSAGE_DURATION = 1.5;
+/** Direction locale de travail du monde de relief (aucune allocation par pas). */
+const reliefDirection = new THREE.Vector3();
+
+/**
+ * Monde de relief passé à player.update (S2 § 8.3, T-0050) : heightAt/normalAt de la planète la plus proche
+ * (sim/gravity + ReliefRawSim). Aucune planète proche : hauteur 0 et normale radiale — l'équivalent d'un
+ * relief absent (espace : player.update ne les appelle de toute façon pas).
+ * @returns {import("./entities/player.js").PlayerWorld}
+ */
+export function createReliefWorld() {
+  return {
+    /**
+     * Hauteur du relief (m, relative à la mer) sous la position ; 0 hors de toute planète.
+     * @param {THREE.Vector3} position
+     * @returns {number}
+     */
+    heightAt(position) {
+      const planet = nearestPlanet(position);
+      if (planet === null) return 0;
+      // Direction UNITAIRE exigée par ReliefRawSim.heightAt (échantillonne le bruit en dir × fréquence).
+      reliefDirection.copy(position).sub(Cfg.Planet.PLANETS[planet].position).normalize();
+      return ReliefRawSim.heightAt(planet, reliefDirection);
+    },
+    /**
+     * Normale unitaire du sol (différences finies du relief, S1 § 4) ; radiale hors de toute planète.
+     * @param {THREE.Vector3} position
+     * @param {THREE.Vector3} out
+     * @returns {void}
+     */
+    normalAt(position, out) {
+      const planet = nearestPlanet(position);
+      if (planet === null) {
+        out.copy(position);
+        if (out.lengthSq() === 0) out.set(0, 1, 0);
+        else out.normalize();
+        return;
+      }
+      reliefDirection.copy(position).sub(Cfg.Planet.PLANETS[planet].position);
+      ReliefRawSim.normalAt(planet, reliefDirection, out);
+    },
+  };
+}
+/** Monde de relief du mode monde (réutilisé d'un pas à l'autre, aucune allocation). */
+const reliefWorld = createReliefWorld();
+
+/**
+ * Bascule l'assistance de vol (V, spec S2 § 9.1 étape 6) : inverse state.flightAssist puis émet le message
+ * correspondant (« ACTIVÉE » info / « DÉSACTIVÉE » warn, 1,5 s). Un appel par front montant : un seul message.
+ * @param {Player} target le joueur
+ * @returns {void}
+ */
+export function toggleFlightAssist(target) {
+  target.state.flightAssist = !target.state.flightAssist;
+  const message = target.state.flightAssist ? FLIGHT_ASSIST_MESSAGES.on : FLIGHT_ASSIST_MESSAGES.off;
+  events.emit("message", { text: message.text, kind: message.kind, duration: FLIGHT_ASSIST_MESSAGE_DURATION });
+}
+
+/**
+ * Fronts montants lus AVANT poll() (S2 § 9.1 étape 2 ; bug historique § 1.5 : les fronts purgés par poll()
+ * ne marchent jamais) : Échap bascule la pause, G → toggleGear, V → toggleFlightAssist. En pause : aucun
+ * front de pilotage n'est lu (choix documenté : les fronts sont jetés par Actions.endFrame(), jamais
+ * consommés par le pilotage). Renvoie vrai si le pilotage doit continuer (non paused).
+ * @param {Player | null} target le joueur du mode monde
+ * @param {ShipInput | null} input les entrées du pilote
+ * @returns {boolean} vrai si le pilotage continue (non paused)
+ */
+export function readFlightFronts(target, input) {
+  if (target === null || input === null) return false;
+  if (input.pressed(PAUSE)) paused = !paused;
+  if (paused) return false;
+  if (input.pressed(GEAR)) target.toggleGear();
+  if (input.pressed(FLIGHT_ASSIST)) toggleFlightAssist(target);
+  return true;
+}
+
+/** Un pas du mode monde : fronts G/V AVANT poll() (§ 9.1), poll, Player.update(step, monde de relief).
  * @param {number} step durée du pas (secondes) */
 function stepWorld(step) {
   if (player === null || universe === null || shipInput === null) return;
+  if (!readFlightFronts(player, shipInput)) return;
   player.setControls(shipInput.poll(step));
-  universe.fillEnv(player.state.position, flightEnv);
   previousPosition.copy(player.state.position);
   previousQuaternion.copy(player.state.quaternion);
-  player.step(step, flightEnv);
+  player.update(step, reliefWorld);
   universe.step(step);
 }
 
@@ -253,6 +338,7 @@ function spawnPlayer() {
 /** Quitte le mode monde : univers disposé (GPU), soleil et joueur détachés (modèle partagé jamais disposé). */
 function leaveWorldMode() {
   if (mode !== "world") return;
+  paused = false;
   if (universe !== null) {
     universe.dispose();
     universe = null;
