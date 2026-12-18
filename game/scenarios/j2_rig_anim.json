@@ -1,0 +1,15 @@
+{
+  "name": "j2_rig_anim",
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "open_testbed"},
+    {"wait_until": "testbed_ready", "equals": true, "timeout": 30},
+    {"call": "hold", "args": ["lift_up", 2]},
+    {"wait_frames": 5},
+    {"screenshot": "j2_rig_gimbal"},
+    {"press": "gear", "seconds": 0.3},
+    {"wait_seconds": 2},
+    {"wait_frames": 5},
+    {"screenshot": "j2_rig_gear"}
+  ]
+}
