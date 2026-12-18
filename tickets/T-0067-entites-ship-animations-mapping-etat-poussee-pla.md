@@ -1,7 +1,7 @@
 ---
 id: T-0067
 title: "Entités ship_animations : mapping état+poussée → plasma, gimbal, train, flottement + tests"
-status: pret
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-18T12:02:08Z
-updated: 2026-12-18T12:02:08Z
+updated: 2026-12-18T12:04:51Z
 ---
 
 ## Contexte
@@ -55,3 +55,8 @@ game/src/entities/ship_animations.js : /** Demande d'animation réutilisée (auc
 
 ## Journal
 - 18/12/2026 13:02 · pilote · ticket créé
+- 18/12/2026 13:02 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 13:04 · ouvrier · rapport : Créé game/src/entities/ship_animations.js : module PUR (aucun import three/DOM) exportant computeShipAnim(out, state, commands, boost, dt) qui traduit l'état et les commandes effectives en demandes d'animation (plasma T_OFF/T_NORMAL/T_BOOST, gear GEAR_DOWN/GEAR_UP, floatSpeed FLOAT_SPEED/0, cibles gimbal pitch/yaw ±GIMBAL_MAX avec lissage GIMBAL_RATE×dt borné), via Cfg.Ship.ANIM, sans aucune allocation (out réutilisé). Créé game/tests/unit/ship_animations.test.js : 15 tests node --test couvrant tous les exemples chiffrés du ticket (plasma 0/0.5/1, gear, floatSpeed posé/vol, cibles gi
+- 18/12/2026 13:04 · usine · statut en_cours → verification
+- 18/12/2026 13:04 · usine · statut verification → revue
+- 18/12/2026 13:04 · usine · statut revue → termine : fusionné (T-0067#1)
