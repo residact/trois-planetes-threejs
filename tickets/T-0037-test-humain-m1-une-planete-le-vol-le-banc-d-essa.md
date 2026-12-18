@@ -14,7 +14,7 @@ captures: []
 attempts: 0
 assignee: humain
 created: 2026-12-17T16:23:20Z
-updated: 2026-12-18T13:52:11Z
+updated: 2026-12-18T13:59:53Z
 ---
 
 ## Fiche de test du jalon M1
@@ -208,3 +208,4 @@ Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer
 - 18/12/2026 14:00 · pilote · Vérification après message « T-0074, T-0075 sans scénario » : FAUX / périmé — la fiche publiée à 14:00 (35 scénarios, 58 tickets livrés) contient bien « S33 [T-0074] » (ligne 57) et « S34 [T-0075] » (ligne 58), vérifiés littéralement dans tickets/T-0037-*.md ; le message a été généré aux horodatages de fusion (13:44/13:50), avant la publication. Aucune réécriture nécessaire : les 35 scénarios existants sont conservés tels quels.
 - 18/12/2026 14:01 · pilote · Vérification après message « T-0074, T-0075, T-0076 sans scénario » : FAUX / périmé — la fiche publiée à 14:00 (35 scénarios, 58 tickets livrés) contient bien S33 [T-0074] (ligne 57), S34 [T-0075] (ligne 58) et S35 [T-0076] (ligne 59), vérifiés littéralement dans tickets/T-0037-*.md. Le message a été généré aux horodatages de fusion (13:44–13:52), avant la publication. Aucune réécriture nécessaire : les 35 scénarios existants sont conservés tels quels.
 - 18/12/2026 14:52 · pilote · Retour humain (« quant je fraine je veux les propulseur vers l'avent » + capture) traité : vidéo pilote hold thrust_back confirmée — les jets pointent vers le BAS pendant le freinage (yaw +GIMBAL_MAX = π/2 donne le BAS sur le rig réel, pas l'avant comme le commentaire cfg.js:536 le prétend). Empirie : yaw 0 = arrière, +π/2 = bas, +π = avant (demi-tour vertical). Tickets créés : T-0077 (contrat : Cfg.Ship.ANIM.GIMBAL_BRAKE_YAW = Math.PI + commentaire corrigé + cfg.test.js) et T-0078 (code, dépend de T-0077 : cible yaw freinage = GIMBAL_BRAKE_YAW dans ship_animations.js + tests yaw = π + scénari
+- 18/12/2026 14:59 · pilote · Retour humain « le plasma doit etre progressif » traité : cause = plasma DISCRET (0 / 0,5 / 1) figé par ship_rig (action.time = plasma × duration) → pop d'un cran à l'autre. Tickets : T-0079 (contrat : Cfg.Ship.ANIM.PLASMA_RATE = 2 par seconde, rampe 0→1 en 0,5 s) et T-0080 (code, dépend de T-0077/T-0078/T-0079 — même fichier ship_animations.js que T-0078, sérialisation posée : out.plasma rampé à PLASMA_RATE × dt avec clamp, dt ≤ 0 inchangé, mort = rampe vers 0 ; 5 assertions chiffrées : 0→0,2 à dt 0.1, 0.5 saturé, boost 0→0.5 à dt 0.25, extinction 0.5→0.4, identité out). Preuve visuelle de la

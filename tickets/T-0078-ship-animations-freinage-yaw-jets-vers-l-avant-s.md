@@ -1,7 +1,7 @@
 ---
 id: T-0078
 title: "ship_animations : freinage → yaw π (jets vers l'avant) + scénario capture j2_brake"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ parent: null
 thinking: null
 captures:
   - game/scenarios/j2_brake.json
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-18T13:51:56Z
-updated: 2026-12-18T13:51:56Z
+updated: 2026-12-18T13:58:16Z
 ---
 
 ## Contexte
@@ -57,3 +57,4 @@ game/src/entities/ship_animations.js : dans computeShipAnim, la cible yaw pour f
 
 ## Journal
 - 18/12/2026 14:51 · pilote · ticket créé
+- 18/12/2026 14:58 · usine · statut pret → en_cours : tentative 1/3
