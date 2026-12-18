@@ -1,7 +1,7 @@
 ---
 id: T-0068
 title: "Entités ship_rig : mixer glTF chasseur-v2 (plasma, gimbal, train, flottement) + tests"
-status: pret
+status: en_cours
 type: code
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-18T12:02:26Z
-updated: 2026-12-18T12:02:49Z
+updated: 2026-12-18T12:04:52Z
 ---
 
 ## Contexte
@@ -58,3 +58,4 @@ game/src/entities/ship_rig.js : /** Rig d'animation du vaisseau : branche les cl
 ## Journal
 - 18/12/2026 13:02 · pilote · ticket créé
 - 18/12/2026 13:02 · pilote · Signature ajustée par le pilote avant démarrage : createShipRig(gltfScene, animations) — les clips glTF ne vivent pas dans la scène mais dans gltf.animations ; l'intégration (T-007x) les fournira via Assets.getAnimations (contrat séparé). Le rig reste testable avec un tableau de clips factices.
+- 18/12/2026 13:04 · usine · statut pret → en_cours : tentative 1/3
