@@ -1,7 +1,7 @@
 ---
 id: T-0082
 title: "Contrat cfg : extraire cfg_ship.js (Ship→Assist) et cfg_game.js (Clouds→Extractor)"
-status: pret
+status: revue
 type: contrat
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-18T14:06:43Z
-updated: 2026-12-18T14:06:43Z
+updated: 2026-12-18T16:20:04Z
 ---
 
 ## Contexte
@@ -55,3 +55,9 @@ game/src/core/cfg_ship.js : exporte les namespaces FROZEN déplacés tels quels 
 
 ## Journal
 - 18/12/2026 15:06 · pilote · ticket créé
+- 18/12/2026 15:17 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 15:54 · usine · statut en_cours → bloque : Le moteur du modèle n'a pas répondu après 6 relances (unanswered: faulted) — vérifie la RAM/le GPU, puis « Relancer ». — corrige puis « Relancer ».
+- 18/12/2026 17:18 · humain · statut bloque → en_cours : repris à l'étape « travail »
+- 18/12/2026 17:19 · ouvrier · rapport : Lot B du découpage de cfg.js : créé game/src/core/cfg_ship.js (Ship, Landing, Assist, 243 lignes) et game/src/core/cfg_game.js (Clouds, Minimap, Scanner, PlayerMissiles, Aim, Extractor, 100 lignes), en déplaçant les blocs TELS QUELS depuis cfg.js (aucune valeur changée, mêmes objets gelés). La façade cfg.js importe maintenant ces namespaces (plus cfg_core/cfg_space) et les ré-assemble dans Cfg sans changer de référence ; plus aucun « Ship: Object.freeze » / « Clouds: Object.freeze » en dur dans cfg.js (grep vide). Modules PUR sans import circulaire. Validation : cfg.test.js + contrat
+- 18/12/2026 17:19 · usine · statut en_cours → verification
+- 18/12/2026 17:20 · usine · statut verification → revue

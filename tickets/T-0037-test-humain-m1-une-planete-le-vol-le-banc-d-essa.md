@@ -14,12 +14,12 @@ captures: []
 attempts: 0
 assignee: humain
 created: 2026-12-17T16:23:20Z
-updated: 2026-12-18T13:59:53Z
+updated: 2026-12-18T14:37:35Z
 ---
 
 ## Fiche de test du jalon M1
 
-_Fiche complète : 35 scénarios couvrent 4 critères et 58 tickets livrés. Donne un verdict à chaque point._
+_Fiche à compléter : T-0078 sans scénario (le pilote la met à jour)._
 
 ### Scénarios à essayer
 - [ ] S1 [C4, T-0022, T-0025, T-0009, T-0027, T-0031, T-0036, T-0040, T-0042] Lance le serveur (tools/web/serve.mjs) et ouvre l'URL du jeu (mode « monde » par défaut). Clique sur le canvas pour capturer la souris (pointer lock). Observe l'apparition et la silhouette du vaisseau, puis pilote : déplace la souris (tangage/lacet), maintiens Z (étiquette Z, poussée), relâche, appuie brièvement sur S pour freiner. Compare au scénario de capture j1_spawn.json. → attendu : Le vaisseau apparaît à 150 m au-dessus du sol (lat −10, lon −80), côté jour, nez vers le nord et haut vertical (convention placeAt S1 § 5, ancrée par T-0031) : silhouette du S-32 Kite (modèle .glb préchargé par boot via Assets.preloadAsync avant createGame, T-0040) — plus aucune sphère bleue placeholder ; proportions du Kite conformes à la passe 1 (régression T-0042, test player_ship_asset.test.js : empaquetages bbox triés (2,84 ; 8,70 ; 12,48) ±0,05 m et centre (0 ; 0,82 ; 0) ±0,10 m, cotes spec T-0009 § 3.1 ; mesures réelles (2,843 ; 8,700 ; 12,472) et (0 ; 0,822 ; 0)). La planète A, le terrain, le soleil et les étoiles sont visibles. La souris pilote naturellement (manche virtuel avec recentrage). Le HUD affiche « image N » croissant. L'intégration main.js est stable (≤ 300 lignes, T-0036).
@@ -123,6 +123,7 @@ _Fiche complète : 35 scénarios couvrent 4 critères et 58 tickets livrés. Don
 - [ ] T-0074 · Testbed : renommer l'enregistrement « terrain_ready » en « testbed_ready » (correctif)
 - [ ] T-0075 · Testbed : renommer l'enregistrement « terrain_ready » en « testbed_ready » (correctif)
 - [ ] T-0076 · Scénario capture j2_rig_anim : preuves visuelles gimbal et train (réserve T-0070) (correctif)
+- [ ] T-0078 · ship_animations : freinage → yaw π (jets vers l'avant) + scénario capture j2_brake (code)
 
 ## Objectif
 Voler autour de Terra de 8 km jusqu'à 50 m sans trou ni saut de LOD, et essayer le vol sur un banc d'essai plat.
