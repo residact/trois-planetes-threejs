@@ -19,7 +19,7 @@ captures:
 attempts: 1
 assignee: null
 created: 2026-12-18T12:03:28Z
-updated: 2026-12-18T12:40:56Z
+updated: 2026-12-18T12:44:28Z
 ---
 
 ## Contexte
@@ -79,3 +79,4 @@ game/src/main.js et game/src/testbed/testbed.js : les lignes d'instanciation du 
 - 18/12/2026 13:35 · usine · statut verification → revue
 - 18/12/2026 13:39 · usine · réserves non bloquantes transmises au pilote (3)
 - 18/12/2026 13:40 · usine · statut revue → termine : fusionné (T-0070#1)
+- 18/12/2026 13:44 · pilote · 3 réserves non bloquantes des relecteurs traitées : (1) gimbal (pitch ±π/2 sur lift, yaw ±π/2 sur thrust_back) et train (G en 1,5 s, échelle de flottement) non vérifiables sur j2_plasma.png → T-0074 (correctif, scénario capture dédié game/scenarios/j2_rig_anim.json : hold lift_up 2 s → screenshot j2_rig_gimbal, press gear + 2 s > rampe 1,5 s → screenshot j2_rig_gear ; dépend de T-0070 + T-0075) ; (2) openTestbed enregistre « terrain_ready » et ÉCRASE la commande monde (debug_commands.js:42, Map par nom) → T-0075 (correctif : renommage en « testbed_ready » dans testbed.js:190 + j2_plasma.json +
