@@ -21,6 +21,19 @@ export const MODELS = Object.freeze(["player_ship", "chasseur_v2"]);
 const modelCache = new Map();
 
 /**
+ * Clips glTF chargés, par nom de modèle : cache parallèle à modelCache, rempli au parse réussi et lu par
+ * Assets.getAnimations (T-0069). Le tableau stocké est gelé (même référence à chaque lecture).
+ * @type {Map<string, readonly THREE.AnimationClip[]>}
+ */
+const animationsCache = new Map();
+
+/**
+ * Tableau vide gelé : réponse de Assets.getAnimations pour un modèle absent, non chargé ou sans clip.
+ * @type {readonly THREE.AnimationClip[]}
+ */
+const EMPTY_CLIPS = Object.freeze([]);
+
+/**
  * Ressources du Mesh « Placeholder » partagées par toutes les instances de remplacement, créées paresseusement
  * une seule fois (AUCUNE allocation à chaque appel de instantiateModel).
  * @type {{geometry: THREE.SphereGeometry, material: THREE.MeshBasicMaterial} | null}
@@ -98,6 +111,7 @@ export class Assets {
           (gltf) => {
             gltf.scene.name = modelName;
             modelCache.set(modelName, gltf.scene);
+            animationsCache.set(modelName, Object.freeze(gltf.animations));
           },
           /** @param {ErrorEvent} event */
           (event) => {
@@ -146,6 +160,7 @@ export class Assets {
           (gltf) => {
             gltf.scene.name = modelName;
             modelCache.set(modelName, gltf.scene);
+            animationsCache.set(modelName, Object.freeze(gltf.animations));
             resolve(true);
           },
           /** @param {ErrorEvent} event */
@@ -158,6 +173,16 @@ export class Assets {
     }
     return Promise.all(jobs.map((job) => job.catch(() => false)))
       .then((results) => results.filter((ok) => ok).length);
+  }
+
+  /**
+   * Clips glTF chargés en cache pour un modèle (tableau gelé ; tableau vide gelé si modèle absent,
+   * non chargé ou sans animation). Le tableau retourné est celui mis en cache : même référence à deux appels.
+   * @param {string} modelName
+   * @returns {readonly THREE.AnimationClip[]}
+   */
+  static getAnimations(modelName) {
+    return animationsCache.get(modelName) ?? EMPTY_CLIPS;
   }
 
   /**
@@ -197,8 +222,9 @@ export class Assets {
     return group;
   }
 
-  /** Vide le cache (tests). */
+  /** Vide le cache des modèles et celui des clips glTF (tests). */
   static clearCache() {
     modelCache.clear();
+    animationsCache.clear();
   }
 }

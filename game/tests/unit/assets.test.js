@@ -288,6 +288,56 @@ test("preloadAsync : deux appels concurrents → pas de duplication, hasModel vr
   assert.ok(instanceB instanceof THREE.Group);
 });
 
+// T-0069 : Assets.getAnimations — cache parallèle des clips glTF (tableau gelé, même référence).
+
+test("getAnimations : modèle inconnu → tableau vide gelé", () => {
+  const clips = Assets.getAnimations("modeles_inconnus");
+  assert.ok(Array.isArray(clips));
+  assert.equal(clips.length, 0);
+  assert.ok(Object.isFrozen(clips));
+});
+
+test("getAnimations : modèle connu mais non chargé (clearCache) → tableau vide gelé", () => {
+  Assets.clearCache();
+  const clips = Assets.getAnimations("player_ship");
+  assert.equal(clips.length, 0);
+  assert.ok(Object.isFrozen(clips));
+});
+
+test("getAnimations : après preloadAsync mocké réussi → même référence à deux appels (tableau gelé)", async () => {
+  const fake = installFakeXhr(buildValidGlb());
+  const capture = captureWarnings();
+  Assets.clearCache();
+  try {
+    const loadedCount = await Assets.preloadAsync();
+    assert.equal(loadedCount, 1);
+    const clipsA = Assets.getAnimations("player_ship");
+    const clipsB = Assets.getAnimations("player_ship");
+    assert.ok(clipsA === clipsB);
+    assert.ok(Object.isFrozen(clipsA));
+    // GLB minimal sans animation : tableau vide mais mis en cache au parse réussi.
+    assert.equal(clipsA.length, 0);
+  } finally {
+    capture.restore();
+    fake.restore();
+  }
+});
+
+test("getAnimations : clearCache vide aussi le cache des clips", async () => {
+  const fake = installFakeXhr(buildValidGlb());
+  const capture = captureWarnings();
+  Assets.clearCache();
+  try {
+    assert.equal(await Assets.preloadAsync(), 1);
+    assert.ok(Assets.getAnimations("player_ship") === Assets.getAnimations("player_ship"));
+  } finally {
+    capture.restore();
+    fake.restore();
+  }
+  Assets.clearCache();
+  assert.equal(Assets.getAnimations("player_ship").length, 0);
+});
+
 test("mock XHR : URL ≠ player_ship.glb → 404 (régression T-0063)", () => {
   const fake = installFakeXhr(new ArrayBuffer(16));
   try {
