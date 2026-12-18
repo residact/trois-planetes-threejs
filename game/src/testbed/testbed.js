@@ -186,8 +186,9 @@ export function openTestbed(game) {
     previousQuaternion.copy(player.state.quaternion);
     cameraSnapPending = true;
   });
-  // Le terrain du banc est construit de façon synchrone : toujours « prêt » (/remplace la commande du mode monde).
-  debugHook.registerCommand("terrain_ready", () => true);
+  // Le terrain du banc est construit de façon synchrone : toujours « prêt » (nom dédié au banc, sans écraser
+  // la commande de même nom du mode monde).
+  debugHook.registerCommand("testbed_ready", () => true);
 }
 
 /**
