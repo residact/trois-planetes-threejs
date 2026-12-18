@@ -6,19 +6,23 @@
 import * as THREE from "three";
 import { Assets } from "../core/assets.js";
 import { Cfg } from "../core/cfg.js";
+import { BOOST, LIFT_DOWN, LIFT_UP, THRUST_BACK, THRUST_FORWARD } from "../core/input_setup.js";
 import { FlightEnv } from "../core/types/flight_env.js";
 import { ShipControls } from "../core/types/ship_controls.js";
 import { FlightSim } from "../sim/flight_sim.js";
 import { createNoise3D } from "../sim/noise.js";
 import { ChaseCamera } from "../entities/chase_camera.js";
 import { Player } from "../entities/player.js";
+import { computeShipAnim } from "../entities/ship_animations.js";
+import { createShipRig } from "../entities/ship_rig.js";
 import { SunLight } from "../world/sun.js";
 import { disposeWorld } from "../world/scene.js";
 import { debugHook } from "../debug/debug_hook.js";
 
 /**
  * Pilotage du jeu (retour de createGame, src/main.js) : scène, caméra, renderer.
- * @typedef {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} GameHandle
+ * @typedef {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer,
+ *   actions: import("../core/actions.js").Actions }} GameHandle
  */
 
 /** Orientation piste : le nez (+Z) vers −Z (demi-tour autour de Y), haut monde inchangé. */
@@ -40,6 +44,8 @@ let chaseCamera = null;
 let sun = null;
 /** Lumière ambiante (null avant la première ouverture). @type {THREE.AmbientLight | null} */
 let ambient = null;
+/** Rig du vaisseau du banc. @type {import("../entities/ship_rig.js").ShipRig | null} */ let shipRig = null;
+/** Actions du jeu. @type {import("../core/actions.js").Actions | null} */ let testbedActions = null;
 /** Snap caméra en attente (téléportation : aucun retard, aucun lissage). @type {boolean} */
 let cameraSnapPending = true;
 
@@ -49,11 +55,8 @@ let cameraSnapPending = true;
  * @type {FlightEnv}
  */
 const env = new FlightEnv();
-env.planet = -1;
+env.planet = -1; env.airDensity = 0; env.gasDensity = 0; env.altitude = Infinity;
 env.gravity.set(0, -Cfg.Testbed.GRAVITY, 0);
-env.airDensity = 0;
-env.altitude = Infinity;
-env.gasDensity = 0;
 
 /** Commandes de l'autopilote (réutilisées, aucune allocation par pas). @type {ShipControls} */
 const autoControls = new ShipControls();
@@ -63,6 +66,8 @@ const previousQuaternion = new THREE.Quaternion();
 /** Temporaires d'interpolation (aucune allocation par image). */
 const scratchPosition = new THREE.Vector3();
 const scratchQuaternion = new THREE.Quaternion();
+const shipAnimOut = { plasma: 0, gear: 0, floatSpeed: 0, gimbalPitch: 0, gimbalYaw: 0 }; // demandes préallouées.
+const shipAnimInput = { alive: true, landed: false, gearDown: false, forward: 0, lift: 0 }; // état + commandes.
 
 /**
  * Terrain du banc d'essai : hauteur déterministe (bruit simplex seedé, zone plate centrale) et maillage three.
@@ -161,19 +166,15 @@ export function openTestbed(game) {
   testbed = new Testbed();
   testbedGroup = testbed.build();
   game.scene.add(testbedGroup);
-  sun = new SunLight();
-  sun.setPhase(SUN_PHASE);
-  game.scene.add(sun);
+  sun = new SunLight(); sun.setPhase(SUN_PHASE); game.scene.add(sun);
   ambient = new THREE.AmbientLight(Cfg.World.SUN_COLOR, Cfg.Sun.AMBIENT);
-  ambient.name = "Ambient";
-  game.scene.add(ambient);
-  player = new Player();
-  // Le modèle du vaisseau est chargé par Assets ; s'il est absent (préchargement non abouti en headless),
-  // le Group de remplacement (sphère de 1 m de rayon) est agrandi à la longueur du vaisseau
-  // (Cfg.Ship.COLLISION_BOX.x) pour rester visible dans les captures du banc.
-  const shipModel = Assets.instantiateModel("chasseur_v2");
-  if (!Assets.hasModel("chasseur_v2")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
-  player.add(shipModel);
+  ambient.name = "Ambient"; game.scene.add(ambient);
+  player = new Player(); testbedActions = game.actions;
+  // Modèle chargé par Assets ; absent (headless) → Group de remplacement agrandi pour rester visible.
+  const shipGroup = Assets.instantiateModel("chasseur_v2");
+  shipRig = createShipRig(shipGroup, Assets.getAnimations("chasseur_v2"));
+  if (!Assets.hasModel("chasseur_v2")) shipGroup.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
+  player.add(shipGroup);
   game.scene.add(player);
   chaseCamera = new ChaseCamera(game.camera);
   _placeAtSpawn();
@@ -185,6 +186,8 @@ export function openTestbed(game) {
     previousQuaternion.copy(player.state.quaternion);
     cameraSnapPending = true;
   });
+  // Le terrain du banc est construit de façon synchrone : toujours « prêt » (/remplace la commande du mode monde).
+  debugHook.registerCommand("terrain_ready", () => true);
 }
 
 /**
@@ -204,6 +207,16 @@ export function stepTestbed(step) {
   previousPosition.copy(player.state.position);
   previousQuaternion.copy(player.state.quaternion);
   player.step(step, env);
+  // Rigue l'animation du vaisseau du banc (T-0070) : actions brutes → computeShipAnim → rig.update, sans allocation.
+  if (shipRig !== null && testbedActions !== null) {
+    shipAnimInput.alive = player.alive;
+    shipAnimInput.landed = player.state.landed;
+    shipAnimInput.gearDown = player.state.gearDown;
+    shipAnimInput.forward = testbedActions.isDown(THRUST_FORWARD) ? 1 : testbedActions.isDown(THRUST_BACK) ? -1 : 0;
+    shipAnimInput.lift = (testbedActions.isDown(LIFT_UP) ? 1 : 0) - (testbedActions.isDown(LIFT_DOWN) ? 1 : 0);
+    computeShipAnim(shipAnimOut, shipAnimInput, shipAnimInput, testbedActions.isDown(BOOST), step);
+    shipRig.update(step, shipAnimOut);
+  }
 }
 
 /**
@@ -257,25 +270,14 @@ function _disposePrevious(game) {
     return;
   }
   _disposeMeshGroup(testbedGroup);
-  testbedGroup.removeFromParent();
-  testbedGroup = null;
-  if (sun !== null) {
-    sun.dispose();
-    sun.removeFromParent();
-    sun = null;
-  }
-  if (ambient !== null) {
-    ambient.dispose();
-    ambient.removeFromParent();
-    ambient = null;
-  }
+  testbedGroup.removeFromParent(); testbedGroup = null;
+  if (sun !== null) { sun.dispose(); sun.removeFromParent(); sun = null; }
+  if (ambient !== null) { ambient.dispose(); ambient.removeFromParent(); ambient = null; }
   if (player !== null) {
     // Les ressources du modèle du vaisseau sont partagées (cache Assets) : on détache sans jamais disposer.
-    player.removeFromParent();
-    player = null;
+    player.removeFromParent(); player = null;
   }
-  chaseCamera = null;
-  testbed = null;
+  chaseCamera = null; testbed = null; shipRig = null;
 }
 
 /**
