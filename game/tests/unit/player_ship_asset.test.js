@@ -42,8 +42,9 @@ function lireGlbReel() {
 }
 
 /**
- * Mock global de XMLHttpRequest (factice, réponse = octets du .glb, status 200) puis preloadAsync ;
- * le mock global est TOUJOURS restauré, même en cas d'échec. Le cache est vidé avant chaque chargement.
+ * Mock global de XMLHttpRequest dépendant de l'URL : « player_ship.glb » → octets du .glb réel (status 200) ;
+ * toute autre URL (ex. « assets/models/chasseur_v2.glb », ajouté par T-0061) → statut 404, jamais compté.
+ * Le mock global est TOUJOURS restauré, même en cas d'échec. Le cache est vidé avant chaque chargement.
  * @returns {Promise<number>} nombre de modèles chargés par preloadAsync
  */
 async function chargerLeGlbReel() {
@@ -57,18 +58,27 @@ async function chargerLeGlbReel() {
       this.status = 0;
       /** @type {unknown} */
       this.response = null;
+      /** @type {string} */
+      this.url = "";
     }
     /**
      * @param {string} _method toujours « GET »
-     * @param {string} _url chemin servi
+     * @param {string} url chemin servi
      * @param {boolean} _async toujours false (XHR synchrone conservé)
      * @returns {void}
      */
-    open(_method, _url, _async) {}
+    open(_method, url, _async) {
+      this.url = url;
+    }
     /** @returns {void} */
     send() {
-      this.status = 200;
-      this.response = octets;
+      if (this.url.endsWith("player_ship.glb")) {
+        this.status = 200;
+        this.response = octets;
+        return;
+      }
+      this.status = 404;
+      this.response = null;
     }
   }
   globalThis.XMLHttpRequest = /** @type {any} */ (FakeXhr);

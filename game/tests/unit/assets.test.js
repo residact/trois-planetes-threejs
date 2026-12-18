@@ -56,14 +56,20 @@ test("clearCache ne lève pas et peut être appelé plusieurs fois", () => {
 
 /** @typedef {{method: string, url: string, async: boolean}} FakeXhrCall */
 /**
- * Remplace globalThis.XMLHttpRequest par un faux renvoyant toujours le même buffer, et note les appels.
- * @param {ArrayBuffer} response octets renvoyés par le faux serveur
+ * Remplace globalThis.XMLHttpRequest par un faux dépendant de l'URL, et note les appels.
+ * « player_ship.glb » → les octets passés en paramètre ; toute autre URL (ex. « assets/models/chasseur_v2.glb »,
+ * ajouté par T-0061) → statut 404 : ce modèle n'entre jamais en cache et n'est jamais compté.
+ * @param {ArrayBuffer} response octets renvoyés par le faux serveur pour player_ship.glb
  * @returns {{sent: Array<FakeXhrCall>, restore: () => void}}
  */
 function installFakeXhr(response) {
   /** @type {Array<FakeXhrCall>} */
   const sent = [];
   class FakeXhr {
+    constructor() {
+      /** @type {string} */
+      this.url = "";
+    }
     /**
      * @param {string} method GET
      * @param {string} url chemin servi
@@ -71,10 +77,16 @@ function installFakeXhr(response) {
      */
     open(method, url, async) {
       sent.push({ method, url, async });
+      this.url = url;
     }
     send() {
-      this.status = 200;
-      this.response = response;
+      if (this.url.endsWith("player_ship.glb")) {
+        this.status = 200;
+        this.response = response;
+        return;
+      }
+      this.status = 404;
+      this.response = null;
     }
   }
   const original = globalThis.XMLHttpRequest;
