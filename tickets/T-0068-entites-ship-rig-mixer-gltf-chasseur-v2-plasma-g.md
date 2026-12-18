@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-18T12:02:26Z
-updated: 2026-12-18T12:16:19Z
+updated: 2026-12-18T12:26:06Z
 ---
 
 ## Contexte
@@ -64,3 +64,4 @@ game/src/entities/ship_rig.js : /** Rig d'animation du vaisseau : branche les cl
 - 18/12/2026 13:11 · usine · statut verification → revue
 - 18/12/2026 13:16 · usine · réserves non bloquantes transmises au pilote (1)
 - 18/12/2026 13:16 · usine · statut revue → termine : fusionné (T-0068#1)
+- 18/12/2026 13:26 · pilote · Réserve non bloquante des relecteurs traitée : le test « gimbal : nœuds propulseurs absents → aucun plantage » (ship_rig.test.js:141) ne contenait aucun assert (seulement rig.update(...)) — il prouvait le critère via la conversion exception→échec de node:test, mais la grille exige une assertion. Correctif créé : T-0073 (1 fichier, dépend de T-0068) — envelopper l'appel dans assert.doesNotThrow(() => rig.update(0.016, animOut({ gimbalPitch: 1.5708, gimbalYaw: 0.3 }))) ; total de tests inchangé (10) ; logique de production non touchée. T-0068 reste livré tel quel.
