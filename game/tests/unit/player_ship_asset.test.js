@@ -42,45 +42,49 @@ function lireGlbReel() {
 }
 
 /**
- * Mock global de XMLHttpRequest dépendant de l'URL : « player_ship.glb » → octets du .glb réel (status 200) ;
- * toute autre URL (ex. « assets/models/chasseur_v2.glb », ajouté par T-0061) → statut 404, jamais compté.
- * Le mock global est TOUJOURS restauré, même en cas d'échec. Le cache est vidé avant chaque chargement.
+ * Mock global de XMLHttpRequest dépendant de l'URL (hissé au niveau module par T-0065) :
+ * « player_ship.glb » → octets du .glb réel (status 200) ; toute autre URL
+ * (ex. « assets/models/chasseur_v2.glb », ajouté par T-0061) → statut 404.
+ * Le test de verrou du 404 instancie cette classe RÉELLE : la régression porte sur le mock installé, pas sur une copie.
+ */
+class FakeXhr {
+  constructor() {
+    /** @type {number} */
+    this.status = 0;
+    /** @type {unknown} */
+    this.response = null;
+    /** @type {string} */
+    this.url = "";
+  }
+  /**
+   * @param {string} _method toujours « GET »
+   * @param {string} url chemin servi
+   * @param {boolean} _async toujours false (XHR synchrone conservé)
+   * @returns {void}
+   */
+  open(_method, url, _async) {
+    this.url = url;
+  }
+  /** @returns {void} */
+  send() {
+    if (this.url.endsWith("player_ship.glb")) {
+      this.status = 200;
+      this.response = lireGlbReel();
+      return;
+    }
+    this.status = 404;
+    this.response = null;
+  }
+}
+
+/**
+ * Installe le mock FakeXhr (classe hissée), vide le cache, charge, puis restaure TOUJOURS le mock global,
+ * même en cas d'échec.
  * @returns {Promise<number>} nombre de modèles chargés par preloadAsync
  */
 async function chargerLeGlbReel() {
   Assets.clearCache();
-  const octets = lireGlbReel();
   const xhrOriginal = globalThis.XMLHttpRequest;
-
-  class FakeXhr {
-    constructor() {
-      /** @type {number} */
-      this.status = 0;
-      /** @type {unknown} */
-      this.response = null;
-      /** @type {string} */
-      this.url = "";
-    }
-    /**
-     * @param {string} _method toujours « GET »
-     * @param {string} url chemin servi
-     * @param {boolean} _async toujours false (XHR synchrone conservé)
-     * @returns {void}
-     */
-    open(_method, url, _async) {
-      this.url = url;
-    }
-    /** @returns {void} */
-    send() {
-      if (this.url.endsWith("player_ship.glb")) {
-        this.status = 200;
-        this.response = octets;
-        return;
-      }
-      this.status = 404;
-      this.response = null;
-    }
-  }
   globalThis.XMLHttpRequest = /** @type {any} */ (FakeXhr);
   try {
     return await Assets.preloadAsync();
@@ -171,36 +175,8 @@ test("clearCache → instantiateModel renvoie le Group de remplacement avec le M
 });
 
 test("mock XHR : URL ≠ player_ship.glb → 404 (régression T-0063)", () => {
-  // Même mock que chargerLeGlbReel (dépendant de l'URL), instancié directement pour éprouver la branche 404.
-  class FakeXhr {
-    constructor() {
-      /** @type {number} */
-      this.status = 0;
-      /** @type {unknown} */
-      this.response = null;
-      /** @type {string} */
-      this.url = "";
-    }
-    /**
-     * @param {string} _method toujours « GET »
-     * @param {string} url chemin servi
-     * @param {boolean} _async toujours false (XHR synchrone conservé)
-     * @returns {void}
-     */
-    open(_method, url, _async) {
-      this.url = url;
-    }
-    /** @returns {void} */
-    send() {
-      if (this.url.endsWith("player_ship.glb")) {
-        this.status = 200;
-        this.response = new ArrayBuffer(0);
-        return;
-      }
-      this.status = 404;
-      this.response = null;
-    }
-  }
+  // Le mock RÉEL installé par chargerLeGlbReel (classe hissée au niveau module), instancié directement
+  // pour éprouver sa branche 404 : si cette branche disparaît du mock hissé, ce test échoue (T-0065).
   const xhr = new FakeXhr();
   xhr.open("GET", "assets/models/chasseur_v2.glb", false);
   xhr.send();
