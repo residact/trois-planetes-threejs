@@ -533,14 +533,14 @@ export const Cfg = Object.freeze({
      * Mapping (t = poussée du jeu ; jet = −direction de poussée commandée) :
      * 1. CLIP_PLASMA paramétré par t : 0 = moteur éteint, T_NORMAL = poussée normale, T_BOOST = BOOST.
      * 2. Gimbal des nœuds propulseurs (PAS CLIP_PIVOT, boucle 360° incompatible avec un pointage), orienté à
-     *    l'OPPOSÉ de la poussée : accélérer → jet arrière (0) ; freiner → jet avant (+GIMBAL_MAX) ;
+     *    l'OPPOSÉ de la poussée : freiner → jet avant (+GIMBAL_BRAKE_YAW = π) ;
      *    monter / stationnaire → jet bas (+GIMBAL_MAX) ; descendre → jet haut (−GIMBAL_MAX).
      * 3. CLIP_GEAR paramétré par gearDown ? GEAR_DOWN : GEAR_UP : 0 = train sorti au sol, 1 = rentré.
      * 4. CLIP_FLOAT en échelle de temps FLOAT_SPEED en vol (ni posé ni mort), 0 sinon.
      * 5. CLIP_PIVOT (pivot_360) réservé, non pointé. */
     /** @type {{CLIP_PLASMA: string, CLIP_FLOAT: string, CLIP_GEAR: string, CLIP_PIVOT: string,
      *   T_OFF: number, T_NORMAL: number, T_BOOST: number, GEAR_DOWN: number, GEAR_UP: number,
-     *   GIMBAL_MAX: number, GIMBAL_RATE: number, FLOAT_SPEED: number}} */
+     *   GIMBAL_MAX: number, GIMBAL_BRAKE_YAW: number, GIMBAL_RATE: number, FLOAT_SPEED: number}} */
     ANIM: Object.freeze({
       CLIP_PLASMA: "poussee_plasma",
       CLIP_FLOAT: "flottement",
@@ -553,6 +553,9 @@ export const Cfg = Object.freeze({
       GEAR_UP: 1,
       /** Amplitude max du gimbal des propulseurs (rad). */
       GIMBAL_MAX: Math.PI / 2,
+      /** freinage (thrust_back) : les jets débatent de π vers l'AVANT (demi-tour dans le plan vertical ;
+       * yaw +π/2 donnerait le BAS sur le rig réel). */
+      GIMBAL_BRAKE_YAW: Math.PI,
       /** Vitesse de rotation des propulseurs vers leur angle demandé (rad/s). */
       GIMBAL_RATE: 3,
       /** Échelle de temps du flottement en vol (0 sinon). */
