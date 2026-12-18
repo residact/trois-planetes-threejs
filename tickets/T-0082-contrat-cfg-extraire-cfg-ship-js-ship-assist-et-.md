@@ -1,7 +1,7 @@
 ---
 id: T-0082
 title: "Contrat cfg : extraire cfg_ship.js (Ship→Assist) et cfg_game.js (Clouds→Extractor)"
-status: pret
+status: en_cours
 type: contrat
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
+attempts: 1
 assignee: ouvrier
 created: 2026-12-18T14:06:43Z
-updated: 2026-12-18T14:06:43Z
+updated: 2026-12-18T14:17:15Z
 ---
 
 ## Contexte
@@ -55,3 +55,4 @@ game/src/core/cfg_ship.js : exporte les namespaces FROZEN déplacés tels quels 
 
 ## Journal
 - 18/12/2026 15:06 · pilote · ticket créé
+- 18/12/2026 15:17 · usine · statut pret → en_cours : tentative 1/3

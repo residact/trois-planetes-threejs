@@ -1,7 +1,7 @@
 ---
 id: T-0078
 title: "ship_animations : freinage → yaw π (jets vers l'avant) + scénario capture j2_brake"
-status: revue
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -17,9 +17,9 @@ thinking: null
 captures:
   - game/scenarios/j2_brake.json
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-18T13:51:56Z
-updated: 2026-12-18T14:03:54Z
+updated: 2026-12-18T14:37:34Z
 ---
 
 ## Contexte
@@ -62,3 +62,4 @@ game/src/entities/ship_animations.js : dans computeShipAnim, la cible yaw pour f
 - 18/12/2026 15:03 · ouvrier · rapport : Correctif T-0078 : dans computeShipAnim (ship_animations.js), la cible yaw pour f < −0.05 passe de +GIMBAL_MAX (π/2, qui donnait le jet vers le BAS sur le rig réel) à Cfg.Ship.ANIM.GIMBAL_BRAKE_YAW (π, demi-tour vers l'avant) ; la fonction borner est généralisée (pitch borné à ±GIMBAL_MAX, yaw à ±GIMBAL_BRAKE_YAW) et le commentaire JSDoc d'en-tête est corrigé. Les deux tests yaw sont mis à jour : cible freinage === Math.PI, et lissage pitch+yaw depuis 0 (dt 0.5 → 1.5 puis cible π/2 et π) ; 15 tests verts. Nouveau scénario game/scenarios/j2_brake.json aux étapes exactes du ticket ; ca
 - 18/12/2026 15:03 · usine · statut en_cours → verification
 - 18/12/2026 15:03 · usine · statut verification → revue
+- 18/12/2026 15:37 · usine · statut revue → termine : fusionné (T-0078#1)
