@@ -1,7 +1,8 @@
 // Mapping PUR état + commandes effectives → demandes d'animation du vaisseau (S2 / directive humaine, note
-// T-0066 ; implémentation : ticket T-0067). Aucun import three, aucun DOM : testable avec node --test.
-// Le rig (T-006x ship_rig) lit ces demandes et pilote les clips Cfg.Ship.ANIM.CLIP_* ; ce module ne décide rien
-// du rendu. Aucune allocation par appel : `out` est réutilisé par l'appelant.
+// T-0066 ; implémentation : ticket T-0067 ; plasma progressif : ticket T-0080). Aucun import three, aucun DOM :
+// testable avec node --test. Le rig (T-006x ship_rig) lit ces demandes et pilote les clips Cfg.Ship.ANIM.CLIP_* ;
+// ce module ne décide rien du rendu. Aucune allocation par appel : `out` est réutilisé par l'appelant.
+// Plasma rampé à Cfg.Ship.ANIM.PLASMA_RATE × dt, gimbal à GIMBAL_RATE × dt.
 
 import { Cfg } from "../core/cfg.js";
 
@@ -39,11 +40,12 @@ function borner(angle, max) {
 
 /**
  * Mapping pur (S2 / directive humaine, note T-0066) : état + commandes effectives → demandes d'animation.
- * f = poussée avant, l = lift (∈ [−1,1]) ; plasma : !vivant ou poussée inactive → Cfg.Ship.ANIM.T_OFF,
+ * f = poussée avant, l = lift (∈ [−1,1]) ; cible plasma DISCRÈTE : !vivant ou poussée inactive → Cfg.Ship.ANIM.T_OFF,
  * sinon boost ? T_BOOST : T_NORMAL ; gear : gearDown ? GEAR_DOWN : GEAR_UP ; floatSpeed : vivant et non posé ?
  * FLOAT_SPEED : 0 ; cible pitch = l > 0.05 ? +GIMBAL_MAX : (l < −0.05 ? −GIMBAL_MAX : 0) ;
  * cible yaw = f < −0.05 ? +GIMBAL_BRAKE_YAW (π, jet avant) : 0 ; pitch/yaw courant se rapproche de la cible
- * de GIMBAL_RATE × dt (pitch borné à ±GIMBAL_MAX).
+ * de GIMBAL_RATE × dt (pitch borné à ±GIMBAL_MAX). Plasma progressif (T-0080) : la valeur courante lue dans
+ * out.plasma se rapproche de la cible discrète de PLASMA_RATE × dt (borné à [0, 1]) ; dt ≤ 0 → inchangé.
  * @param {ShipAnimOut} out réutilisé
  * @param {{alive: boolean, landed: boolean, gearDown: boolean}} state
  * @param {{forward: number, lift: number}} commands
@@ -56,7 +58,11 @@ export function computeShipAnim(out, state, commands, boost, dt) {
   const vivant = state.alive;
   const pousseeActive = Math.abs(commands.forward) > SEUIL_COMMANDE_MORTE
     || Math.abs(commands.lift) > SEUIL_COMMANDE_MORTE;
-  out.plasma = vivant && pousseeActive ? (boost ? anim.T_BOOST : anim.T_NORMAL) : anim.T_OFF;
+  const ciblePlasma = vivant && pousseeActive ? (boost ? anim.T_BOOST : anim.T_NORMAL) : anim.T_OFF;
+  if (dt > 0) {
+    const pasMaxPlasma = anim.PLASMA_RATE * dt;
+    out.plasma = borner(approach(out.plasma, ciblePlasma, pasMaxPlasma), 1);
+  }
   out.gear = state.gearDown ? anim.GEAR_DOWN : anim.GEAR_UP;
   out.floatSpeed = vivant && !state.landed ? anim.FLOAT_SPEED : 0;
 
