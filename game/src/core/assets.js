@@ -7,8 +7,12 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 /** Dossier des modèles (URL servie par tools/web/serve.mjs). */
 export const MODELS_DIR = "assets/models/";
 
-/** Modèles connus du jeu (les jalons suivants en ajoutent : S5). */
-export const MODELS = Object.freeze(["player_ship"]);
+/**
+ * Modèles connus du jeu (les jalons suivants en ajoutent : S5).
+ * chasseur_v2 = assemblage validé atelier A-2 (T-0061).
+ * @type {readonly string[]}
+ */
+export const MODELS = Object.freeze(["player_ship", "chasseur_v2"]);
 
 /**
  * Groupes sources chargés, par nom de modèle. Les clones partagent leurs géométries et matériaux.
