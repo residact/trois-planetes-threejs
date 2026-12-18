@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { MODELS, MODELS_DIR, Assets } from "../../src/core/assets.js";
+import {
+  buildValidGlb, captureWarnings, installFakeXhr,
+} from "../helpers/assets_test_helpers.js";
 
 // Contrat T-0008 : préchargement GLTFLoader des .glb, cache et placeholder. Les .glb ne sont jamais servis
 // en test (node) : tout doit se comporter proprement sans eux.
@@ -53,58 +56,6 @@ test("clearCache ne lève pas et peut être appelé plusieurs fois", () => {
 });
 
 // T-0027 : placeholder partagé (aucune allocation par instantiateModel) et .glb corrompu non compté chargé.
-
-/** @typedef {{method: string, url: string, async: boolean}} FakeXhrCall */
-/**
- * Remplace globalThis.XMLHttpRequest par un faux dépendant de l'URL, et note les appels.
- * « player_ship.glb » → les octets passés en paramètre ; toute autre URL (ex. « assets/models/chasseur_v2.glb »,
- * ajouté par T-0061) → statut 404 : ce modèle n'entre jamais en cache et n'est jamais compté.
- * @param {ArrayBuffer} response octets renvoyés par le faux serveur pour player_ship.glb
- * @returns {{sent: Array<FakeXhrCall>, restore: () => void}}
- */
-function installFakeXhr(response) {
-  /** @type {Array<FakeXhrCall>} */
-  const sent = [];
-  class FakeXhr {
-    constructor() {
-      /** @type {string} */
-      this.url = "";
-    }
-    /**
-     * @param {string} method GET
-     * @param {string} url chemin servi
-     * @param {boolean} async toujours false (XHR synchrone conservé)
-     */
-    open(method, url, async) {
-      sent.push({ method, url, async });
-      this.url = url;
-    }
-    send() {
-      if (this.url.endsWith("player_ship.glb")) {
-        this.status = 200;
-        this.response = response;
-        return;
-      }
-      this.status = 404;
-      this.response = null;
-    }
-  }
-  const original = globalThis.XMLHttpRequest;
-  globalThis.XMLHttpRequest = /** @type {any} */ (FakeXhr);
-  return { sent, restore: () => { globalThis.XMLHttpRequest = original; } };
-}
-
-/**
- * Remplace console.warn par un collecteur, à restaurer dans un finally.
- * @returns {{warnings: Array<Array<unknown>>, restore: () => void}}
- */
-function captureWarnings() {
-  /** @type {Array<Array<unknown>>} */
-  const warnings = [];
-  const originalWarn = console.warn;
-  console.warn = (...args) => { warnings.push(args); };
-  return { warnings, restore: () => { console.warn = originalWarn; } };
-}
 
 test("instantiateModel : deux placeholders partagent la MÊME géométrie et le MÊME matériau", () => {
   const meshA = /** @type {THREE.Mesh} */ (Assets.instantiateModel("inconnu_a").children[0]);
@@ -188,29 +139,6 @@ test("preloadAll : en-tête GLB valide → ne lève jamais, modèle jamais compt
 
 // T-0040 : preloadAsync (promesse) — le cache est rempli AVANT que la promesse ne résolve.
 
-/**
- * Construit un GLB minimal VALIDE : en-tête + un chunk JSON (scène vide), padding d'espaces (obligatoire :
- * des octets nuls feraient échouer JSON.parse dans GLTFLoader).
- * @returns {ArrayBuffer} octets du .glb
- */
-function buildValidGlb() {
-  const json = JSON.stringify({ asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [] }] });
-  const jsonBytes = new TextEncoder().encode(json);
-  const jsonLength = Math.ceil(jsonBytes.byteLength / 4) * 4;
-  const total = 12 + 8 + jsonLength;
-  const buffer = new ArrayBuffer(total);
-  const view = new DataView(buffer);
-  const bytes = new Uint8Array(buffer);
-  bytes.set([0x67, 0x6c, 0x54, 0x46]); // magic « glTF »
-  view.setUint32(4, 2, true);
-  view.setUint32(8, total, true);
-  view.setUint32(12, jsonLength, true);
-  bytes.set([0x4a, 0x53, 0x4f, 0x4e], 16); // type du chunk : « JSON »
-  bytes.set(jsonBytes, 20);
-  for (let index = 20 + jsonBytes.byteLength; index < total; index += 1) bytes[index] = 0x20;
-  return buffer;
-}
-
 test("preloadAsync : XHR mocké + GLB valide → résout 1, hasModel vrai après await, pas de placeholder", async () => {
   const fake = installFakeXhr(buildValidGlb());
   const capture = captureWarnings();
@@ -286,56 +214,6 @@ test("preloadAsync : deux appels concurrents → pas de duplication, hasModel vr
   const instanceB = Assets.instantiateModel("player_ship");
   assert.ok(instanceA instanceof THREE.Group);
   assert.ok(instanceB instanceof THREE.Group);
-});
-
-// T-0069 : Assets.getAnimations — cache parallèle des clips glTF (tableau gelé, même référence).
-
-test("getAnimations : modèle inconnu → tableau vide gelé", () => {
-  const clips = Assets.getAnimations("modeles_inconnus");
-  assert.ok(Array.isArray(clips));
-  assert.equal(clips.length, 0);
-  assert.ok(Object.isFrozen(clips));
-});
-
-test("getAnimations : modèle connu mais non chargé (clearCache) → tableau vide gelé", () => {
-  Assets.clearCache();
-  const clips = Assets.getAnimations("player_ship");
-  assert.equal(clips.length, 0);
-  assert.ok(Object.isFrozen(clips));
-});
-
-test("getAnimations : après preloadAsync mocké réussi → même référence à deux appels (tableau gelé)", async () => {
-  const fake = installFakeXhr(buildValidGlb());
-  const capture = captureWarnings();
-  Assets.clearCache();
-  try {
-    const loadedCount = await Assets.preloadAsync();
-    assert.equal(loadedCount, 1);
-    const clipsA = Assets.getAnimations("player_ship");
-    const clipsB = Assets.getAnimations("player_ship");
-    assert.ok(clipsA === clipsB);
-    assert.ok(Object.isFrozen(clipsA));
-    // GLB minimal sans animation : tableau vide mais mis en cache au parse réussi.
-    assert.equal(clipsA.length, 0);
-  } finally {
-    capture.restore();
-    fake.restore();
-  }
-});
-
-test("getAnimations : clearCache vide aussi le cache des clips", async () => {
-  const fake = installFakeXhr(buildValidGlb());
-  const capture = captureWarnings();
-  Assets.clearCache();
-  try {
-    assert.equal(await Assets.preloadAsync(), 1);
-    assert.ok(Assets.getAnimations("player_ship") === Assets.getAnimations("player_ship"));
-  } finally {
-    capture.restore();
-    fake.restore();
-  }
-  Assets.clearCache();
-  assert.equal(Assets.getAnimations("player_ship").length, 0);
 });
 
 test("mock XHR : URL ≠ player_ship.glb → 404 (régression T-0063)", () => {
