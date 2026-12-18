@@ -12,7 +12,7 @@ Protocole universel (`pi.dev`, Antigravity, Gemini CLI, Claude Code, Codex, Curs
 
 ## 1. Inspecter le contexte et le ticket bloqué
 
-Depuis la racine du dépôt du jeu (ou via HTTP sur `$USINE_URL`, défaut `http://127.0.0.1:4800`) :
+Depuis la racine du dépôt du jeu (ou via HTTP sur `$USINE_URL`, adresse vérifiée par `./tools/assist.sh status`, utiliser celle du lanceur et contrôler project.dir) :
 
 ```bash
 ./tools/assist.sh ticket <ID>

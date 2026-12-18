@@ -22,7 +22,7 @@ Depuis la racine du dépôt du jeu :
 ./tools/assist.sh ticket T-0042
 ```
 
-(Ou par HTTP sur `$USINE_URL`, défaut `http://127.0.0.1:4800` : `GET /api/assist/context`, `GET /api/assist/tickets/T-0042`.)
+(Ou par HTTP sur `$USINE_URL`, adresse vérifiée par `./tools/assist.sh status`, utiliser celle du lanceur et contrôler project.dir : `GET /api/assist/context`, `GET /api/assist/tickets/T-0042`.)
 
 Inspecte en priorité :
 - `blocked` : tickets en statut `bloque` et leur `lastRun.error` / `lastRun.feedback` ;

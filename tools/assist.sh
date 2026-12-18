@@ -4,13 +4,32 @@
 # travailler dans un worktree isolé, puis vérifier et fusionner proprement via l'API HTTP de l'usine.
 set -euo pipefail
 
-export USINE_URL="${USINE_URL:-http://127.0.0.1:4800}"
+cd "$(dirname "$0")/.."
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+export FACTORY_PROJECT_DIR="$(dirname "$common")"
+if [[ -z ${USINE_URL:-} && -s "$common/factory-url" ]]; then
+  export USINE_URL="$(cat "$common/factory-url")"
+fi
+if [[ -z ${USINE_URL:-} && -n ${FACTORY_PORT:-${USINE_PORT:-}} ]]; then
+  export USINE_URL="http://127.0.0.1:${FACTORY_PORT:-$USINE_PORT}"
+fi
+# Anciennes usines sans publication d’adresse : lire le port du lanceur de ce projet.
+if [[ -z ${USINE_URL:-} && -s "$FACTORY_PROJECT_DIR/.usine/usine.lock" ]]; then
+  pid=$(cat "$FACTORY_PROJECT_DIR/.usine/usine.lock")
+  if [[ $pid =~ ^[0-9]+$ && -r /proc/$pid/cmdline ]]; then
+    port=4800
+    while IFS= read -r -d '' arg; do
+      if [[ $arg =~ ^--port=([0-9]+)$ ]]; then port=${BASH_REMATCH[1]}; fi
+    done < "/proc/$pid/cmdline"
+    export USINE_URL="http://127.0.0.1:$port"
+  fi
+fi
 CMD="${1:-help}"
 if [ $# -gt 0 ]; then shift; fi
 
 usage() {
   cat <<'EOF'
-Usage : tools/assist.sh <commande> [options]   (variable USINE_URL, défaut http://127.0.0.1:4800)
+Usage : tools/assist.sh <commande> [options]   (variable USINE_URL, sinon adresse publiée par la factory)
 
 Commandes :
   status [--json]                     État synthétique : tickets bloqués, échecs, en cours, perfs
@@ -59,7 +78,7 @@ fi
 command -v node >/dev/null 2>&1 || { echo "Erreur : node est requis pour tools/assist.sh" >&2; exit 2; }
 
 exec node - "$CMD" "$@" <<'NODE'
-const base = (process.env.USINE_URL || "http://127.0.0.1:4800").replace(/\/+$/, "");
+const base = (process.env.USINE_URL || "").replace(/\/+$/, "");
 const [cmd, ...argv] = process.argv.slice(2);
 
 function parseArgs(list) {
@@ -80,7 +99,7 @@ function parseArgs(list) {
 }
 
 async function req(method, path, body) {
-  const opts = { method, headers: {} };
+  const opts = { method, redirect: "error", headers: { "X-Factory-Project": encodeURIComponent(process.env.FACTORY_PROJECT_DIR) } };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
@@ -105,6 +124,11 @@ async function req(method, path, body) {
 const csv = (v) => (typeof v === "string" && v.trim() ? v.split(",").map((s) => s.trim()).filter(Boolean) : undefined);
 
 async function main() {
+  if (!base) throw new Error("Ouvre le projet dans la factory ou définis USINE_URL.");
+  const { realpathSync } = await import("node:fs");
+  const { project } = await req("GET", "/api/state");
+  if (!project?.dir || realpathSync(project.dir) !== realpathSync(process.env.FACTORY_PROJECT_DIR))
+    throw new Error("Mauvaise factory ou mauvais projet actif sur " + base + ". Vérifie USINE_URL.");
   const { flags, pos } = parseArgs(argv);
   if (cmd === "status") {
     const d = await req("GET", "/api/assist/context");
