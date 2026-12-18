@@ -1,7 +1,7 @@
 ---
 id: T-0076
 title: "Scénario capture j2_rig_anim : preuves visuelles gimbal et train (réserve T-0070)"
-status: revue
+status: termine
 type: correctif
 priority: 2
 milestone: M1
@@ -16,9 +16,9 @@ thinking: null
 captures:
   - game/scenarios/j2_rig_anim.json
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-18T12:45:37Z
-updated: 2026-12-18T12:48:26Z
+updated: 2026-12-18T12:52:55Z
 ---
 
 ## Contexte
@@ -59,3 +59,4 @@ game/scenarios/j2_rig_anim.json : étapes EXACTES — {"wait_frames": 5}, {"call
 - 18/12/2026 13:48 · ouvrier · rapport : Création de game/scenarios/j2_rig_anim.json avec exactement les 10 étapes du contrat : wait_frames 5, open_testbed, wait_until testbed_ready (timeout 30), hold lift_up 2 s, wait_frames 5, screenshot j2_rig_gimbal, press gear 0,3 s, wait_seconds 2, wait_frames 5, screenshot j2_rig_gear. Le scénario joue en headless avec code 0 (11 s < 120) et produit les deux PNG. Vérification visuelle : j2_rig_gimbal.png montre les jets des propulseurs 1/2 débatés vers le BAS (orientation différente de j2_plasma.png où ils sont neutres) ; j2_rig_gear.png montre le train sorti (pattes déployées) contr
 - 18/12/2026 13:48 · usine · statut en_cours → verification
 - 18/12/2026 13:48 · usine · statut verification → revue
+- 18/12/2026 13:52 · usine · statut revue → termine : fusionné (T-0076#1)
