@@ -1,0 +1,15 @@
+# Alette ventrale droite : plaque rouge pointant vers le bas, inclinée vers l'extérieur.
+# v10 : 5 fentes verticales de dissipateurs (coupe de 1,5 cm dans la paroi) sur la face
+# externe basse (celle orientée vers le bas, visible par-dessous et en diagonale
+# arrière) ; détails fusionnés dans la géométrie de la voleture (aucun objet
+# indépendant). Repère sculta pré-transformation de la plaque : profil en (X,Y)
+# (longueur X 3,2→4,4, hauteur Y 0→−0,70), épaisseur selon Z (±0,05) ; face basse =
+# côté Z négatif. Les fentes sont construites dans ce repère, reçoivent la même
+# chaîne rot|rot|move que la plaque, et sont coupées après le bevel.
+_f1 = box(0.025, 0.54, 0.045, at=(3.695, -0.35, -0.0575))
+_f2 = box(0.025, 0.54, 0.045, at=(3.835, -0.35, -0.0575))
+_f3 = box(0.025, 0.54, 0.045, at=(3.975, -0.35, -0.0575))
+_f4 = box(0.025, 0.54, 0.045, at=(4.115, -0.35, -0.0575))
+_f5 = box(0.025, 0.54, 0.045, at=(4.255, -0.35, -0.0575))
+_fentes = _f1 | add(_f2) | add(_f3) | add(_f4) | add(_f5) | rot(90,0,90) | rot(0,-20,0) | move(0.80,0,-0.75)
+ventrale = extrude2d([(3.2,0),(3.6,-0.70),(4.35,-0.70),(4.40,0)], -0.05, 0.05) | rot(90,0,90) | rot(0,-20,0) | move(0.80,0,-0.75) | bevel(all, 0.02) | cut(_fentes) | mat("ventrale", color=(0.769,0.094,0.094), metallic=0.25, roughness=0.5)

@@ -1,0 +1,24 @@
+# Montage statique v38 : bras de cardan au fuselage (rentre dans la coque) + palier sur l'axe de
+# rotation + cerce d'axe autour du barillet.
+# v38 (AT-27) : détails fusionnés dans la géométrie (AUCUN objet indépendant), saillie 1–2 cm :
+#   - 4 nervures longitudinales du bras transversal (2 dessus + 2 sur les flancs), x 1.92..2.75 ;
+#   - 3 colliers de fixation (axe X, r 0.20) : liaison fuselage x 1.87, liaison aile x 2.33,
+#     liaison palier x 2.80. Tous les détails restent en |x| <= 2.85, hors du volume de
+#     rotation des barillets (bbox propulseur à partir de |x| 2.925) et dans la boîte monde
+#     existante 6.08 x 0.44 x 0.44 (disque des colliers y 0.90..1.30, z 0.08..0.48).
+# Repère sculta : X droite, Y avant (nez −Y), Z haut ; axe de rotation transversal à z 0.28, y 1.10.
+_bras = box(1.45, 0.28, 0.28, at=(2.27, 1.10, 0.28)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_col = cyl(0.22, 0.18, 16, axis=x, at=(2.95, 1.10, 0.28)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+# --- v38 : nervures longitudinales du bras (saillie 2 cm, encastrées 1 cm) ---
+_nv_h1 = box(0.83, 0.05, 0.03, at=(2.335, 1.015, 0.425))
+_nv_h2 = box(0.83, 0.05, 0.03, at=(2.335, 1.185, 0.425))
+_nv_f1 = box(0.83, 0.03, 0.06, at=(2.335, 0.955, 0.28))
+_nv_f2 = box(0.83, 0.03, 0.06, at=(2.335, 1.245, 0.28))
+_nervures = _nv_h1 | add(_nv_h2) | add(_nv_f1) | add(_nv_f2)
+# --- v38 : colliers de fixation (fuselage / aile / palier) ---
+_col_fus = cyl(0.20, 0.09, 20, axis=x, at=(1.87, 1.10, 0.28))
+_col_aile = cyl(0.20, 0.07, 20, axis=x, at=(2.33, 1.10, 0.28))
+_col_pal = cyl(0.20, 0.09, 20, axis=x, at=(2.80, 1.10, 0.28))
+_colliers = _col_fus | add(_col_aile) | add(_col_pal)
+_detail = (_nervures | add(_colliers)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+montage = (_bras | add(_col) | add(_detail)) | mirror(x)

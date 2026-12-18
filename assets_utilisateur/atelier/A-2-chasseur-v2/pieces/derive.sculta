@@ -1,0 +1,22 @@
+# Derive droite : plaque rouge inclinée vers l'extérieur (rotation autour de Y), épaisseur 0.12.
+# Pointe à x ≈ 2.05, z ≈ 1.69 comme sur la vue de face des références.
+# v21 : détail de panneau intégré à la géométrie (fusionné, aucun objet indépendant) :
+#   - ligne de panneau centrale verticale (bande relevée de 1 cm des deux faces),
+#   - rivets le long du bord d'attaque (demi-sphères... cylinders traversants, saillie 1 cm).
+# Repère local après rot(90,0,90) : plaque dans le plan y-z (x = épaisseur ±0.06),
+#   y 3.00→4.45 (avant→arrière), z 0→1.55 (bas→haut). Bord d'attaque = arête (3.0,0)→(3.6,1.55).
+# Les détails sont ajoutés AVANT rot(0,40,0)/move pour rester plaque contre la dérive inclinée.
+
+_base = extrude2d([(3.0,0),(3.60,1.55),(4.35,1.55),(4.45,0)], -0.06, 0.06) | rot(90,0,90) | bevel(all, 0.02)
+
+# Ligne de panneau verticale centrale : bande 4 cm de large, saillie 1 cm de chaque face,
+# séparée des arêtes (z 0.10→1.45) pour ne pas modifier la silhouette.
+_ligne = box(0.14, 0.04, 1.35, at=(0, 3.85, 0.775))
+
+# Rivets le long du bord d'attaque : 7 cylindres traversants r=0.022, saillie 1 cm de chaque face,
+# alignés sur l'arête (3.0,0)→(3.6,1.55), décalés de 7 cm vers l'intérieur de la plaque.
+_rivets = [cyl(0.022, 0.14, axis=x, at=(0, y, z)) for (y, z) in [
+    (3.137, 0.161), (3.221, 0.378), (3.305, 0.595), (3.389, 0.812),
+    (3.473, 1.029), (3.557, 1.246), (3.629, 1.432)]]
+
+derive = ([_base, _ligne] + _rivets) | rot(0,40,0) | move(1.05,0,0.50) | mat("derive", color=(0.80,0.10,0.10), metallic=0.25, roughness=0.5)

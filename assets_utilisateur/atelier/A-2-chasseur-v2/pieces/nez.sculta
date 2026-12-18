@@ -1,0 +1,30 @@
+# Bout de nez turquoise v19 : le segment avant de la coque (mêmes prismes que la coque), coupé à y < −3.90.
+# v19 : détails intégrés à la géométrie (fusionnés, aucune pièce indépendante) —
+#   4 gorges de panneaux coniques (profondeur ~1–1,5 cm) le long de l'axe + blindage à la base
+#   (ensures/amortis en ressassant dans la surface, profondeur 1–2 cm). Silhouette inchangée :
+#   tous les détails sont des COUPES (retraits), aucun élargissement ; face d'appui y=−3.90 pleine.
+_cote = extrude2d([(-4.51,-0.53),(-4.02,-0.10),(-2.79,0.55),(-1.46,0.75),(0.5,0.75),(2.0,0.68),(3.2,0.62),(4.0,0.45),(4.46,0.18),(4.46,-0.50),(3.5,-0.95),(2.5,-1.05),(1.5,-1.10),(0,-1.12),(-1.5,-1.10),(-2.54,-1.06),(-3.14,-0.97),(-4.02,-0.84)], -9, 9) | rot(90,0,90)
+_face = extrude2d([(0,-1.12),(1.3,-0.95),(1.85,-0.40),(1.93,0.10),(1.60,0.45),(0.90,0.72),(0,0.75),(-0.90,0.72),(-1.60,0.45),(-1.93,0.10),(-1.85,-0.40),(-1.3,-0.95)], -9, 9) | rot(90,0,0)
+_haut = extrude2d([(0.40,-4.47),(0.85,-3.90),(1.15,-3.40),(1.43,-2.80),(1.64,-2.30),(1.80,-1.70),(1.93,-1.00),(1.93,0),(1.90,1.00),(1.80,1.60),(1.65,2.20),(1.45,2.80),(1.20,3.30),(0.90,3.80),(0.55,4.20),(0.30,4.45),(-0.30,4.45),(-0.55,4.20),(-0.90,3.80),(-1.20,3.30),(-1.45,2.80),(-1.65,2.20),(-1.80,1.60),(-1.90,1.00),(-1.93,0),(-1.93,-1.00),(-1.80,-1.70),(-1.64,-2.30),(-1.43,-2.80),(-1.15,-3.40),(-0.85,-3.90),(-0.40,-4.47)], -1.3, 0.9)
+_coupe = box(2.4, 0.75, 2.4, at=(0,-4.275,0))
+_nose0 = _cote | intersect(_face) | intersect(_haut) | intersect(_coupe)
+
+# Copies agrandie/réduite du nez autour de son axe (x=0, z≈−0.47) : la peau entre les deux
+# surfaces donne la profondeur de gorge (~1–1,5 cm), sans jamais dépasser la silhouette d'origine.
+_enl = _nose0 | move(0,0,0.47) | scale(1.02,1,1.02) | move(0,0,-0.47)
+_shr = _nose0 | move(0,0,0.47) | scale(0.98,1,0.97) | move(0,0,-0.47)
+
+# 4 anneaux de panneaux coniques espacés le long de l'axe (gorges en tranches minces).
+_g1 = _enl | intersect(box(4, 0.028, 4, at=(0,-4.05,0))) | cut(_shr)
+_g2 = _enl | intersect(box(4, 0.028, 4, at=(0,-4.15,0))) | cut(_shr)
+_g3 = _enl | intersect(box(4, 0.028, 4, at=(0,-4.25,0))) | cut(_shr)
+_g4 = _enl | intersect(box(4, 0.028, 4, at=(0,-4.35,0))) | cut(_shr)
+
+# Blindage de base (côté coque, y≈−3.9) : amortis/ensures en cuts peu profonds autour du
+# pourtour, à 3 cm de la face d'appui (raccord coque/nez préservé, face pleine).
+_b_lat_d = box(0.08, 0.05, 0.14, at=(0.845,-3.96,-0.28)) | mirror(x)
+_b_lat_b = box(0.08, 0.05, 0.14, at=(0.845,-3.96,-0.64)) | mirror(x)
+_b_haut = box(0.26, 0.05, 0.10, at=(0,-3.96,-0.023))
+_b_bas  = box(0.26, 0.05, 0.10, at=(0,-3.96,-0.885))
+
+nez = _nose0 | smooth(20) | bevel(all, 0.04) | cut(_g1) | cut(_g2) | cut(_g3) | cut(_g4) | cut(_b_lat_d) | cut(_b_lat_b) | cut(_b_haut) | cut(_b_bas) | mat("nez", color=(0.09,0.72,0.62), metallic=0.3, roughness=0.4)

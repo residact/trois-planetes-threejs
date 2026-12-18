@@ -1,0 +1,17 @@
+# Verrière v41 : capot facetté (intersection profil de côté × profil de face), galbé sur le dos
+# de la coque. v40→v41 : joint d'étanchéité fusionné en bordure de cadre — gorge reculée
+# (rainure d'environ 9 mm de profondeur maximum, bande de 4 cm) juste au-dessus de l'arête
+# la plus large, obtenue par différence avec une copie rétrécie (échelle 0.9887 autour du
+# point de base (0, −2.425, 0.58)). Boîte monde inchangée (l'arête d'appui z=0.58..0.60
+# n'est pas coupée), panneau de verre intact (la rainure ne touche que les parois
+# latérales, jamais le haut). Repère sculta : Y avant (nez −Y), Z haut.
+_cote = extrude2d([(-3.30,0.58),(-2.95,0.92),(-2.15,0.95),(-1.55,0.58)], -9, 9) | rot(90,0,90)
+_face = extrude2d([(0,0.58),(0.70,0.60),(0.52,0.86),(0,0.95),(-0.52,0.86),(-0.70,0.60)], -9, 9) | rot(90,0,0)
+_base = _cote | intersect(_face) | smooth(20)
+# Copie du capot rétrécie de ~1,1 % autour de la base : sert de fond de la rainure.
+# L'enfoncement horizontal reste ≤ 9,9 mm partout (9,9 mm au nez, ~8 mm sur les flancs).
+_inn = _base | move(0, 2.425, -0.58) | scale(0.9887, 0.9887, 0.9887) | move(0, -2.425, 0.58)
+# Bande horizontale (z 0.602 → 0.642) privée de son cœur : ce qui reste découpe une gorge
+# dans les parois, en bordure de cadre, sans entamer l'arête d'appui ni le verre.
+_joint = box(20, 20, 0.040, at=(0, -2.425, 0.622)) | cut(_inn)
+verriere = _base | cut(_joint) | mat("verre", color=(0.15,0.20,0.28), metallic=0.5, roughness=0.15)

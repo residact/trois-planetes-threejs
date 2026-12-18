@@ -1,0 +1,65 @@
+{
+  "id": "a-2-chasseur-v2",
+  "titre": "chasseur-v2",
+  "kind": "modele",
+  "atelierId": "A-2",
+  "fichier": "assets_utilisateur/bibliotheque/a-2-chasseur-v2/chasseur-v2.glb",
+  "apercu": "assets_utilisateur/bibliotheque/a-2-chasseur-v2/apercu.png",
+  "assemblage": "assets_utilisateur/bibliotheque/a-2-chasseur-v2/assemblage.json",
+  "pieces": [
+    "coque",
+    "nez",
+    "aile",
+    "montage",
+    "derive",
+    "ventrale",
+    "propulseur",
+    "bouche",
+    "train",
+    "verriere"
+  ],
+  "animations": [
+    {
+      "nom": "pivot_360",
+      "mode": "boucle",
+      "duree": 4
+    },
+    {
+      "nom": "flottement",
+      "mode": "parametre",
+      "duree": 6
+    },
+    {
+      "nom": "poussee_plasma",
+      "mode": "parametre",
+      "duree": 1
+    },
+    {
+      "nom": "train_atterrissage",
+      "mode": "parametre",
+      "duree": 1.5
+    }
+  ],
+  "points": [
+    {
+      "id": "attache_plasma_d",
+      "role": "propulsion"
+    },
+    {
+      "id": "attache_plasma_g",
+      "role": "propulsion"
+    },
+    {
+      "id": "attache_plasma_ar_d",
+      "role": "propulsion"
+    },
+    {
+      "id": "attache_plasma_ar_g",
+      "role": "propulsion"
+    }
+  ],
+  "triangles": 59930,
+  "bytes": 24072848,
+  "note": null,
+  "acceptedAt": 1797594399012
+}

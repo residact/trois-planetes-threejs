@@ -1,0 +1,1193 @@
+{
+  "titre": "chasseur-v2",
+  "atelier": "A-2",
+  "fichier": "chasseur-v2.glb",
+  "repere": "glTF : Y en haut, avant en +Z, mètres ; rotations en degrés, ordre XYZ",
+  "pieces": {
+    "coque": {
+      "version": 57,
+      "fichier": "pieces/coque.glb",
+      "source": "pieces/coque.sculta"
+    },
+    "nez": {
+      "version": 51,
+      "fichier": "pieces/nez.glb",
+      "source": "pieces/nez.sculta"
+    },
+    "aile": {
+      "version": 52,
+      "fichier": "pieces/aile.glb",
+      "source": "pieces/aile.sculta"
+    },
+    "montage": {
+      "version": 60,
+      "fichier": "pieces/montage.glb",
+      "source": "pieces/montage.sculta"
+    },
+    "derive": {
+      "version": 54,
+      "fichier": "pieces/derive.glb",
+      "source": "pieces/derive.sculta"
+    },
+    "ventrale": {
+      "version": 55,
+      "fichier": "pieces/ventrale.glb",
+      "source": "pieces/ventrale.sculta"
+    },
+    "propulseur": {
+      "version": 55,
+      "fichier": "pieces/propulseur.glb",
+      "source": "pieces/propulseur.sculta"
+    },
+    "bouche": {
+      "version": 56,
+      "fichier": "pieces/bouche.glb",
+      "source": "pieces/bouche.sculta"
+    },
+    "train": {
+      "version": 58,
+      "fichier": "pieces/train.glb",
+      "source": "pieces/train.sculta"
+    },
+    "verriere": {
+      "version": 59,
+      "fichier": "pieces/verriere.glb",
+      "source": "pieces/verriere.sculta"
+    }
+  },
+  "placements": [
+    {
+      "id": "coque-1",
+      "piece": "coque",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "nez-1",
+      "piece": "nez",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "aile-1",
+      "piece": "aile",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "aile-2",
+      "piece": "aile",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "montage-1",
+      "piece": "montage",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "derive-1",
+      "piece": "derive",
+      "position": [
+        0,
+        0,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "derive-2",
+      "piece": "derive",
+      "position": [
+        0,
+        0,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "ventrale-1",
+      "piece": "ventrale",
+      "position": [
+        0,
+        0,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "ventrale-2",
+      "piece": "ventrale",
+      "position": [
+        0,
+        0,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "propulseur-1",
+      "piece": "propulseur",
+      "position": [
+        3.6,
+        0.28,
+        -1.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "propulseur-2",
+      "piece": "propulseur",
+      "position": [
+        -3.6,
+        0.28,
+        -1.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "bouche-1",
+      "piece": "bouche",
+      "position": [
+        0,
+        0,
+        6.381
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        2.325
+      ]
+    },
+    {
+      "id": "train-1",
+      "piece": "train",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "verriere-1",
+      "piece": "verriere",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "echelle": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "materiaux": {
+    "coque/coque": {
+      "couleur": "#e8e4da",
+      "metal": 0.15,
+      "taille": 5.6,
+      "texture": "textures/146d8dbd-coque_blanc_casse.png",
+      "rugosite": 0.45
+    },
+    "derive/derive": {
+      "metal": 1,
+      "rugosite": 0.36,
+      "taille": 5.616,
+      "texture": "textures/649bfead-metal_sombre_mecanique.png"
+    },
+    "aile/aile": {
+      "couleur": "#f2790f",
+      "metal": 0.35,
+      "rugosite": 0.42,
+      "taille": 3.5,
+      "texture": "textures/08ab2dd8-chasseur-v2_assemblage.png"
+    },
+    "ventrale/ventrale": {
+      "texture": "textures/649bfead-metal_sombre_mecanique.png",
+      "metal": 1,
+      "rugosite": 0.36,
+      "taille": 5.616
+    },
+    "bouche/bouche": {
+      "couleur": "#4a5056",
+      "metal": 0.8,
+      "rugosite": 0.35,
+      "taille": 2,
+      "texture": "textures/649bfead-metal_sombre_mecanique.png"
+    },
+    "train/train": {
+      "metal": 0.65,
+      "rugosite": 0.38,
+      "taille": 2.8,
+      "texture": "textures/649bfead-metal_sombre_mecanique.png"
+    },
+    "train/pneu": {
+      "couleur": "#3e3a38",
+      "metal": 0,
+      "rugosite": 0.9
+    },
+    "verriere/verre": {
+      "couleur": "#ffb54d",
+      "metal": 0,
+      "rugosite": 0.08,
+      "texture": "textures/d73945fc-verriere_ambre.png"
+    },
+    "nez/nez": {
+      "couleur": "#17b89a",
+      "metal": 0.2,
+      "rugosite": 0.4,
+      "taille": 1.2,
+      "texture": "textures/8cc97126-panneaux_coque.png"
+    },
+    "propulseur/derive": {
+      "metal": 1,
+      "rugosite": 0.36,
+      "taille": 0.9,
+      "texture": "textures/649bfead-metal_sombre_mecanique.png"
+    },
+    "montage/train": {
+      "metal": 0.65,
+      "rugosite": 0.38,
+      "taille": 2.8,
+      "texture": "textures/649bfead-metal_sombre_mecanique.png"
+    },
+    "propulseur/train": {
+      "emission": "#865e3c",
+      "metal": 0.05,
+      "rugosite": 0.35,
+      "taille": 0.9,
+      "texture": "textures/649bfead-metal_sombre_mecanique.png"
+    },
+    "propulseur/nacelle": {
+      "metal": 0.15,
+      "rugosite": 0.4,
+      "texture": "textures/146d8dbd-coque_blanc_casse.png",
+      "couleur": "#e8e4da",
+      "taille": 0.7
+    },
+    "propulseur/anneau": {
+      "couleur": "#f2790f",
+      "texture": "textures/d0ff1a80-blindage_orange.png",
+      "metal": 0.35,
+      "rugosite": 0.42,
+      "taille": 0.5
+    },
+    "propulseur/bouche": {
+      "texture": "textures/146d8dbd-coque_blanc_casse.png",
+      "couleur": "#e8e4da",
+      "taille": 0.7
+    },
+    "propulseur/flamme": {
+      "texture": "textures/146d8dbd-coque_blanc_casse.png",
+      "taille": 0.7
+    },
+    "propulseur/panneau": {
+      "metal": 0.5,
+      "rugosite": 0.45,
+      "taille": 0.35,
+      "texture": "textures/8cc97126-panneaux_coque.png"
+    }
+  },
+  "animations": [
+    {
+      "id": "pivoter",
+      "nom": "pivot_360",
+      "mode": "boucle",
+      "duree": 4,
+      "lissage": "linear",
+      "description": "les propulseurs pivotent à 360° dans leur cardan logé dans l'aile (palier transversal)",
+      "pistes": [
+        {
+          "cible": "propulseur-1",
+          "pivot": [
+            3.6,
+            0.28,
+            -1.1
+          ],
+          "cles": [
+            {
+              "t": 0,
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "rotation": [
+                360,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "propulseur-2",
+          "pivot": [
+            -3.6,
+            0.28,
+            -1.1
+          ],
+          "cles": [
+            {
+              "t": 0,
+              "rotation": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "rotation": [
+                -360,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flottement",
+      "nom": "flottement",
+      "mode": "parametre",
+      "duree": 6,
+      "lissage": "smooth",
+      "description": "flottement doux du vaisseau entier en vol : léger balancement vertical en boucle",
+      "pistes": [
+        {
+          "cible": "coque-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "nez-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "aile-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "aile-2",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "montage-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "derive-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "derive-2",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "ventrale-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "ventrale-2",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "propulseur-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "propulseur-2",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "bouche-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "train-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "verriere-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 0.5,
+              "position": [
+                0,
+                0.07,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poussee_plasma",
+      "nom": "poussee_plasma",
+      "mode": "parametre",
+      "duree": 1,
+      "lissage": "smooth",
+      "description": "Poussée plasma : t = poussée du jeu (0 moteur éteint, 0.5 poussée normale, 1.0 BOOST). Quatre cibles : jets d'aile (effet_plasma_d/g) et jets arrière des tuyères de bouche-1 (effet_plasma_ar_d/g). Le jet s'allonge uniquement vers l'arrière",
+      "pistes": [
+        {
+          "cible": "effet_plasma_d",
+          "cles": [
+            {
+              "t": 0,
+              "echelle": [
+                1,
+                1,
+                0.001
+              ],
+              "visible": false
+            },
+            {
+              "t": 0.5,
+              "echelle": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "t": 1,
+              "echelle": [
+                1,
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "effet_plasma_g",
+          "cles": [
+            {
+              "t": 0,
+              "echelle": [
+                1,
+                1,
+                0.001
+              ],
+              "visible": false
+            },
+            {
+              "t": 0.5,
+              "echelle": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "t": 1,
+              "echelle": [
+                1,
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "effet_plasma_ar_d",
+          "cles": [
+            {
+              "t": 0,
+              "echelle": [
+                1,
+                1,
+                0.001
+              ],
+              "visible": false
+            },
+            {
+              "t": 0.5,
+              "echelle": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "t": 1,
+              "echelle": [
+                1,
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "cible": "effet_plasma_ar_g",
+          "cles": [
+            {
+              "t": 0,
+              "echelle": [
+                1,
+                1,
+                0.001
+              ],
+              "visible": false
+            },
+            {
+              "t": 0.5,
+              "echelle": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "t": 1,
+              "echelle": [
+                1,
+                1,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train_atterrissage",
+      "nom": "train_atterrissage",
+      "mode": "parametre",
+      "duree": 1.5,
+      "lissage": "smooth",
+      "description": "Sortie/rangement du train d'atterrissage : paramètre piloté par le jeu (0 = train sorti au sol, roues en bas ; 1 = train rentré à +0.85 m dans la soute). Interpolation réversible sortie/rentrement.",
+      "pistes": [
+        {
+          "cible": "train-1",
+          "cles": [
+            {
+              "t": 0,
+              "position": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "t": 1,
+              "position": [
+                0,
+                0.85,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "attache_plasma_d",
+      "parent": "propulseur-1",
+      "position": [
+        3.6,
+        0.28,
+        -2
+      ],
+      "role": "propulsion"
+    },
+    {
+      "id": "attache_plasma_g",
+      "parent": "propulseur-2",
+      "position": [
+        -3.6,
+        0.28,
+        -2
+      ],
+      "role": "propulsion"
+    },
+    {
+      "id": "attache_plasma_ar_d",
+      "parent": "bouche-1",
+      "position": [
+        0.72,
+        0.05,
+        -5.128
+      ],
+      "role": "propulsion"
+    },
+    {
+      "id": "attache_plasma_ar_g",
+      "parent": "bouche-1",
+      "position": [
+        -0.72,
+        0.05,
+        -5.128
+      ],
+      "role": "propulsion"
+    }
+  ],
+  "effets": [
+    {
+      "id": "effet_plasma_d",
+      "forme": "cone",
+      "parent": "attache_plasma_d",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        0.35,
+        0.35,
+        3.6
+      ],
+      "ancre": "base_avant",
+      "couleur": "#ff7a00",
+      "couleurFin": "#1a5fb4",
+      "opacite": 1
+    },
+    {
+      "id": "effet_plasma_g",
+      "forme": "cone",
+      "parent": "attache_plasma_g",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        0.35,
+        0.35,
+        3.6
+      ],
+      "ancre": "base_avant",
+      "couleur": "#ff7a00",
+      "couleurFin": "#00f0ff"
+    },
+    {
+      "id": "effet_plasma_ar_d",
+      "forme": "cone",
+      "parent": "attache_plasma_ar_d",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        0.5,
+        0.5,
+        3.6
+      ],
+      "ancre": "base_avant",
+      "couleur": "#ff7a00",
+      "couleurFin": "#00f0ff",
+      "opacite": 0.85
+    },
+    {
+      "id": "effet_plasma_ar_g",
+      "forme": "cone",
+      "parent": "attache_plasma_ar_g",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        0.5,
+        0.5,
+        3.6
+      ],
+      "ancre": "base_avant",
+      "couleur": "#ff7a00",
+      "couleurFin": "#00f0ff",
+      "opacite": 0.85
+    }
+  ]
+}

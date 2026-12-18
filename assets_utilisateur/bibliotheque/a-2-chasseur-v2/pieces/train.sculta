@@ -1,0 +1,36 @@
+# Train v50 : v49 + vérins hydrauliques intégrés (2 par bras, ±Y) + moyeux + clavettes de fourche.
+# Vérins : corps Ø5,6 cm foncé, bielle chrome Ø4 cm, gland Ø7,2 cm (profile 1,5 cm), rotules noyées
+# dans le manchon (en haut) et l'essieu (en bas) — aucun élément flottant, tout fusionné (add/mirror).
+# Enveloppe conservée : z ∈ [−1.69, −0.91], |y| ≤ 0.385, |x| ≤ 0.22 par bras → boîte monde
+# 3.44 × 0.78 × 5.37 inchangée et course +0.85 m du clip sans nouvelle collision (le vérin reste
+# sous la bande z [−0.45, −0.29] de l'aile en position haute : max local −1.33 → −0.48 haut).
+# Repère sculta : sol à z −1.69.
+_hous = cyl(0.16, 0.22, 16, axis=z, at=(0,0,-1.02)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_dome = sphere(0.14, segs=16, at=(0,0,-1.10)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_flange = torus(R=0.18, r=0.04, segs=16, rings=10, at=(0,0,-1.08)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_pist = cyl(0.085, 0.45, 16, axis=z, at=(0,0,-1.25)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_sleev = cyl(0.115, 0.30, 16, axis=z, at=(0,0,-1.42)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_run = cyl(0.075, 0.62, 16, axis=y, at=(0,0,-1.615)) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_cap1 = sphere(0.075, segs=12, at=(0,0.31,-1.615)) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_cap2 = sphere(0.075, segs=12, at=(0,-0.31,-1.615)) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_plat = box(0.26, 0.46, 0.07, at=(0,0,-1.545)) | bevel(all, 0.02) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_brac = tube([(0,-0.12,-1.45),(0,0.10,-1.585)], r=0.035) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+# --- v50 : vérin hydraulique (côté +Y, angle −35,1° autour de X : axe (0,−0.575,+0.818)) ---
+_jvis = sphere(0.030, segs=8, at=(0,0.105,-1.36)) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_jcorps = cyl(0.028, 0.11, 12, rot=(-35.1,0,0), at=(0,0.142,-1.413)) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_jcol = cyl(0.036, 0.015, 12, rot=(-35.1,0,0), at=(0,0.171,-1.454)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_jbiel = cyl(0.020, 0.11, 12, rot=(-35.1,0,0), at=(0,0.203,-1.499)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_jrot = sphere(0.028, segs=8, at=(0,0.235,-1.545)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_jack = _jvis | add(_jcorps) | add(_jcol) | add(_jbiel) | add(_jrot) | mirror(y)
+# --- v50 : moyeu + bouchon d'essieu (côté +Y, dans l'enveloppe |y| ≤ 0.385) ---
+_moyeu = cyl(0.058, 0.024, 16, axis=y, at=(0,0.360,-1.615)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_mbol = cyl(0.028, 0.014, 10, axis=y, at=(0,0.377,-1.615)) | mat("pneu", color=(0.25,0.25,0.27), metallic=0.2, roughness=0.7)
+_hubs = (_moyeu | add(_mbol)) | mirror(y)
+# --- v50 : clavettes de fourche aux deux pivots de la bielle ---
+_lug1 = cyl(0.025, 0.06, 10, axis=x, at=(0,-0.12,-1.45)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_lug2 = cyl(0.025, 0.06, 10, axis=x, at=(0,0.10,-1.585)) | mat("train", color=(0.75,0.77,0.80), metallic=0.6, roughness=0.4)
+_gear = _hous | add(_dome) | add(_flange) | add(_pist) | add(_sleev) | add(_run) | add(_cap1) | add(_cap2) | add(_plat) | add(_brac) | add(_jack) | add(_hubs) | add(_lug1) | add(_lug2)
+_g_av = _gear | move(0,-2.70,0)
+_g_md = _gear | move(1.50,1.90,0)
+_g_bg = _gear | move(-1.50,1.90,0)
+train = _g_av | add(_g_md) | add(_g_bg)

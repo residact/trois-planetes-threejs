@@ -1,0 +1,21 @@
+# Bouches v51 : cloche pleine nervurée + embout évasé + noyau émissif saillant à la sortie.
+# v50→v51 : détails fusionnés de la bouche postérieure — nervures du diffuseur arrière
+# (nervures radiales sur la face arrière + ailettes longitudinales sur la cloche),
+# marges de tuyères saillantes autour des ancres attache_plasma_ar_d/g (monde ±0,72 X ; Y 0,05 ; Z −5,128).
+# CONTRAINTE respectée : aucune saillie derrière le plan de l'ancre (sculta y = 4,95) → cône de sortie vide.
+# Boîte monde inchangée : 2,56 × 1,12 × 1,994 m. Palette : corps #4a5056, noyau flamme (existant).
+# Repère sculta : Y avant (queue à +Y), miroir x.
+_corps = cyl(0.50, 0.70, 24, axis=y, at=(0.72,4.45,0.05))
+_embout = cone(0.50, 0.56, 0.12, segs=24, axis=y, at=(0.72,4.80,0.05))
+_r1 = torus(R=0.52, r=0.035, segs=20, rings=10) | rot(90,0,0) | move(0.72,4.50,0.05)
+_r2 = torus(R=0.52, r=0.035, segs=20, rings=10) | rot(90,0,0) | move(0.72,4.65,0.05)
+_flange = torus(R=0.50, r=0.05, segs=20, rings=10) | rot(90,0,0) | move(0.72,4.14,0.05)
+# v51 — marges de tuyères : bord extérieur saillant (affleuré au bord de l'embout) + bague intérieure autour du noyau.
+_marge_ext = pipe(0.56, 0.47, 0.03, segs=32, axis=y, at=(0.72,4.863,0.05))
+_marge_int = pipe(0.365, 0.31, 0.028, segs=24, axis=y, at=(0.72,4.86,0.05))
+# v51 — nervures du diffuseur arrière : 12 nervures radiales sur la face arrière (entre les marges)
+# + 8 ailettes longitudinales sur la cloche postérieure (visibles des vues arrière et dessous).
+_nervures = box(0.09, 0.012, 0.018, at=(0.43,4.866,0)) | radial(12, axis=y) | move(0.72,0,0.05)
+_ailettes = box(0.024, 0.30, 0.02, at=(0.50,4.60,0)) | radial(8, axis=y) | move(0.72,0,0.05)
+_plug = cyl(0.30, 0.10, 24, axis=y, at=(0.72,4.90,0.05)) | mat("flamme", color=(1.0,0.45,0.10), emissive=(1.0,0.40,0.08), roughness=0.6)
+bouche = (_corps | add(_embout) | add(_r1) | add(_r2) | add(_flange) | add(_marge_ext) | add(_marge_int) | add(_nervures) | add(_ailettes) | mat("bouche", color=(0.290,0.314,0.337), metallic=0.7, roughness=0.4)) | add(_plug) | mirror(x)
