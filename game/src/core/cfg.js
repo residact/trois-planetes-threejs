@@ -530,6 +530,7 @@ export const Cfg = Object.freeze({
     }),
 
     /** Animations du vaisseau chasseur-v2 (T-0061/T-0066) : clips glTF, paramètres et constantes de gimbal.
+     * Le plasma rampe à PLASMA_RATE, le gimbal à GIMBAL_RATE (rampe linéaire saturée à la cible, T-0079).
      * Mapping (t = poussée du jeu ; jet = −direction de poussée commandée) :
      * 1. CLIP_PLASMA paramétré par t : 0 = moteur éteint, T_NORMAL = poussée normale, T_BOOST = BOOST.
      * 2. Gimbal des nœuds propulseurs (PAS CLIP_PIVOT, boucle 360° incompatible avec un pointage), orienté à
@@ -540,7 +541,8 @@ export const Cfg = Object.freeze({
      * 5. CLIP_PIVOT (pivot_360) réservé, non pointé. */
     /** @type {{CLIP_PLASMA: string, CLIP_FLOAT: string, CLIP_GEAR: string, CLIP_PIVOT: string,
      *   T_OFF: number, T_NORMAL: number, T_BOOST: number, GEAR_DOWN: number, GEAR_UP: number,
-     *   GIMBAL_MAX: number, GIMBAL_BRAKE_YAW: number, GIMBAL_RATE: number, FLOAT_SPEED: number}} */
+     *   GIMBAL_MAX: number, GIMBAL_BRAKE_YAW: number, GIMBAL_RATE: number, FLOAT_SPEED: number,
+     *   PLASMA_RATE: number}} */
     ANIM: Object.freeze({
       CLIP_PLASMA: "poussee_plasma",
       CLIP_FLOAT: "flottement",
@@ -560,6 +562,9 @@ export const Cfg = Object.freeze({
       GIMBAL_RATE: 3,
       /** Échelle de temps du flottement en vol (0 sinon). */
       FLOAT_SPEED: 1,
+      /** Rampe du plasma vers sa cible (0 / 0.5 / 1) : delta = PLASMA_RATE × dt ; 0 → 1 en 0,5 s,
+       * 0 → 0.5 en 0,25 s. */
+      PLASMA_RATE: 2,
     }),
   }),
 
