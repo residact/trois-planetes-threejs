@@ -3,7 +3,9 @@
 // du CONTRAT (Cfg.Testbed), jamais recalculées avec le code testé.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import { Cfg } from "../../src/core/cfg.js";
 import { Testbed } from "../../src/testbed/testbed.js";
@@ -161,4 +163,14 @@ test("build() → Group « Testbed » avec le maillage du terrain et la dalle de
   assert.equal(runwayGeometry.parameters.depth, T.RUNWAY_LENGTH);
   assert.equal(runwayGeometry.parameters.height, T.RUNWAY_THICKNESS);
   assert.equal(runway.position.y, T.RUNWAY_THICKNESS / 2);
+});
+
+test("testbed.js enregistre « testbed_ready » et ne contient plus « terrain_ready » (T-0074)", () => {
+  const sourcePath = fileURLToPath(new URL("../../src/testbed/testbed.js", import.meta.url));
+  const source = readFileSync(sourcePath, "utf8");
+  /** @param {string} needle */
+  const countOf = (needle) => source.split(needle).length - 1;
+  assert.ok(countOf("testbed_ready") >= 1, "testbed.js doit enregistrer la commande « testbed_ready »");
+  assert.match(source, /registerCommand\("testbed_ready", \(\) => true\)/);
+  assert.equal(countOf("terrain_ready"), 0, "testbed.js ne doit plus écraser la commande monde « terrain_ready »");
 });
