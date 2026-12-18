@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-18T12:02:51Z
-updated: 2026-12-18T12:05:13Z
+updated: 2026-12-18T12:07:00Z
 ---
 
 ## Contexte
@@ -56,3 +56,4 @@ game/src/core/assets.js : preloadAll / preloadAsync stockent, à côté du Group
 - 18/12/2026 13:04 · usine · statut verification → revue
 - 18/12/2026 13:05 · usine · réserves non bloquantes transmises au pilote (2)
 - 18/12/2026 13:05 · usine · statut revue → termine : fusionné (T-0069#1)
+- 18/12/2026 13:07 · pilote · Réserves non bloquantes traitées : assets.test.js = 350 lignes > 300 (contrainte du ticket, contradictoire : base à la limite exacte + 50 lignes exigées + tests existants intouchables). Correctif créé : T-0071 (3 fichiers : helpers extraits dans game/tests/helpers/assets_test_helpers.js — installFakeXhr/buildValidGlb/captureWarnings en copie textuelle ; tests getAnimations déplacés dans game/tests/unit/assets_clips.test.js ; assets.test.js importe les helpers et repasse ≤ 300 ; total de tests inchangé). player_ship_asset.test.js et game/src non touchés. T-0069 reste livré tel quel.
