@@ -1,0 +1,11 @@
+{
+  "name": "j2_brake",
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "open_testbed"},
+    {"wait_until": "testbed_ready", "equals": true, "timeout": 30},
+    {"call": "hold", "args": ["thrust_back", 3]},
+    {"wait_frames": 5},
+    {"screenshot": "j2_brake"}
+  ]
+}

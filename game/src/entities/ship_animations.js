@@ -28,12 +28,12 @@ function approach(valeur, cible, pasMax) {
 }
 
 /**
- * Borne un angle dans [−GIMBAL_MAX, +GIMBAL_MAX].
+ * Borne un angle dans [−max, +max].
  * @param {number} angle radians
+ * @param {number} max amplitude maximale (rad)
  * @returns {number} radians bornés
  */
-function borner(angle) {
-  const max = Cfg.Ship.ANIM.GIMBAL_MAX;
+function borner(angle, max) {
   return Math.min(max, Math.max(-max, angle));
 }
 
@@ -42,8 +42,8 @@ function borner(angle) {
  * f = poussée avant, l = lift (∈ [−1,1]) ; plasma : !vivant ou poussée inactive → Cfg.Ship.ANIM.T_OFF,
  * sinon boost ? T_BOOST : T_NORMAL ; gear : gearDown ? GEAR_DOWN : GEAR_UP ; floatSpeed : vivant et non posé ?
  * FLOAT_SPEED : 0 ; cible pitch = l > 0.05 ? +GIMBAL_MAX : (l < −0.05 ? −GIMBAL_MAX : 0) ;
- * cible yaw = f < −0.05 ? +GIMBAL_MAX : 0 ; pitch/yaw courant se rapproche de la cible de GIMBAL_RATE × dt
- * (borné).
+ * cible yaw = f < −0.05 ? +GIMBAL_BRAKE_YAW (π, jet avant) : 0 ; pitch/yaw courant se rapproche de la cible
+ * de GIMBAL_RATE × dt (pitch borné à ±GIMBAL_MAX).
  * @param {ShipAnimOut} out réutilisé
  * @param {{alive: boolean, landed: boolean, gearDown: boolean}} state
  * @param {{forward: number, lift: number}} commands
@@ -64,10 +64,10 @@ export function computeShipAnim(out, state, commands, boost, dt) {
     const ciblePitch = commands.lift > SEUIL_COMMANDE_MORTE ? anim.GIMBAL_MAX
       : commands.lift < -SEUIL_COMMANDE_MORTE ? -anim.GIMBAL_MAX
         : 0;
-    const cibleYaw = commands.forward < -SEUIL_COMMANDE_MORTE ? anim.GIMBAL_MAX : 0;
+    const cibleYaw = commands.forward < -SEUIL_COMMANDE_MORTE ? anim.GIMBAL_BRAKE_YAW : 0;
     const pasMax = anim.GIMBAL_RATE * dt;
-    out.gimbalPitch = borner(approach(out.gimbalPitch, ciblePitch, pasMax));
-    out.gimbalYaw = borner(approach(out.gimbalYaw, cibleYaw, pasMax));
+    out.gimbalPitch = borner(approach(out.gimbalPitch, ciblePitch, pasMax), anim.GIMBAL_MAX);
+    out.gimbalYaw = borner(approach(out.gimbalYaw, cibleYaw, pasMax), anim.GIMBAL_BRAKE_YAW);
   }
   return out;
 }
