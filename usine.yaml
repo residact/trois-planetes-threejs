@@ -26,8 +26,12 @@ models:
   roles:
     pilote: { model: Qwen4-35B-A3B, thinking: xhigh }
     concepteur: { model: Qwen4-35B-A3B, thinking: xhigh }
-    ouvrier: { model: Qwen4-35B-A3B, thinking: medium }
-    relecteur: { model: Qwen4-35B-A3B, thinking: medium }
+    ouvrier: { model: Qwen4-35B-A3B, thinking: xhigh }
+    relecteur: { model: Qwen4-35B-A3B, thinking: xhigh }
+    atelier:
+      model: Qwen4-35B-A3B
+      provider: local
+      thinking: xhigh
   pilot_compact_at: 300000
 
 factory:
