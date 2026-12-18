@@ -1,7 +1,7 @@
 ---
 id: T-0070
 title: Intégration rig vaisseau dans main.js/testbed + scénario capture j2_plasma
-status: en_cours
+status: termine
 type: integration
 priority: 2
 milestone: M1
@@ -17,9 +17,9 @@ thinking: null
 captures:
   - game/scenarios/j2_plasma.json
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-18T12:03:28Z
-updated: 2026-12-18T12:24:09Z
+updated: 2026-12-18T12:40:56Z
 ---
 
 ## Contexte
@@ -74,3 +74,8 @@ game/src/main.js et game/src/testbed/testbed.js : les lignes d'instanciation du 
 - 18/12/2026 13:19 · pilote · statut bloque → pret : Relance : la dépendance T-0068 (ship_rig.js) est fusionnée (10 tests, createShipRig(gltfScene, animations)) ; T-0067 et T-0069 l'étaient déjà. Corps réécrit intégralement lors du déblocage précédent. Relance en pret.
 - 18/12/2026 13:19 · usine · statut pret → en_cours : tentative 1/3
 - 18/12/2026 13:24 · pilote · Vérification pilote (remontée humaine du blocage 13:04, déjà arbitré) : causes racine confirmées et résolues — (1) l'usine a distribué T-0070 avant la fusion de ses dépendances (gate de dépendances laxiste) ; (2) erreur de création de ma part : corps placeholder « x » et comportement tronqué → l'ouvrier a refusé de fabriquer (raisonnable). Corps réécrit intégralement le 13:05 ; relance le 13:19 après fusion de T-0068. État actuel vérifié dans le dépôt principal : game/src/entities/ship_animations.js ET ship_rig.js présents ; Assets.getAnimations présent (game/src/core/assets.js:184). Périmètre
+- 18/12/2026 13:35 · ouvrier · rapport : Câblage du rig vaisseau dans la boucle : main.js (mode monde, stepWorld) et testbed.js (stepTestbed) remplacent l'instanciation existante par Assets.instantiateModel + createShipRig(shipGroup, Assets.getAnimations("chasseur_v2")), puis chaque pas hors pause appelle computeShipAnim (plasma/gear/flottement/gimbal depuis les actions thrust_forward/thrust_back, lift_up−lift_down, boost) followed by rig.update(dt, animOut) avec shipAnimOut et l'adaptateur état+commandes préalloués au niveau module (aucune allocation par pas). En pause (readFlightFronts faux), ni computeShipAnim ni rig.upd
+- 18/12/2026 13:35 · usine · statut en_cours → verification
+- 18/12/2026 13:35 · usine · statut verification → revue
+- 18/12/2026 13:39 · usine · réserves non bloquantes transmises au pilote (3)
+- 18/12/2026 13:40 · usine · statut revue → termine : fusionné (T-0070#1)
