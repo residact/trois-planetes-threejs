@@ -165,7 +165,7 @@ test("build() → Group « Testbed » avec le maillage du terrain et la dalle de
   assert.equal(runway.position.y, T.RUNWAY_THICKNESS / 2);
 });
 
-test("testbed.js enregistre « testbed_ready » et ne contient plus « terrain_ready » (T-0074)", () => {
+test("testbed.js enregistre « testbed_ready » et ne contient plus « terrain_ready » (T-0075)", () => {
   const sourcePath = fileURLToPath(new URL("../../src/testbed/testbed.js", import.meta.url));
   const source = readFileSync(sourcePath, "utf8");
   /** @param {string} needle */

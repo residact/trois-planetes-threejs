@@ -1,7 +1,7 @@
 ---
 id: T-0075
 title: "Testbed : renommer l'enregistrement « terrain_ready » en « testbed_ready »"
-status: pret
+status: termine
 type: correctif
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-18T12:42:21Z
-updated: 2026-12-18T12:42:21Z
+updated: 2026-12-18T12:48:32Z
 ---
 
 ## Contexte
@@ -55,3 +55,9 @@ game/src/testbed/testbed.js : la commande enregistrée par openTestbed s'appelle
 
 ## Journal
 - 18/12/2026 13:42 · pilote · ticket créé
+- 18/12/2026 13:44 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 13:46 · pilote · DOUBLON de T-0074 (copie exacte du renommage « terrain_ready » → « testbed_ready », déjà livré et fusionné à 13:44 via T-0074, run_check 352). Erreur de création pilote : le ticket scénario capture j2_rig_anim avait été refusé à la création (dépendance T-0075 inexistante à ce moment) et ma recréation a reproduit le ticket de renommage au lieu du scénario. Le scénario capture est désormais créé en T-0076 (dépendances T-0070 + T-0074). Tentative d'abandon refusée (ticket en_cours dans l'usine) : attendre la fin du run, puis abandonner ; si l'ouvrier fusionne un doublon de test statique (testbed.
+- 18/12/2026 13:46 · ouvrier · rapport : Renommage de l'enregistrement de debug du banc d'essai : testbed.js enregistre « testbed_ready » (registerCommand("testbed_ready", () => true)) et ne contient plus « terrain_ready » (grep : 0 occurrence), donc la commande monde « terrain_ready » (debug_commands.js) n'est plus écrasée. j2_plasma.json attend désormais « testbed_ready » (timeout 30 inchangé) ; les 7 autres scénarios gardent « terrain_ready » (mode monde). Test statique ajouté dans testbed.test.js (lecture du source, comptage d'occurrences + regex sur l'enregistrement). Vérifications : node --test testbed.test.js vert (1
+- 18/12/2026 13:46 · usine · statut en_cours → verification
+- 18/12/2026 13:47 · usine · statut verification → revue
+- 18/12/2026 13:48 · usine · statut revue → termine : fusionné (T-0075#1)
