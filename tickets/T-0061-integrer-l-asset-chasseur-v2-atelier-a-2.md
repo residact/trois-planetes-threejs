@@ -1,7 +1,7 @@
 ---
 id: T-0061
 title: Intégrer l'asset « chasseur-v2 » (atelier A-2)
-status: en_cours
+status: termine
 type: integration
 priority: 2
 milestone: null
@@ -17,12 +17,12 @@ files:
 parent: null
 thinking: null
 captures:
-  - j1_spawn
-  - testbed_fly
+  - game/scenarios/j1_spawn.json
+  - game/scenarios/testbed_fly.json
 attempts: 2
-assignee: ouvrier
+assignee: null
 created: 2026-12-18T11:46:39Z
-updated: 2026-12-18T11:50:34Z
+updated: 2026-12-18T11:53:24Z
 ---
 
 ## Contexte
@@ -75,3 +75,11 @@ Copie binaire : cp assets_utilisateur/atelier/A-2-chasseur-v2/chasseur-v2.glb ga
 - 18/12/2026 12:50 · usine · statut en_cours → verification
 - 18/12/2026 12:50 · usine · statut verification → pret : tentative 1 en échec : Contrôle « Captures des scénarios du ticket » en échec.
 - 18/12/2026 12:50 · usine · statut pret → en_cours : tentative 2/3
+- 18/12/2026 12:51 · ouvrier · rapport : Tout le contrat du ticket est en place et vérifié : (1) copie octet à octet du .glb validé (cmp OK, 24 072 848 octets des deux côtés) vers game/assets/models/chasseur_v2.glb ; (2) MODELS = ["player_ship", "chasseur_v2"] dans assets.js ; (3) les deux sites d'instanciation (main.js:86-87, testbed.js:174-175) basculés vers instantiateModel("chasseur_v2") avec le repli placeholder + échelle COLLISION_BOX.x/2 inchangé ; (4) node --test sur assets.test.js et player_ship_asset.test.js : 20/20 verts sans toucher aux fichiers de test ; run_check OK (318 tests) ; (5) captures vérifiées via thr
+- 18/12/2026 12:51 · usine · statut en_cours → bloque : bloqué par l'ouvrier : Le gate « Captures des scénarios du ticket » (tools/screens.sh --out {out} {captures}) passe les valeurs du champ captures: du ticket tels quels (usine factory.ts:1893) ; le ticket T-0061 liste des noms nus « j1_spawn » et « testbed_fly », mais tools/web/scenario.mjs (identique au gabarit usine) résout chaque argument en chemin sous game/ (rel = argument amputé du préfixe « game/ », puis existsSync(game/<rel>)) — d'où « ✘ j1_spawn : échec (code 1) scénario introuvable : j1_spawn ». Erreurs exactes : « scénario introuvable : j1_spawn » et « scén
+- 18/12/2026 12:52 · pilote · statut bloque → pret : Déblocage : le gate « Captures des scénarios du ticket » passe les valeurs du champ captures tels quels à tools/screens.sh ; le nom nu « j1_spawn » / « testbed_fly » n'est pas résolu (scenario.mjs attend un chemin sous game/). Champs captures corrigés en chemins complets « game/scenarios/j1_spawn.json » et « game/scenarios/testbed_fly.json » (format de T-0024/T-0025/T-0040). Le travail de l'ouvrier était déjà conforme (scénarios passants en code 0 avec chemin complet, chasseur-v2 visible, run_check OK) ; aucune section de corps modifiée.
+- 18/12/2026 12:52 · usine · statut pret → en_cours : tentative 2/3
+- 18/12/2026 12:52 · ouvrier · rapport : Intégration de l'asset « chasseur-v2 » (atelier A-2) comme vaisseau principal. Copie octet à octet de assets_utilisateur/atelier/A-2-chasseur-v2/chasseur-v2.glb vers game/assets/models/chasseur_v2.glb (wc -c identiques : 24 072 848). Ajout de "chasseur_v2" à MODELS dans game/src/core/assets.js (player_ship conservé, liste gelée). Bascuule des DEUX sites d'instanciation (main.js monde + testbed.js banc d'essai) vers instantiateModel("chasseur_v2") avec repli placeholder + échelle COLLISION_BOX.x/2 inchangé. Captures j1_spawn et testbed_fly vérifiées : silhouette du chasseur-v2 visible
+- 18/12/2026 12:52 · usine · statut en_cours → verification
+- 18/12/2026 12:53 · usine · statut verification → revue
+- 18/12/2026 12:53 · usine · statut revue → termine : fusionné (T-0061#2)
