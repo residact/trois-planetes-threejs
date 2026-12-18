@@ -83,8 +83,8 @@ export function createGame(canvas) {
   // Le modèle du vaisseau est chargé par Assets ; s'il est absent (XHR synchrone refusé), le Group de
   // remplacement (sphère de 1 m) est agrandi à Cfg.Ship.COLLISION_BOX.x pour rester visible (même repli que
   // le banc d'essai).
-  const shipModel = Assets.instantiateModel("player_ship");
-  if (!Assets.hasModel("player_ship")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
+  const shipModel = Assets.instantiateModel("chasseur_v2");
+  if (!Assets.hasModel("chasseur_v2")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
   player.add(shipModel);
   scene.add(player);
   chaseCamera = new ChaseCamera(camera);

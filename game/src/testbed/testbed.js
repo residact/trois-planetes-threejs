@@ -171,8 +171,8 @@ export function openTestbed(game) {
   // Le modèle du vaisseau est chargé par Assets ; s'il est absent (préchargement non abouti en headless),
   // le Group de remplacement (sphère de 1 m de rayon) est agrandi à la longueur du vaisseau
   // (Cfg.Ship.COLLISION_BOX.x) pour rester visible dans les captures du banc.
-  const shipModel = Assets.instantiateModel("player_ship");
-  if (!Assets.hasModel("player_ship")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
+  const shipModel = Assets.instantiateModel("chasseur_v2");
+  if (!Assets.hasModel("chasseur_v2")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
   player.add(shipModel);
   game.scene.add(player);
   chaseCamera = new ChaseCamera(game.camera);
