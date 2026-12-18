@@ -1,7 +1,7 @@
 ---
 id: T-0083
 title: "Contrat cfg : extraire cfg_base.js (Resources→Combat) et cfg_meta.js (Keys→Hud) — façade finale"
-status: pret
+status: termine
 type: contrat
 priority: 2
 milestone: M1
@@ -15,10 +15,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-18T16:20:31Z
-updated: 2026-12-18T16:20:31Z
+updated: 2026-12-18T16:22:56Z
 ---
 
 ## Contexte
@@ -55,3 +55,9 @@ game/src/core/cfg_base.js : exporte les namespaces FROZEN déplacés tels quels 
 
 ## Journal
 - 18/12/2026 17:20 · pilote · ticket créé
+- 18/12/2026 17:21 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 17:22 · ouvrier · rapport : Lot C du découpage de cfg.js terminé : créé game/src/core/cfg_base.js (11 namespaces Resources, Mining, Upgrades, Shield, Base, EnemyBase, Defenses, Turret, Enemy, Death, Combat — 300 lignes) et game/src/core/cfg_meta.js (Keys, Spawn, Testbed, Messages, Perf, World, Hud — 117 lignes), en déplaçant les blocs TELS QUELS (mêmes valeurs, commentaires et objets gelés). cfg.js devient la façade finale (73 lignes, sous le `eslint-disable max-lines` retiré) : elle importe les 6 modules (A, B, C) et ré-assemble Cfg avec les 43 clés existantes, sans redéfinir aucun namespace en dur. Vérifié :
+- 18/12/2026 17:22 · usine · statut en_cours → verification
+- 18/12/2026 17:22 · usine · statut verification → revue
+- 18/12/2026 17:22 · usine · réserves non bloquantes transmises au pilote (1)
+- 18/12/2026 17:22 · usine · statut revue → termine : fusionné (T-0083#1)

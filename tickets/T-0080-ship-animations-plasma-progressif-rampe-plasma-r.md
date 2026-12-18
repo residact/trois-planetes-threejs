@@ -19,7 +19,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-18T13:58:31Z
-updated: 2026-12-18T16:20:21Z
+updated: 2026-12-18T16:21:30Z
 ---
 
 ## Contexte
@@ -65,3 +65,4 @@ game/src/entities/ship_animations.js : dans computeShipAnim, la cible plasma res
 - 18/12/2026 17:19 · usine · statut verification → revue
 - 18/12/2026 17:20 · usine · réserves non bloquantes transmises au pilote (1)
 - 18/12/2026 17:20 · usine · statut revue → termine : fusionné (T-0080#1)
+- 18/12/2026 17:21 · pilote · Réserve non bloquante des relecteurs traitée — ERREUR D'EXEMPLE DANS LE TICKET, pas dans le test : le § Comportement 3 indiquait « extinction 0,5 → 0, dt 0.1 → 0.4 » alors que la formule normative du contrat (delta = PLASMA_RATE × dt = 2 × 0.1 = 0.2 ; 0.5 − 0.2 = 0.3) et l'exemple 1 du même ticket donnent 0.3. Le choix de l'ouvrier (formule à la lettre, écart documenté en commentaire ligne 45 de ship_animations.test.js) est CORRECT ; le test à 0.4 aurait échoué. Correction demandée aux relecteurs = correction de l'exemple du ticket : faite ici (journal) et reprise chiffrée en 0,3 dans la fiche
