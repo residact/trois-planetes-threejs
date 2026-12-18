@@ -1,0 +1,10 @@
+{
+  "name": "j2_plasma",
+  "steps": [
+    {"wait_frames": 5},
+    {"call": "open_testbed"},
+    {"wait_until": "terrain_ready", "equals": true, "timeout": 30},
+    {"call": "hold", "args": ["thrust_forward", 3]},
+    {"screenshot": "j2_plasma"}
+  ]
+}

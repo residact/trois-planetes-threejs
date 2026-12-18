@@ -6,10 +6,12 @@ import { Assets } from "./core/assets.js";
 import { Cfg } from "./core/cfg.js";
 import { events } from "./core/events.js";
 import { FixedStepper } from "./core/loop.js";
-import { buildBindings } from "./core/input_setup.js";
+import { BOOST, buildBindings, LIFT_DOWN, LIFT_UP, THRUST_BACK, THRUST_FORWARD } from "./core/input_setup.js";
 import { ShipInput } from "./core/ship_input.js";
 import { ChaseCamera } from "./entities/chase_camera.js";
 import { Player } from "./entities/player.js";
+import { computeShipAnim } from "./entities/ship_animations.js";
+import { createShipRig } from "./entities/ship_rig.js";
 import { createReliefWorld, readFlightFronts, setPaused } from "./flight_fronts.js";
 import { debugHook } from "./debug/debug_hook.js";
 import { registerDebugCommands } from "./debug/debug_commands.js";
@@ -30,6 +32,7 @@ let mode = "world";
 /** @type {SunLight | null} */ let worldSun = null;
 /** @type {ChaseCamera | null} */ let chaseCamera = null;
 /** @type {ShipInput | null} */ let shipInput = null;
+/** Rig du vaisseau du mode monde. @type {import("./entities/ship_rig.js").ShipRig | null} */ let shipRig = null;
 
 /** Transform de l'état AVANT le pas courant (interpolation du rendu). */
 const previousPosition = new THREE.Vector3();
@@ -39,6 +42,8 @@ const interpolatedPosition = new THREE.Vector3();
 const interpolatedQuaternion = new THREE.Quaternion();
 /** Snap caméra en attente (apparition, téléportation) : aucun retard, aucun lissage. */
 let cameraSnapPending = true;
+const shipAnimOut = { plasma: 0, gear: 0, floatSpeed: 0, gimbalPitch: 0, gimbalYaw: 0 }; // demandes préallouées.
+const shipAnimInput = { alive: true, landed: false, gearDown: false, forward: 0, lift: 0 }; // état + commandes.
 
 /** Crée le jeu sur un canvas ; publié dans `window.__game` pour l'usine. @param {HTMLCanvasElement} canvas */
 export function createGame(canvas) {
@@ -71,21 +76,18 @@ export function createGame(canvas) {
   // Monde (mode « monde ») : soleil en phase de départ, univers (planète A, étoiles), joueur, caméra, entrées.
   worldSun = new SunLight();
   worldSun.setPhase(Cfg.Base.START_SUN_PHASE);
-  // La target est ENFANT de la lumière (sun.js) : position locale compensatoire pour viser le centre de la
-  // planète A, et jamais rendue elle-même (taches noires, diagnostic T-0023).
-  worldSun.target.position.copy(worldSun.position).negate();
-  worldSun.target.visible = false;
+  // La target est ENFANT de la lumière (sun.js) : viser le centre de la planète A, jamais rendue elle-même.
+  worldSun.target.position.copy(worldSun.position).negate(); worldSun.target.visible = false;
   scene.add(worldSun);
   universe = new Universe();
   universe.build(worldSun);
   scene.add(universe);
   player = new Player();
-  // Le modèle du vaisseau est chargé par Assets ; s'il est absent (XHR synchrone refusé), le Group de
-  // remplacement (sphère de 1 m) est agrandi à Cfg.Ship.COLLISION_BOX.x pour rester visible (même repli que
-  // le banc d'essai).
-  const shipModel = Assets.instantiateModel("chasseur_v2");
-  if (!Assets.hasModel("chasseur_v2")) shipModel.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
-  player.add(shipModel);
+  // Modèle chargé par Assets ; absent → Group de remplacement agrandi pour rester visible (repli du banc).
+  const shipGroup = Assets.instantiateModel("chasseur_v2");
+  shipRig = createShipRig(shipGroup, Assets.getAnimations("chasseur_v2"));
+  if (!Assets.hasModel("chasseur_v2")) shipGroup.scale.setScalar(Cfg.Ship.COLLISION_BOX.x / 2);
+  player.add(shipGroup);
   scene.add(player);
   chaseCamera = new ChaseCamera(camera);
   shipInput = new ShipInput(actions);
@@ -135,13 +137,10 @@ export function createGame(canvas) {
     const renderMs = t2 - t1;
     state.perf.simMs += (simMs - state.perf.simMs) * Cfg.Perf.SMOOTHING_ALPHA;
     state.perf.renderMs += (renderMs - state.perf.renderMs) * Cfg.Perf.SMOOTHING_ALPHA;
-    state.perf.simTotal += simMs;
-    state.perf.renderTotal += renderMs;
+    state.perf.simTotal += simMs; state.perf.renderTotal += renderMs;
     state.perf.simMax = Math.max(state.perf.simMax, simMs);
     state.perf.renderMax = Math.max(state.perf.renderMax, renderMs);
-    if (deltaSeconds > 0) {
-      state.fps += (1 / deltaSeconds - state.fps) * Cfg.Perf.SMOOTHING_ALPHA;
-    }
+    if (deltaSeconds > 0) state.fps += (1 / deltaSeconds - state.fps) * Cfg.Perf.SMOOTHING_ALPHA;
     state.frame += 1;
     hud.update(state);
   }
@@ -180,8 +179,7 @@ export function createGame(canvas) {
     dispose() {
       this.stop();
       globalThis.removeEventListener?.("resize", resize);
-      canvas.removeEventListener("click", onCanvasClick);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("click", onCanvasClick); canvas.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("pointerlockchange", onPointerLockChange);
       actions.dispose();
       events.clear();
@@ -196,13 +194,10 @@ export function createGame(canvas) {
   globalThis.addEventListener?.("resize", resize);
   resize();
   actions.attach();
-  canvas.addEventListener("click", onCanvasClick);
-  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("click", onCanvasClick); canvas.addEventListener("mousemove", onMouseMove);
   document.addEventListener("pointerlockchange", onPointerLockChange);
   registerDebugCommands(game, {
-    getPlayer: () => player,
-    getUniverse: () => universe,
-    getChaseCamera: () => chaseCamera,
+    getPlayer: () => player, getUniverse: () => universe, getChaseCamera: () => chaseCamera,
     snapCamera: () => { cameraSnapPending = true; },
     openPreview: () => openPreviewMode(game), openTestbed: () => openTestbedMode(game),
   });
@@ -215,12 +210,21 @@ export function createGame(canvas) {
  * @param {number} step durée du pas (secondes) */
 function stepWorld(step) {
   if (player === null || universe === null || shipInput === null) return;
-  if (!readFlightFronts(player, shipInput)) return;
+  if (!readFlightFronts(player, shipInput)) return; // En pause : on sort → ni computeShipAnim ni rig.update.
   player.setControls(shipInput.poll(step));
-  previousPosition.copy(player.state.position);
-  previousQuaternion.copy(player.state.quaternion);
+  previousPosition.copy(player.state.position); previousQuaternion.copy(player.state.quaternion);
   player.update(step, reliefWorld);
   universe.step(step);
+  // Rigue l'animation du vaisseau (T-0070) : actions brutes → computeShipAnim → rig.update, sans allocation.
+  if (shipRig !== null) {
+    shipAnimInput.alive = player.alive;
+    shipAnimInput.landed = player.state.landed;
+    shipAnimInput.gearDown = player.state.gearDown;
+    shipAnimInput.forward = shipInput.isDown(THRUST_FORWARD) ? 1 : shipInput.isDown(THRUST_BACK) ? -1 : 0;
+    shipAnimInput.lift = (shipInput.isDown(LIFT_UP) ? 1 : 0) - (shipInput.isDown(LIFT_DOWN) ? 1 : 0);
+    computeShipAnim(shipAnimOut, shipAnimInput, shipAnimInput, shipInput.isDown(BOOST), step);
+    shipRig.update(step, shipAnimOut);
+  }
 }
 
 /** Rendu du mode monde : vaisseau INTERPOLÉ (alpha du FixedStepper), caméra de poursuite, univers mis à jour.
@@ -242,8 +246,7 @@ function renderWorld(alpha, deltaSeconds, camera) {
 function spawnPlayer() {
   if (player === null) return;
   player.placeAt(Cfg.Spawn.PLANET, Cfg.Spawn.ALTITUDE, Cfg.Spawn.LAT_DEG, Cfg.Spawn.LON_DEG);
-  previousPosition.copy(player.state.position);
-  previousQuaternion.copy(player.state.quaternion);
+  previousPosition.copy(player.state.position); previousQuaternion.copy(player.state.quaternion);
   player.position.copy(player.state.position);
   player.quaternion.copy(player.state.quaternion);
   cameraSnapPending = true;
@@ -266,24 +269,19 @@ function leaveWorldMode() {
     player.removeFromParent();
     player = null;
   }
-  chaseCamera = null;
-  shipInput = null;
+  chaseCamera = null; shipInput = null; shipRig = null;
 }
 
 /** Ouvre l'aperçu du monde (open_preview) : quitte le mode monde, puis installe l'aperçu (world_preview.js).
- * @param {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} gameHandle */
+ * @param {ReturnType<typeof createGame>} gameHandle */
 function openPreviewMode(gameHandle) {
-  leaveWorldMode();
-  openPreview(gameHandle);
-  mode = "preview";
+  leaveWorldMode(); openPreview(gameHandle); mode = "preview";
 }
 
 /** Ouvre le banc d'essai (open_testbed) : quitte le mode monde, puis installe le banc (testbed.js).
- * @param {{ scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer }} gameHandle */
+ * @param {ReturnType<typeof createGame>} gameHandle */
 function openTestbedMode(gameHandle) {
-  leaveWorldMode();
-  openTestbed(gameHandle);
-  mode = "testbed";
+  leaveWorldMode(); openTestbed(gameHandle); mode = "testbed";
 }
 
 function boot() {
