@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tex-texture-verriere-ambre-uolkv",
+    "nom": "texture_verriere_ambre",
+    "categorie": "autre",
+    "tags": [],
+    "fichier": "assets_utilisateur/bibliotheque/textures/tex-texture-verriere-ambre-uolkv.png",
+    "source": "utilisateur",
+    "largeur": 2048,
+    "hauteur": 2048,
+    "createdAt": 1797590016323
+  },
+  {
+    "id": "tex-texture-propulseurs-cyan-uolkl",
+    "nom": "texture_propulseurs_cyan",
+    "categorie": "autre",
+    "tags": [],
+    "fichier": "assets_utilisateur/bibliotheque/textures/tex-texture-propulseurs-cyan-uolkl.png",
+    "source": "utilisateur",
+    "largeur": 2048,
+    "hauteur": 2048,
+    "createdAt": 1797590016315
+  },
+  {
+    "id": "tex-texture-metal-sombre-mecanique-uolk6",
+    "nom": "texture_metal_sombre_mecanique",
+    "categorie": "autre",
+    "tags": [],
+    "fichier": "assets_utilisateur/bibliotheque/textures/tex-texture-metal-sombre-mecanique-uolk6.png",
+    "source": "utilisateur",
+    "largeur": 2048,
+    "hauteur": 2048,
+    "createdAt": 1797590016300
+  },
+  {
+    "id": "tex-texture-coque-blanc-casse-uoljw",
+    "nom": "texture_coque_blanc_casse",
+    "categorie": "autre",
+    "tags": [],
+    "fichier": "assets_utilisateur/bibliotheque/textures/tex-texture-coque-blanc-casse-uoljw.png",
+    "source": "utilisateur",
+    "largeur": 2048,
+    "hauteur": 2048,
+    "createdAt": 1797590016287
+  },
+  {
+    "id": "tex-texture-blindage-orange-uoljg",
+    "nom": "texture_blindage_orange",
+    "categorie": "autre",
+    "tags": [],
+    "fichier": "assets_utilisateur/bibliotheque/textures/tex-texture-blindage-orange-uoljg.png",
+    "source": "utilisateur",
+    "largeur": 2048,
+    "hauteur": 2048,
+    "createdAt": 1797590016276
+  }
+]
