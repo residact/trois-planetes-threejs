@@ -19,7 +19,7 @@ captures:
 attempts: 0
 assignee: pilote
 created: 2026-12-18T12:03:28Z
-updated: 2026-12-18T12:05:37Z
+updated: 2026-12-18T12:12:11Z
 ---
 
 ## Contexte
@@ -70,3 +70,4 @@ game/src/main.js et game/src/testbed/testbed.js : les lignes d'instanciation du 
 - 18/12/2026 13:04 · usine · statut en_cours → bloque : bloqué par l'ouvrier : Dépendances manquantes dans le worktree (fichiers hors de mes « Fichiers autorisés », donc impossibles à créer) : (1) game/src/entities/ship_rig.js (createShipRig, contrat T-0068) — absent de tous les worktrees et du dépôt principal ; T-0068 a le statut « pret » et n'a jamais été lancé. (2) game/src/entities/ship_animations.js (computeShipAnim, T-0067) — présent uniquement dans le worktree parallèle T-0067, non fusionné dans main (commit 2a705f6). (3) Assets.getAnimations(modelName) (contrat T-0069, statut « revue ») — absent de game/src/core/a
 - 18/12/2026 13:05 · pilote · Réécriture du corps (sections placeholder « x » à la création) avec le contenu réel ; statut conservé « bloque » jusqu'à la fusion de T-0068 (ship_rig.js) — T-0067 et T-0069 sont fusionnés entre-temps ; relance en « pret » dès la fusion de T-0068.
 - 18/12/2026 13:05 · pilote · Arbitrage pilote sur le blocage : l'ouvrier avait raison sur le fond mais l'état a évolué depuis son run — T-0067 (ship_animations.js) et T-0069 (Assets.getAnimations) sont DÉSORMAIS FUSIONNÉS ; seul T-0068 (ship_rig.js) reste à fusionner (en_cours). Corps du ticket réécrit intégralement (les sections étaient des placeholders « x » à ma création) : contrats de la boucle (rig + computeShipAnim hors pause, animOut préalloué, axes thrust_forward/thrust_back/lift_up/lift_down), expects du scénario j2_plasma (code 0, jets arrière visibles pendant hold thrust_forward 3 s), attentes main.test.js (ne
+- 18/12/2026 13:12 · humain · remonté au pilote
