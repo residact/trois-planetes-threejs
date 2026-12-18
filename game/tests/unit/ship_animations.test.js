@@ -84,9 +84,10 @@ test("gimbal : l = −1 (descente) → cible pitch −π/2 (jet vers le HAUT)", 
   assert.ok(Math.abs(out.gimbalPitch + 1.5708) < 1e-3);
 });
 
-test("gimbal : f = −1 (freinage) → cible yaw +π/2 (jet vers l'AVANT)", () => {
+test("gimbal : f = −1 (freinage) → cible yaw +π (jet vers l'AVANT, demi-tour)", () => {
+  // dt grand : le gimbal atteint sa cible en un pas ; yaw +π/2 donnerait le BAS sur le rig réel.
   const out = computeShipAnim(nouvelOut(), etatVol(), { forward: -1, lift: 0 }, false, 10);
-  assert.ok(Math.abs(out.gimbalYaw - 1.5708) < 1e-3);
+  assert.ok(Math.abs(out.gimbalYaw - Math.PI) < 1e-9);
 });
 
 test("gimbal : f = +1 (accélération) → cible yaw 0 (jet vers l'ARRIÈRE)", () => {
@@ -94,14 +95,17 @@ test("gimbal : f = +1 (accélération) → cible yaw 0 (jet vers l'ARRIÈRE)", (
   assert.ok(Math.abs(out.gimbalYaw) < 1e-9);
 });
 
-test("lissage : départ de 0 vers +π/2, dt = 0.5 → 1.5 puis 1.5708 (GIMBAL_RATE 3 rad/s)", () => {
+test("lissage : pitch et yaw depuis 0, dt = 0.5 → 1.5 puis cible (lift 1 → +π/2 ; forward −1 → +π)", () => {
   const out = nouvelOut();
-  const commandes = { forward: 0, lift: 1 };
+  const commandes = { forward: -1, lift: 1 };
   assert.equal(ANIM.GIMBAL_RATE, 3);
   computeShipAnim(out, etatVol(), commandes, false, 0.5);
   assert.ok(Math.abs(out.gimbalPitch - 1.5) < 1e-9);
-  computeShipAnim(out, etatVol(), commandes, false, 0.5);
+  assert.ok(Math.abs(out.gimbalYaw - 1.5) < 1e-9);
+  // Pas suivant assez grand pour atteindre les deux cibles (π − 1,5 ≈ 1,64 rad > 3 × 0,5).
+  computeShipAnim(out, etatVol(), commandes, false, 10);
   assert.ok(Math.abs(out.gimbalPitch - 1.5708) < 1e-3);
+  assert.ok(Math.abs(out.gimbalYaw - Math.PI) < 1e-9);
 });
 
 test("lissage : dt ≤ 0 → aucun changement du gimbal", () => {
