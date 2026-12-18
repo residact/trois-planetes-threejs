@@ -1,7 +1,7 @@
 ---
 id: T-0078
 title: "ship_animations : freinage → yaw π (jets vers l'avant) + scénario capture j2_brake"
-status: en_cours
+status: revue
 type: code
 priority: 2
 milestone: M1
@@ -19,7 +19,7 @@ captures:
 attempts: 1
 assignee: ouvrier
 created: 2026-12-18T13:51:56Z
-updated: 2026-12-18T13:58:16Z
+updated: 2026-12-18T14:03:54Z
 ---
 
 ## Contexte
@@ -58,3 +58,7 @@ game/src/entities/ship_animations.js : dans computeShipAnim, la cible yaw pour f
 ## Journal
 - 18/12/2026 14:51 · pilote · ticket créé
 - 18/12/2026 14:58 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 15:03 · pilote · Précision pilote (retour humain doublonné : « au freinage, propulseurs vers l'avant et ils doivent pivoter autour de leur base d'attache sur l'axe Z »). Lecture du glTF chasseur-v2 (JSON) : nœud « propulseur-1 » translation [3.6, 0.28, −1.1], rotation au repos [0,0,0,1] (IDENTITY) ; son nœud mesh enfant « propulseur-1_mesh » translation [0,0,0] → les axes locaux du nœud = axes coque : X latéral (ailes à ±3,50), Y vertical, Z longitudinal (nez à −4,18 → avant = −Z, jet au repos = +Z). Le « Z » de l'humain (outil Z-up, Blender) = Y ici : le pivot vertical = rotation.y, exactement l'axe que touch
+- 18/12/2026 15:03 · ouvrier · rapport : Correctif T-0078 : dans computeShipAnim (ship_animations.js), la cible yaw pour f < −0.05 passe de +GIMBAL_MAX (π/2, qui donnait le jet vers le BAS sur le rig réel) à Cfg.Ship.ANIM.GIMBAL_BRAKE_YAW (π, demi-tour vers l'avant) ; la fonction borner est généralisée (pitch borné à ±GIMBAL_MAX, yaw à ±GIMBAL_BRAKE_YAW) et le commentaire JSDoc d'en-tête est corrigé. Les deux tests yaw sont mis à jour : cible freinage === Math.PI, et lissage pitch+yaw depuis 0 (dt 0.5 → 1.5 puis cible π/2 et π) ; 15 tests verts. Nouveau scénario game/scenarios/j2_brake.json aux étapes exactes du ticket ; ca
+- 18/12/2026 15:03 · usine · statut en_cours → verification
+- 18/12/2026 15:03 · usine · statut verification → revue
