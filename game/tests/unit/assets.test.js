@@ -287,3 +287,15 @@ test("preloadAsync : deux appels concurrents → pas de duplication, hasModel vr
   assert.ok(instanceA instanceof THREE.Group);
   assert.ok(instanceB instanceof THREE.Group);
 });
+
+test("mock XHR : URL ≠ player_ship.glb → 404 (régression T-0063)", () => {
+  const fake = installFakeXhr(new ArrayBuffer(16));
+  try {
+    const xhr = new globalThis.XMLHttpRequest();
+    xhr.open("GET", "assets/models/chasseur_v2.glb", false);
+    xhr.send();
+    assert.equal(xhr.status, 404);
+  } finally {
+    fake.restore();
+  }
+});
