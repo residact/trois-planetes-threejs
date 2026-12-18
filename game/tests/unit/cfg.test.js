@@ -89,7 +89,7 @@ test("Events player:* (spec § 0.3) : on/emit round-trip, payload reçu tel quel
   assert.deepEqual(received[4][1], { position: new THREE.Vector3(1, 2, 3) });
 });
 
-test("Cfg.Ship.ANIM : 13 clés avec valeurs exactes", () => {
+test("Cfg.Ship.ANIM : 14 clés avec valeurs exactes", () => {
   assert.ok(Object.isFrozen(Cfg.Ship.ANIM));
   assert.equal(Cfg.Ship.ANIM.CLIP_PLASMA, "poussee_plasma");
   assert.equal(Cfg.Ship.ANIM.CLIP_FLOAT, "flottement");
@@ -104,7 +104,9 @@ test("Cfg.Ship.ANIM : 13 clés avec valeurs exactes", () => {
   assert.equal(Cfg.Ship.ANIM.GIMBAL_BRAKE_YAW, Math.PI);
   assert.equal(Cfg.Ship.ANIM.GIMBAL_RATE, 3);
   assert.equal(Cfg.Ship.ANIM.FLOAT_SPEED, 1);
-  assert.equal(Object.keys(Cfg.Ship.ANIM).length, 13);
+  assert.equal(Cfg.Ship.ANIM.PLASMA_RATE, 2);
+  assert.ok(Cfg.Ship.ANIM.PLASMA_RATE > 0);
+  assert.equal(Object.keys(Cfg.Ship.ANIM).length, 14);
 });
 
 test("Cas limite : Cfg.Ship.ANIM est gelé, toute mutation échoue et ne change rien", () => {

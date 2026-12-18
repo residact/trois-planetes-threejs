@@ -1,7 +1,7 @@
 ---
 id: T-0079
 title: "Contrat Cfg.Ship.ANIM : ajouter PLASMA_RATE = 2 (rampe d'allumage/extinction du plasma)"
-status: pret
+status: termine
 type: contrat
 priority: 2
 milestone: M1
@@ -13,10 +13,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-18T13:53:08Z
-updated: 2026-12-18T13:53:08Z
+updated: 2026-12-18T14:01:53Z
 ---
 
 ## Contexte
@@ -51,3 +51,9 @@ game/src/core/cfg.js : Cfg.Ship.ANIM gagne la clé PLASMA_RATE: number = 2 (par 
 
 ## Journal
 - 18/12/2026 14:53 · pilote · ticket créé
+- 18/12/2026 14:58 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 15:00 · ouvrier · rapport : Ajout de la clé Cfg.Ship.ANIM.PLASMA_RATE = 2 (par seconde) dans game/src/core/cfg.js, avec le commentaire exact du ticket (« rampe du plasma vers sa cible… 0 → 1 en 0,5 s, 0 → 0,5 en 0,25 s »). Le commentaire d'en-tête du bloc ANIM mentionne désormais la rampe du plasma à PLASMA_RATE et du gimbal à GIMBAL_RATE, et le typedef JSDoc de ANIM inclut PLASMA_RATE: number. Aucune autre clé modifiée (GIMBAL_BRAKE_YAW de T-0077 déjà présent, inchangé). Dans game/tests/unit/cfg.test.js, le test des clés ANIM asserte PLASMA_RATE === 2, PLASMA_RATE > 0 strict, et le nombre de clés passe de 13 à
+- 18/12/2026 15:00 · usine · statut en_cours → verification
+- 18/12/2026 15:00 · usine · statut verification → revue
+- 18/12/2026 15:01 · usine · réserves non bloquantes transmises au pilote (1)
+- 18/12/2026 15:01 · usine · statut revue → termine : fusionné (T-0079#1)
