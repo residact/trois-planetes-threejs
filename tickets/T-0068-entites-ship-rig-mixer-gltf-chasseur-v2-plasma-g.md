@@ -1,7 +1,7 @@
 ---
 id: T-0068
 title: "Entités ship_rig : mixer glTF chasseur-v2 (plasma, gimbal, train, flottement) + tests"
-status: revue
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -15,9 +15,9 @@ parent: null
 thinking: null
 captures: []
 attempts: 1
-assignee: ouvrier
+assignee: null
 created: 2026-12-18T12:02:26Z
-updated: 2026-12-18T12:11:59Z
+updated: 2026-12-18T12:16:19Z
 ---
 
 ## Contexte
@@ -62,3 +62,5 @@ game/src/entities/ship_rig.js : /** Rig d'animation du vaisseau : branche les cl
 - 18/12/2026 13:11 · ouvrier · rapport : Implémentation de T-0068 : game/src/entities/ship_rig.js exporte createShipRig(gltfScene, animations) conformément au contrat (mixer THREE.AnimationMixer, action par clip de Cfg.Ship.ANIM trouvé par nom, plasma en pause piloté par anim.plasma × duration, flottement en LoopRepeat avec échelle de temps anim.floatSpeed, train en rampe réversible à clip.duration / Cfg.Ship.GEAR.DEPLOY_TIME par seconde, gimbal en rotation.x/.y des nœuds propulseur-1/2, CLIP_PIVOT jamais joué). Scène null → rig inerte avec un Group « ShipRig » ; dt ≤ 0 → tout ignoré. 10 tests unitaires couvrent tous les ex
 - 18/12/2026 13:11 · usine · statut en_cours → verification
 - 18/12/2026 13:11 · usine · statut verification → revue
+- 18/12/2026 13:16 · usine · réserves non bloquantes transmises au pilote (1)
+- 18/12/2026 13:16 · usine · statut revue → termine : fusionné (T-0068#1)
