@@ -17,7 +17,7 @@ captures: []
 attempts: 1
 assignee: null
 created: 2026-12-18T11:49:32Z
-updated: 2026-12-18T11:50:44Z
+updated: 2026-12-18T11:50:55Z
 ---
 
 ## Contexte
@@ -61,3 +61,4 @@ Un test par fichier, même forme : test("mock XHR : URL ≠ player_ship.glb → 
 - 18/12/2026 12:50 · usine · statut verification → revue
 - 18/12/2026 12:50 · usine · réserves non bloquantes transmises au pilote (1)
 - 18/12/2026 12:50 · usine · statut revue → termine : fusionné (T-0064#1)
+- 18/12/2026 12:50 · pilote · Réserve non bloquante des relecteurs traitée : le verrou 404 de player_ship_asset.test.js portait sur une COPIE locale de FakeXhr (l.172-201) au lieu du mock réel (fonction-local à chargerLeGlbReel, l.57-85) — le test serait resté vert si le mock réel perdait sa branche 404. Correctif créé : T-0065 (1 fichier, dépend de T-0064) — hisser la classe FakeXhr au niveau module (logique inchangée), le test instancie le mock réel, supprimer la copie locale (grep « class FakeXhr » exactement 1 fois). T-0064 reste livré tel quel (compromis défendable à l'époque) ; la divergence copie/réel est verrouillé
