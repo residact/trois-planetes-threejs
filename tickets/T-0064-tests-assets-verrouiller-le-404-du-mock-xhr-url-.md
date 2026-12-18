@@ -1,7 +1,7 @@
 ---
 id: T-0064
 title: "Tests assets : verrouiller le 404 du mock XHR (URL chasseur_v2)"
-status: pret
+status: termine
 type: correctif
 priority: 2
 milestone: M1
@@ -14,10 +14,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-18T11:49:32Z
-updated: 2026-12-18T11:49:32Z
+updated: 2026-12-18T11:50:44Z
 ---
 
 ## Contexte
@@ -54,3 +54,10 @@ Un test par fichier, même forme : test("mock XHR : URL ≠ player_ship.glb → 
 
 ## Journal
 - 18/12/2026 12:49 · pilote · ticket créé
+- 18/12/2026 12:49 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 12:49 · pilote · Note pilote (corps tronqué à la création, ticket déjà en usine) : la section « comportement » est arrivée coupée en un seul élément mal formé. Se référer aux sections « Contrats » et « Critères », exactes : UN test par fichier (assets.test.js ET player_ship_asset.test.js) — instancier le FakeXhr local, open("GET", "assets/models/chasseur_v2.glb", false), send(), assert.equal(status, 404) ; total +2 tests ; AUCUN test existant modifié (comptes 1 / [1,1] / 1 conservés, régression T-0063) ; mock et game/src intouchés ; open synchrone. Le test appelle le mock directement (indépendant de MODELS), d
+- 18/12/2026 12:50 · ouvrier · rapport : Ajout dans chacun des deux fichiers de test autorisés d'un test dédié « mock XHR : URL ≠ player_ship.glb → 404 (régression T-0063) », qui verrouille la branche else du mock XHR (statut 404 pour toute URL ≠ player_ship.glb) en instanciant le FakeXhr, en appelant open("GET", "assets/models/chasseur_v2.glb", false) puis send() de façon synchrone, et en asserant status === 404. Dans assets.test.js, le test réutilise installFakeXhr et instancie la classe via le global remplacé (aucune ligne existante modifiée ; le fichier fait exactement 300 lignes). Dans player_ship_asset.test.js, le pet
+- 18/12/2026 12:50 · usine · statut en_cours → verification
+- 18/12/2026 12:50 · usine · statut verification → revue
+- 18/12/2026 12:50 · usine · réserves non bloquantes transmises au pilote (1)
+- 18/12/2026 12:50 · usine · statut revue → termine : fusionné (T-0064#1)

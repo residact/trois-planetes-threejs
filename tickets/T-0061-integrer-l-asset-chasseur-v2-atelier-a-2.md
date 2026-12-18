@@ -1,7 +1,7 @@
 ---
 id: T-0061
 title: Intégrer l'asset « chasseur-v2 » (atelier A-2)
-status: pret
+status: en_cours
 type: integration
 priority: 2
 milestone: null
@@ -19,10 +19,10 @@ thinking: null
 captures:
   - j1_spawn
   - testbed_fly
-attempts: 0
+attempts: 2
 assignee: ouvrier
 created: 2026-12-18T11:46:39Z
-updated: 2026-12-18T11:48:42Z
+updated: 2026-12-18T11:50:34Z
 ---
 
 ## Contexte
@@ -70,3 +70,8 @@ Copie binaire : cp assets_utilisateur/atelier/A-2-chasseur-v2/chasseur-v2.glb ga
 - 18/12/2026 12:48 · ouvrier · rapport : Tout le contrat du ticket est implémenté et vérifié : (1) copie octet à octet de assets_utilisateur/atelier/A-2-chasseur-v2/chasseur-v2.glb vers game/assets/models/chasseur_v2.glb (24 072 848 octets des deux côtés, cmp OK) ; (2) MODELS = ["player_ship", "chasseur_v2"] dans assets.js ; (3) les deux sites d'instanciation (main.js et testbed.js) basculés vers "chasseur_v2" avec le repli placeholder inchangé ; (4) captures j1_spawn et testbed_fly : silhouette du chasseur-v2 visible (fuselage blanc, ailes orange, doubles moteurs), cohérente avec la snapshot atelier chasseur-v2.png, nez or
 - 18/12/2026 12:48 · usine · statut en_cours → bloque : bloqué par l'ouvrier : CONTRAT CONTRADICTOIRE — impossible de finir tel qu'écrit. Exigences incompatibles : (a) MODELS = ["player_ship", "chasseur_v2"] (contrat littéral) ; (b) game/tests/unit/assets.test.js et player_ship_asset.test.js « doivent rester verts sans modification » ; (c) run_check doit passer. Erreur exacte (3 tests) : « not ok 26 - preloadAsync : XHR mocké + GLB valide → résout 1 » (expected 1, actual 2) ; « not ok 29 - preloadAsync : deux appels concurrents → pas de duplication » (attendu [1,1], obtenu [2,2]) ; « not ok 232 - glb Kite : preloadAsync m
 - 18/12/2026 12:48 · pilote · statut bloque → pret : Déblocage : le blocage était réel (mock XHR aveugle à l'URL : deux entrées MODELS → comptes 2 au lieu de 1 dans assets.test.js:26/29 et player_ship_asset.test.js:232). La limite de 4 fichiers interdit d'inclure les deux tests ici → prérequis T-0063 créé (mock dépendant de l'URL, comptes inchangés, vert avant et après T-0061). T-0061 prend T-0063 en dépendance ; la contrainte « tests verts sans modification » est remplacée par « comptes inchangés grâce à T-0063 ».
+- 18/12/2026 12:49 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 12:50 · ouvrier · rapport : Intégration de l'asset « chasseur-v2 » : copie octet à octet du .glb validé (24 072 848 octets, wc -c identiques) vers game/assets/models/chasseur_v2.glb ; ajout de "chasseur_v2" à MODELS dans assets.js (player_ship conservé) ; bascule des deux sites d'instanciation (main.js monde, testbed.js banc d'essai) vers instantiateModel("chasseur_v2") avec repli placeholder + échelle COLLISION_BOX.x/2 inchangé. run_check OK (318 tests verts), captures j1_spawn et testbed_fly vérifiées : silhouette du chasseur-v2 visible (ailes orange, moteurs cylindriques à grilles, fuselage blanc — conforme
+- 18/12/2026 12:50 · usine · statut en_cours → verification
+- 18/12/2026 12:50 · usine · statut verification → pret : tentative 1 en échec : Contrôle « Captures des scénarios du ticket » en échec.
+- 18/12/2026 12:50 · usine · statut pret → en_cours : tentative 2/3
