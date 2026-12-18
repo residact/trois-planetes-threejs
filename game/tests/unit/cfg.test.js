@@ -89,6 +89,31 @@ test("Events player:* (spec § 0.3) : on/emit round-trip, payload reçu tel quel
   assert.deepEqual(received[4][1], { position: new THREE.Vector3(1, 2, 3) });
 });
 
+test("Cfg.Ship.ANIM : 12 clés avec valeurs exactes", () => {
+  assert.ok(Object.isFrozen(Cfg.Ship.ANIM));
+  assert.equal(Cfg.Ship.ANIM.CLIP_PLASMA, "poussee_plasma");
+  assert.equal(Cfg.Ship.ANIM.CLIP_FLOAT, "flottement");
+  assert.equal(Cfg.Ship.ANIM.CLIP_GEAR, "train_atterrissage");
+  assert.equal(Cfg.Ship.ANIM.CLIP_PIVOT, "pivot_360");
+  assert.equal(Cfg.Ship.ANIM.T_OFF, 0);
+  assert.equal(Cfg.Ship.ANIM.T_NORMAL, 0.5);
+  assert.equal(Cfg.Ship.ANIM.T_BOOST, 1);
+  assert.equal(Cfg.Ship.ANIM.GEAR_DOWN, 0);
+  assert.equal(Cfg.Ship.ANIM.GEAR_UP, 1);
+  assert.ok(Math.abs(Cfg.Ship.ANIM.GIMBAL_MAX - Math.PI / 2) < 1e-9);
+  assert.equal(Cfg.Ship.ANIM.GIMBAL_RATE, 3);
+  assert.equal(Cfg.Ship.ANIM.FLOAT_SPEED, 1);
+  assert.equal(Object.keys(Cfg.Ship.ANIM).length, 12);
+});
+
+test("Cas limite : Cfg.Ship.ANIM est gelé, toute mutation échoue et ne change rien", () => {
+  assert.throws(() => {
+    /** @type {any} */ (Cfg.Ship.ANIM).CLIP_PLASMA = "autre";
+  }, TypeError);
+  assert.equal(Cfg.Ship.ANIM.CLIP_PLASMA, "poussee_plasma");
+  assert.equal(Cfg.Ship.ANIM.T_BOOST, 1);
+});
+
 test("Contrat : les blocs existants (Planet, Ship, Keys) sont inchangés par T-0045", () => {
   assert.equal(Cfg.Planet.RADIUS, 1000);
   assert.equal(Cfg.Planet.SOI_RADIUS, 3000);
