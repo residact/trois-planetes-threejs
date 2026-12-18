@@ -1,7 +1,7 @@
 ---
 id: T-0070
 title: Intégration rig vaisseau dans main.js/testbed + scénario capture j2_plasma
-status: bloque
+status: en_cours
 type: integration
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ parent: null
 thinking: null
 captures:
   - game/scenarios/j2_plasma.json
-attempts: 0
-assignee: pilote
+attempts: 1
+assignee: ouvrier
 created: 2026-12-18T12:03:28Z
-updated: 2026-12-18T12:12:11Z
+updated: 2026-12-18T12:24:09Z
 ---
 
 ## Contexte
@@ -71,3 +71,6 @@ game/src/main.js et game/src/testbed/testbed.js : les lignes d'instanciation du 
 - 18/12/2026 13:05 · pilote · Réécriture du corps (sections placeholder « x » à la création) avec le contenu réel ; statut conservé « bloque » jusqu'à la fusion de T-0068 (ship_rig.js) — T-0067 et T-0069 sont fusionnés entre-temps ; relance en « pret » dès la fusion de T-0068.
 - 18/12/2026 13:05 · pilote · Arbitrage pilote sur le blocage : l'ouvrier avait raison sur le fond mais l'état a évolué depuis son run — T-0067 (ship_animations.js) et T-0069 (Assets.getAnimations) sont DÉSORMAIS FUSIONNÉS ; seul T-0068 (ship_rig.js) reste à fusionner (en_cours). Corps du ticket réécrit intégralement (les sections étaient des placeholders « x » à ma création) : contrats de la boucle (rig + computeShipAnim hors pause, animOut préalloué, axes thrust_forward/thrust_back/lift_up/lift_down), expects du scénario j2_plasma (code 0, jets arrière visibles pendant hold thrust_forward 3 s), attentes main.test.js (ne
 - 18/12/2026 13:12 · humain · remonté au pilote
+- 18/12/2026 13:19 · pilote · statut bloque → pret : Relance : la dépendance T-0068 (ship_rig.js) est fusionnée (10 tests, createShipRig(gltfScene, animations)) ; T-0067 et T-0069 l'étaient déjà. Corps réécrit intégralement lors du déblocage précédent. Relance en pret.
+- 18/12/2026 13:19 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 13:24 · pilote · Vérification pilote (remontée humaine du blocage 13:04, déjà arbitré) : causes racine confirmées et résolues — (1) l'usine a distribué T-0070 avant la fusion de ses dépendances (gate de dépendances laxiste) ; (2) erreur de création de ma part : corps placeholder « x » et comportement tronqué → l'ouvrier a refusé de fabriquer (raisonnable). Corps réécrit intégralement le 13:05 ; relance le 13:19 après fusion de T-0068. État actuel vérifié dans le dépôt principal : game/src/entities/ship_animations.js ET ship_rig.js présents ; Assets.getAnimations présent (game/src/core/assets.js:184). Périmètre

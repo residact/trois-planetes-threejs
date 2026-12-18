@@ -152,7 +152,7 @@ test("gimbal : gimbalPitch/gimbalYaw → rotation.x/.y des deux nœuds propulseu
 
 test("gimbal : nœuds propulseur absents → aucun plantage", () => {
   const rig = createShipRig(sceneFactice(false), clipsComplets());
-  rig.update(0.016, animOut({ gimbalPitch: 1.5708, gimbalYaw: 0.3 }));
+  assert.doesNotThrow(() => rig.update(0.016, animOut({ gimbalPitch: 1.5708, gimbalYaw: 0.3 })));
 });
 
 test("dt ≤ 0 : mixer.update ignoré (mixer.time inchangé) et gimbal inchangé", () => {
