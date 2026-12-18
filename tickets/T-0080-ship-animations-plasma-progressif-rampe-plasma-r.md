@@ -1,7 +1,7 @@
 ---
 id: T-0080
 title: "ship_animations : plasma progressif (rampe PLASMA_RATE × dt) + tests"
-status: pret
+status: termine
 type: code
 priority: 2
 milestone: M1
@@ -16,10 +16,10 @@ files:
 parent: null
 thinking: null
 captures: []
-attempts: 0
-assignee: ouvrier
+attempts: 1
+assignee: null
 created: 2026-12-18T13:58:31Z
-updated: 2026-12-18T13:58:31Z
+updated: 2026-12-18T16:20:21Z
 ---
 
 ## Contexte
@@ -57,3 +57,11 @@ game/src/entities/ship_animations.js : dans computeShipAnim, la cible plasma res
 
 ## Journal
 - 18/12/2026 14:58 · pilote · ticket créé
+- 18/12/2026 15:37 · usine · statut pret → en_cours : tentative 1/3
+- 18/12/2026 15:54 · usine · statut en_cours → bloque : Le moteur du modèle n'a pas répondu après 6 relances (unanswered: faulted) — vérifie la RAM/le GPU, puis « Relancer ». — corrige puis « Relancer ».
+- 18/12/2026 17:18 · humain · statut bloque → en_cours : repris à l'étape « travail »
+- 18/12/2026 17:19 · ouvrier · rapport : Plasma progressif implémenté dans computeShipAnim (game/src/entities/ship_animations.js) : la cible reste discrète (T_OFF/T_NORMAL/T_BOOST selon état, poussée, boost) mais out.plasma est écrit par rampe linéaire saturée : approach(out.plasma, cible, PLASMA_RATE × dt) borné à [0,1] ; dt ≤ 0 → inchangé ; module PUR conservé (aucun import three, aucune allocation, out réutilisé). En-tête et JSDoc mis à jour (« plasma rampé à PLASMA_RATE × dt, gimbal à GIMBAL_RATE × dt »). Tests : rampe montée (0→0.2 à dt 0.1, saturation 0.5 à dt 0.5), boost (0.5 puis 1), extinction (0.3 puis 0), dt ≤ 0
+- 18/12/2026 17:19 · usine · statut en_cours → verification
+- 18/12/2026 17:19 · usine · statut verification → revue
+- 18/12/2026 17:20 · usine · réserves non bloquantes transmises au pilote (1)
+- 18/12/2026 17:20 · usine · statut revue → termine : fusionné (T-0080#1)
