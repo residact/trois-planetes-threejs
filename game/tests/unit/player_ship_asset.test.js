@@ -169,3 +169,41 @@ test("clearCache → instantiateModel renvoie le Group de remplacement avec le M
   assert.ok(mesh instanceof THREE.Mesh);
   assert.equal(mesh.name, "Placeholder");
 });
+
+test("mock XHR : URL ≠ player_ship.glb → 404 (régression T-0063)", () => {
+  // Même mock que chargerLeGlbReel (dépendant de l'URL), instancié directement pour éprouver la branche 404.
+  class FakeXhr {
+    constructor() {
+      /** @type {number} */
+      this.status = 0;
+      /** @type {unknown} */
+      this.response = null;
+      /** @type {string} */
+      this.url = "";
+    }
+    /**
+     * @param {string} _method toujours « GET »
+     * @param {string} url chemin servi
+     * @param {boolean} _async toujours false (XHR synchrone conservé)
+     * @returns {void}
+     */
+    open(_method, url, _async) {
+      this.url = url;
+    }
+    /** @returns {void} */
+    send() {
+      if (this.url.endsWith("player_ship.glb")) {
+        this.status = 200;
+        this.response = new ArrayBuffer(0);
+        return;
+      }
+      this.status = 404;
+      this.response = null;
+    }
+  }
+  const xhr = new FakeXhr();
+  xhr.open("GET", "assets/models/chasseur_v2.glb", false);
+  xhr.send();
+  assert.equal(xhr.status, 404);
+  assert.equal(xhr.response, null);
+});
